@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f8fafc;
+  --cloud-light: #e8f4fc;
+  --cloud-mid: #d4e9f7;
+  --cloud-soft: #c5dff5;
+  --foreground: #1e293b;
+  --foreground-muted: #475569;
+  --gold: #c9a227;
+  --gold-light: #e5c547;
+  --gold-dark: #a6891a;
+  --gold-shadow: #8b6914;
+  --white: #ffffff;
+  --slate-border: #cbd5e1;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* SpectorStudios: no black, clean professional */
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Gold 3D text effect for headers */
+.gold-3d {
+  background: linear-gradient(
+    180deg,
+    var(--gold-light) 0%,
+    var(--gold) 25%,
+    var(--gold-dark) 50%,
+    var(--gold-shadow) 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 4px rgba(139, 105, 20, 0.3))
+    drop-shadow(0 4px 8px rgba(139, 105, 20, 0.2));
+}
+
+.gold-3d-solid {
+  color: var(--gold);
+  text-shadow:
+    0 1px 0 var(--gold-light),
+    0 2px 0 var(--gold),
+    0 3px 0 var(--gold-dark),
+    0 4px 4px rgba(139, 105, 20, 0.4);
+}

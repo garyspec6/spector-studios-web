@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { supabaseAnonKey, supabaseUrl } from "./env";
 
 export async function updateSession(request: NextRequest) {
   try {
@@ -7,8 +8,8 @@ export async function updateSession(request: NextRequest) {
       request: { headers: request.headers },
     });
 
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const url = supabaseUrl();
+    const key = supabaseAnonKey();
     if (!url || !key) return response;
 
     const supabase = createServerClient(url, key, {

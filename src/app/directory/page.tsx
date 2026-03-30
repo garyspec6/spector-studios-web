@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile, MemberRole } from "@/types/database";
 import { MEMBER_ROLE_OPTIONS, formatRoleLabel } from "@/lib/member-roles";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 type RoleFilter = "all" | MemberRole;
 
@@ -14,15 +15,14 @@ export default function DirectoryPage() {
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
 
   useEffect(() => {
-    const supabase = createClient();
-    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    if (!url || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    if (!isSupabaseConfigured()) {
       setError(
-        "Supabase not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local"
+        "Supabase not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY (or connect the Supabase Vercel integration / NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)."
       );
       setLoading(false);
       return;
     }
+    const supabase = createClient();
     supabase
       .from("profiles")
       .select("*")

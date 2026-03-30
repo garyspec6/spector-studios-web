@@ -1,0 +1,338 @@
+"use client";
+
+import { useEffect, useState, type ComponentType, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import { useAuth } from "@/components/AuthProvider";
+import {
+  Shield,
+  UserCheck,
+  Clock,
+  FileUp,
+  Users,
+  GraduationCap,
+  UserCircle,
+  FileSignature,
+  CreditCard,
+  Calendar,
+  Mail,
+} from "lucide-react";
+import Link from "next/link";
+import AdminPlatformSettings from "@/components/admin/AdminPlatformSettings";
+
+interface PendingProfile {
+  id: string;
+  full_name: string | null;
+  email: string | null;
+  role: string;
+  created_at: string;
+}
+
+interface PendingHour {
+  id: string;
+  profile_id: string;
+  production_name: string | null;
+  department: string | null;
+  hours_worked: number;
+  document_url: string | null;
+  created_at: string;
+  full_name: string | null;
+}
+
+interface ContactRow {
+  id: string;
+  email: string;
+  message: string;
+  created_at: string;
+}
+
+export default function AdminPage() {
+  const { user, loading, isAdmin } = useAuth();
+  const [profiles, setProfiles] = useState<PendingProfile[]>([]);
+  const [hours, setHours] = useState<PendingHour[]>([]);
+  const [contacts, setContacts] = useState<ContactRow[]>([]);
+  const [loadingData, setLoadingData] = useState(true);
+  const [approving, setApproving] = useState<string | null>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/login");
+      return;
+    }
+    if (!loading && user && !isAdmin) {
+      router.push("/");
+      return;
+    }
+  }, [user, loading, isAdmin, router]);
+
+  useEffect(() => {
+    if (!user || !isAdmin) return;
+    async function load() {
+      const supabase = createClient();
+      const [profRes, hoursRes, contRes] = await Promise.all([
+        supabase.rpc("get_pending_profiles"),
+        supabase.rpc("get_pending_verified_hours"),
+        supabase.from("contact_messages").select("id,email,message,created_at").order("created_at", { ascending: false }).limit(50),
+      ]);
+      setProfiles(profRes.data || []);
+      setHours(hoursRes.data || []);
+      if (!contRes.error) setContacts((contRes.data as ContactRow[]) || []);
+      setLoadingData(false);
+    }
+    load();
+  }, [user?.id, isAdmin]);
+
+  async function approveProfile(id: string) {
+    setApproving(`profile-${id}`);
+    const supabase = createClient();
+    const { data } = await supabase.rpc("admin_approve_profile", { p_profile_id: id });
+    const result = data as { success: boolean };
+    if (result?.success) setProfiles((p) => p.filter((x) => x.id !== id));
+    setApproving(null);
+  }
+
+  async function approveHours(id: string) {
+    setApproving(`hours-${id}`);
+    const supabase = createClient();
+    const { data } = await supabase.rpc("admin_approve_verified_hours", { p_id: id });
+    const result = data as { success: boolean };
+    if (result?.success) setHours((h) => h.filter((x) => x.id !== id));
+    setApproving(null);
+  }
+
+  if (loading || !user) return null;
+  if (!isAdmin) return null;
+
+  return (
+    <main className="pt-32 pb-16 px-4 min-h-screen">
+      <div className="max-w-4xl mx-auto">
+        <h1 className="gold-3d-solid text-3xl font-bold mb-2 flex items-center gap-2">
+          <Shield className="w-8 h-8" />
+          Admin Dashboard
+        </h1>
+        <p className="text-slate-600 mb-6">
+          Review queues, platform settings, and roadmap tools for running the member lifecycle end to
+          end.
+        </p>
+
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
+          <h2 className="text-lg font-semibold text-slate-800 mb-4">Administrator capabilities</h2>
+          <p className="text-sm text-slate-600 mb-5 max-w-3xl">
+            These are the controls we are building toward. Items marked{" "}
+            <span className="font-medium text-gold-800">Live</span> are available in this dashboard
+            today; <span className="font-medium text-gold-800">Roadmap</span> items will appear here
+            as we wire contracts, payments, workshop management, and training sign-off.
+          </p>
+          <ul className="grid sm:grid-cols-2 gap-4">
+            <CapabilityCard
+              icon={Users}
+              title="Approve new members"
+              desc="Review signups and roles before people fully enter the system."
+              status="live"
+              statusNote="Pending profiles queue below."
+            />
+            <CapabilityCard
+              icon={GraduationCap}
+              title="Approve completed training"
+              desc="Optional admin sign-off on module completions (stacked with points and certs)."
+              status="roadmap"
+              statusNote="Members complete modules today; approval queue comes next."
+            />
+            <CapabilityCard
+              icon={UserCircle}
+              title="Approve profiles before publishing"
+              desc="Directory and public-facing bios only go live after your OK."
+              status="live"
+              statusNote="Same as pending profile approvals."
+            />
+            <CapabilityCard
+              icon={FileSignature}
+              title="Send contracts automatically"
+              desc="Trigger agreement emails or e-sign flows when a member is approved."
+              status="roadmap"
+              statusNote={
+                <>
+                  Admin workspace:{" "}
+                  <Link href="/contracts" className="text-gold-700 hover:underline font-medium">
+                    /contracts
+                  </Link>
+                </>
+              }
+            />
+            <CapabilityCard
+              icon={CreditCard}
+              title="Track payments"
+              desc="Membership, workshops, and certification fees in one ledger."
+              status="roadmap"
+              statusNote="Stripe or gateway + reconciliation views."
+            />
+            <CapabilityCard
+              icon={Calendar}
+              title="Manage workshops"
+              desc="Schedule sessions, capacity, instructors, and attendee points (20 pts per day)."
+              status="roadmap"
+              statusNote={
+                <>
+                  Public page:{" "}
+                  <Link href="/workshops" className="text-gold-700 hover:underline font-medium">
+                    /workshops
+                  </Link>
+                </>
+              }
+            />
+          </ul>
+        </section>
+
+        <div className="space-y-8">
+          <AdminPlatformSettings />
+
+        {loadingData ? (
+          <p className="text-slate-600">Loading...</p>
+        ) : (
+          <>
+            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <Mail className="w-5 h-5 text-gold-600" />
+                Contact us (submissions)
+              </h2>
+              <p className="text-sm text-slate-600 mb-4">
+                Messages from the public <Link href="/contact" className="text-gold-700 font-medium hover:underline">Contact</Link>{" "}
+                page—email and note (max 150 characters each submission).
+              </p>
+              {contacts.length === 0 ? (
+                <p className="text-slate-500">No messages yet. Run <code className="text-xs bg-gold-50 px-1 rounded">supabase/contact-messages-setup.sql</code> if inserts fail.</p>
+              ) : (
+                <ul className="space-y-4">
+                  {contacts.map((c) => (
+                    <li key={c.id} className="border border-slate-100 rounded-lg p-4 bg-slate-50/50">
+                      <p className="text-sm font-semibold text-cloud-dusk">{c.email}</p>
+                      <p className="text-slate-700 text-sm mt-2 whitespace-pre-wrap">{c.message}</p>
+                      <p className="text-xs text-slate-400 mt-2">
+                        {new Date(c.created_at).toLocaleString()}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <UserCheck className="w-5 h-5" />
+                Pending profile approvals
+              </h2>
+              {profiles.length === 0 ? (
+                <p className="text-slate-500">No pending approvals.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {profiles.map((p) => (
+                    <li
+                      key={p.id}
+                      className="flex justify-between items-center py-3 border-b border-slate-100 last:border-0"
+                    >
+                      <div>
+                        <p className="font-medium">{p.full_name || "—"}</p>
+                        <p className="text-sm text-slate-600">{p.email}</p>
+                        <p className="text-xs text-slate-500 capitalize">{p.role.replace("_", " ")}</p>
+                      </div>
+                      <button
+                        onClick={() => approveProfile(p.id)}
+                        disabled={!!approving}
+                        className="px-4 py-2 rounded-lg bg-gold-600 text-white font-medium hover:bg-gold-700 disabled:opacity-60"
+                      >
+                        {approving === `profile-${p.id}` ? "..." : "Approve"}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <Clock className="w-5 h-5" />
+                Pending verified hours
+              </h2>
+              {hours.length === 0 ? (
+                <p className="text-slate-500">No pending verifications.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {hours.map((h) => (
+                    <li
+                      key={h.id}
+                      className="flex justify-between items-center py-3 border-b border-slate-100 last:border-0"
+                    >
+                      <div>
+                        <p className="font-medium">{h.full_name || "—"}</p>
+                        <p className="text-sm text-slate-600">
+                          {h.production_name || "—"} · {h.department || "—"} · {h.hours_worked}h
+                        </p>
+                        {h.document_url && (
+                          <a
+                            href={h.document_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-gold-600 hover:text-gold-700 flex items-center gap-1 mt-1"
+                          >
+                            <FileUp className="w-3 h-3" />
+                            View document
+                          </a>
+                        )}
+                      </div>
+                      <button
+                        onClick={() => approveHours(h.id)}
+                        disabled={!!approving}
+                        className="px-4 py-2 rounded-lg bg-gold-600 text-white font-medium hover:bg-gold-700 disabled:opacity-60"
+                      >
+                        {approving === `hours-${h.id}` ? "..." : "Approve"}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </>
+        )}
+        </div>
+      </div>
+    </main>
+  );
+}
+
+function CapabilityCard({
+  icon: Icon,
+  title,
+  desc,
+  status,
+  statusNote,
+}: {
+  icon: ComponentType<{ className?: string }>;
+  title: string;
+  desc: string;
+  status: "live" | "roadmap";
+  statusNote: ReactNode;
+}) {
+  const live = status === "live";
+  return (
+    <li className="rounded-lg border border-slate-100 bg-slate-50/80 p-4 flex gap-3">
+      <Icon className="w-5 h-5 text-gold-700 shrink-0 mt-0.5" aria-hidden />
+      <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="font-semibold text-slate-800 text-sm">{title}</h3>
+          <span
+            className={
+              live
+                ? "text-[10px] uppercase tracking-wide font-bold px-2 py-0.5 rounded-full bg-gold-200 text-gold-900"
+                : "text-[10px] uppercase tracking-wide font-bold px-2 py-0.5 rounded-full bg-gold-50 text-gold-900 border border-gold-200/80"
+            }
+          >
+            {live ? "Live" : "Roadmap"}
+          </span>
+        </div>
+        <p className="text-slate-600 text-xs mt-1 leading-relaxed">{desc}</p>
+        <p className="text-slate-500 text-xs mt-2">{statusNote}</p>
+      </div>
+    </li>
+  );
+}

@@ -1,0 +1,87 @@
+export type MemberRole =
+  | "director"
+  | "producer"
+  | "editor"
+  | "cinematographer"
+  | "actor"
+  | "production_designer"
+  | "sound"
+  | "writer"
+  | "hair_makeup"
+  | "other";
+
+export interface Profile {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  role: MemberRole;
+  bio: string | null;
+  demo_reel_url: string | null;
+  total_verified_hours: number;
+  points: number;
+  avatar_url: string | null;
+  location: string | null;
+  phone: string | null;
+  is_partner: boolean;
+  is_donor: boolean;
+  is_approved: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Certification {
+  id: string;
+  profile_id: string;
+  module_name: string;
+  certificate_url: string | null;
+  completed_at: string;
+  verified: boolean;
+}
+
+export interface EquipmentRental {
+  id: string;
+  name: string;
+  category: string | null;
+  city: string | null;
+  website_url: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface VendorListing {
+  id: string;
+  name: string;
+  service_type: string | null;
+  city: string | null;
+  website_url: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProductionCompany {
+  id: string;
+  name: string;
+  focus_area: string | null;
+  city: string | null;
+  website_url: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  is_hiring: boolean;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PlatformSettings {
+  id: number;
+  send_contracts_automatically: boolean;
+  track_payments: boolean;
+  manage_workshops: boolean;
+  updated_at: string;
+}

@@ -1,0 +1,103 @@
+import { Check, Building2, Sparkles, Gift } from "lucide-react";
+
+const tiers = [
+  {
+    name: "Tier 1 – Free",
+    subtitle: "Get started",
+    icon: Gift,
+    accent: "from-cloud-mist to-cloud-deep",
+    border: "border-slate-200",
+    features: [
+      "Browse directory",
+      "Watch videos",
+      "Blog access",
+      "Equipment rentals",
+      "Resource page",
+    ],
+  },
+  {
+    name: "Tier 2 – Creator Membership",
+    subtitle: "For working creators",
+    icon: Sparkles,
+    accent: "from-gold-500 to-gold-600",
+    border: "border-gold-200",
+    featured: true,
+    features: [
+      "Training modules",
+      "Upload certificates",
+      "Points ranking",
+      "Profile listing",
+      "Log call sheets + verified hours",
+      "Access to workshops",
+      "Discounts on equipment",
+    ],
+  },
+  {
+    name: "Tier 3 – Industry / Company",
+    subtitle: "For production companies",
+    icon: Building2,
+    accent: "from-cloud-deep to-cloud-dusk",
+    border: "border-slate-300",
+    features: [
+      "For production companies",
+      "Post jobs",
+      "Access talent database",
+      "Equipment vendor listings",
+      "Featured company listing",
+    ],
+  },
+];
+
+export default function PaymentPage() {
+  return (
+    <main className="pt-32 pb-16 px-4 min-h-screen">
+      <div className="max-w-6xl mx-auto">
+        <h1 className="gold-3d-solid text-3xl font-bold mb-2 text-center">Payment tiers</h1>
+        <p className="text-slate-600 text-center max-w-2xl mx-auto mb-12">
+          Choose the level that fits how you use SpectorStudios. Checkout and plan management can be
+          connected when you are ready to take payments.
+        </p>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {tiers.map((tier) => {
+            const Icon = tier.icon;
+            return (
+              <div
+                key={tier.name}
+                className={`relative rounded-2xl border-2 bg-white p-8 shadow-sm flex flex-col ${
+                  tier.border
+                } ${tier.featured ? "ring-2 ring-gold-400/50 shadow-lg lg:scale-[1.02]" : ""}`}
+              >
+                {tier.featured && (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gold-500 text-white text-xs font-semibold">
+                    Popular
+                  </span>
+                )}
+                <div
+                  className={`inline-flex w-12 h-12 rounded-xl bg-gradient-to-br ${tier.accent} items-center justify-center mb-4`}
+                >
+                  <Icon className="w-6 h-6 text-white" strokeWidth={1.75} />
+                </div>
+                <h2 className="text-xl font-bold text-cloud-dusk">{tier.name}</h2>
+                <p className="text-slate-500 text-sm mb-6">{tier.subtitle}</p>
+                <ul className="space-y-3 flex-1">
+                  {tier.features.map((f) => (
+                    <li key={f} className="flex gap-3 text-slate-700 text-sm">
+                      <Check className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" />
+                      <span>{f}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+
+        <p className="text-center text-slate-500 text-sm mt-12">
+          Questions about billing or enterprise plans? Use your contact channel when it is live, or
+          note this page for your launch checklist.
+        </p>
+      </div>
+    </main>
+  );
+}

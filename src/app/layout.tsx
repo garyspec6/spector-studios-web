@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import { AuthProvider } from "@/components/AuthProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,7 +16,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "SpectorStudios | Film Training & Career Platform",
-  description: "Training, certification, and career development for film workers. LinkedIn + Masterclass + ProductionHub for filmmakers.",
+  description:
+    "The film industry platform for creators. Build your profile, earn certifications, and connect with opportunities.",
 };
 
 export default function RootLayout({
@@ -25,9 +27,13 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen`}>
-        <Navbar />
-        {children}
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
+      >
+        <AuthProvider>
+          <Navbar />
+          <div className="flex-1 w-full">{children}</div>
+        </AuthProvider>
       </body>
     </html>
   );

@@ -1,0 +1,238 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+import { useAuth } from "@/components/AuthProvider";
+import type { Profile, MemberRole } from "@/types/database";
+import { MEMBER_ROLE_OPTIONS, PRODUCTIONHUB_DIRECTORY_URL } from "@/lib/member-roles";
+
+export default function ProfilePage() {
+  const { user, loading } = useAuth();
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [fullName, setFullName] = useState("");
+  const [role, setRole] = useState<MemberRole>("other");
+  const [bio, setBio] = useState("");
+  const [demoReelUrl, setDemoReelUrl] = useState("");
+  const [location, setLocation] = useState("");
+  const [phone, setPhone] = useState("");
+  const [isPartner, setIsPartner] = useState(false);
+  const [isDonor, setIsDonor] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/login");
+      return;
+    }
+    if (user) {
+      const supabase = createClient();
+      supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .single()
+        .then(({ data }) => {
+          if (data) {
+            setProfile(data as Profile);
+            setFullName(data.full_name || "");
+            setRole((data.role as MemberRole) || "other");
+            setBio(data.bio || "");
+            setDemoReelUrl(data.demo_reel_url || "");
+            setLocation(data.location || "");
+            setPhone((data as Profile).phone || "");
+            setIsPartner((data as Profile).is_partner ?? false);
+            setIsDonor((data as Profile).is_donor ?? false);
+          }
+        });
+    }
+  }, [user?.id, loading]);
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    if (!user) return;
+    setMessage(null);
+    setSaving(true);
+    try {
+      const supabase = createClient();
+      const payload = {
+        full_name: fullName || null,
+        role,
+        bio: bio || null,
+        demo_reel_url: demoReelUrl || null,
+        location: location || null,
+        phone: phone || null,
+        is_partner: isPartner,
+        is_donor: isDonor,
+        updated_at: new Date().toISOString(),
+      };
+      const { error } = await supabase.from("profiles").update(payload).eq("id", user.id);
+      if (error) throw error;
+      setProfile((p) =>
+        p
+          ? {
+              ...p,
+              ...payload,
+              phone: phone || null,
+            }
+          : null
+      );
+      setMessage({ type: "success", text: "Profile saved." });
+    } catch (err: unknown) {
+      setMessage({ type: "error", text: err instanceof Error ? err.message : "Failed to save" });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (loading || !user) return null;
+
+  return (
+    <main className="pt-32 pb-16 px-4 min-h-screen">
+      <div className="max-w-2xl mx-auto">
+        <h1 className="gold-3d-solid text-3xl font-bold mb-6">My Profile</h1>
+        {profile ? (
+          <form onSubmit={handleSave} className="space-y-6">
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Full name</label>
+                <input
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
+                  placeholder="Your name"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
+                <p className="text-slate-600 py-2">{profile.email || "—"}</p>
+                <p className="text-xs text-slate-500">Email is managed by your account.</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Phone (optional)</label>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
+                  placeholder="e.g. +1 416-555-0100"
+                  autoComplete="tel"
+                />
+                <p className="text-xs text-slate-500 mt-1">Shown only after you are approved for the directory, if you choose to display it later.</p>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Primary crew role</label>
+                <select
+                  value={role}
+                  onChange={(e) => setRole(e.target.value as MemberRole)}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500 bg-white"
+                >
+                  {MEMBER_ROLE_OPTIONS.map((r) => (
+                    <option key={r.value} value={r.value}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs text-slate-500 mt-1">
+                  Role labels follow common production categories. See{" "}
+                  <a
+                    href={PRODUCTIONHUB_DIRECTORY_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gold-600 hover:text-gold-700"
+                  >
+                    ProductionHUB directory
+                  </a>{" "}
+                  for a full industry reference. Your directory tab matches this selection.
+                </p>
+              </div>
+              <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 space-y-3">
+                <p className="text-sm font-medium text-slate-800">Engagement</p>
+                <label className="flex items-center gap-2 cursor-pointer text-sm text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={isPartner}
+                    onChange={(e) => setIsPartner(e.target.checked)}
+                    className="rounded border-slate-300 text-gold-600 focus:ring-gold-500"
+                  />
+                  Partner organization
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer text-sm text-slate-700">
+                  <input
+                    type="checkbox"
+                    checked={isDonor}
+                    onChange={(e) => setIsDonor(e.target.checked)}
+                    className="rounded border-slate-300 text-gold-600 focus:ring-gold-500"
+                  />
+                  Donor / supporter
+                </label>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Location</label>
+                <input
+                  type="text"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
+                  placeholder="e.g. Toronto, ON"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Bio</label>
+                <textarea
+                  value={bio}
+                  onChange={(e) => setBio(e.target.value)}
+                  rows={4}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
+                  placeholder="A short bio about your experience..."
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Demo reel URL</label>
+                <input
+                  type="url"
+                  value={demoReelUrl}
+                  onChange={(e) => setDemoReelUrl(e.target.value)}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
+                  placeholder="https://youtube.com/..."
+                />
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-6">
+              <p className="text-slate-600 text-sm">
+                <strong>Points:</strong> {profile.points}
+              </p>
+              <p className="text-slate-600 text-sm mt-1">
+                <strong>Verified hours:</strong> {profile.total_verified_hours}
+              </p>
+              <p className="text-slate-500 text-xs mt-2">Earned from training and logged hours.</p>
+              <Link href="/directory" className="text-gold-600 hover:text-gold-700 text-sm font-medium mt-3 inline-block">
+                View member directory by role →
+              </Link>
+            </div>
+
+            {message && (
+              <p className={message.type === "success" ? "text-gold-700" : "text-red-600"}>
+                {message.text}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={saving}
+              className="px-6 py-3 rounded-lg bg-gold-500 text-white font-medium hover:bg-gold-600 disabled:opacity-60"
+            >
+              {saving ? "Saving..." : "Save profile"}
+            </button>
+          </form>
+        ) : (
+          <p className="text-slate-600">Loading profile...</p>
+        )}
+      </div>
+    </main>
+  );
+}

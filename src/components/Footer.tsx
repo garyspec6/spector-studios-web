@@ -22,6 +22,9 @@ export default function Footer() {
         <Link href="/contact" className="text-gold-800 hover:text-gold-900 font-medium">
           Contact
         </Link>
+        <Link href="/donate" className="text-gold-800 hover:text-gold-900 font-medium">
+          Donate
+        </Link>
         <Link href="/privacy" className="text-gold-800 hover:text-gold-900 font-medium">
           Privacy
         </Link>

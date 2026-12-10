@@ -37,7 +37,7 @@ export default function ContractsAdminPage() {
         </h1>
         <p className="flex items-center gap-2 text-gold-800 text-sm font-medium mb-6">
           <Shield className="w-4 h-4" />
-          Admin only — not shown in public navigation
+          Admin only. Not shown in public navigation.
         </p>
         <p className="text-slate-600 leading-relaxed mb-4">
           This area is reserved for issuing and tracking agreements when people enroll in courses or

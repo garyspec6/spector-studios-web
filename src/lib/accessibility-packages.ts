@@ -40,7 +40,7 @@ export const ACCESS_ITEMS: AccessItem[] = [
   {
     id: "comm-board",
     name: "Laminated Picture Communication Board",
-    priceLabel: "$0–$2",
+    priceLabel: "$0 to $2",
     priceMin: 0,
     priceMax: 2,
     source: "Dollarama / local print",
@@ -53,7 +53,7 @@ export const ACCESS_ITEMS: AccessItem[] = [
   {
     id: "foam-grips",
     name: "Foam Tubing / Grip Sleeves",
-    priceLabel: "$2–$4",
+    priceLabel: "$2 to $4",
     priceMin: 2,
     priceMax: 4,
     source: "Dollarama / hardware store",
@@ -103,7 +103,7 @@ export const ACCESS_ITEMS: AccessItem[] = [
   {
     id: "magnifier",
     name: "Large Reading Magnifier (3X)",
-    priceLabel: "$3.98–$6.88",
+    priceLabel: "$3.98 to $6.88",
     priceMin: 3.98,
     priceMax: 6.88,
     source: "Walmart Canada",
@@ -115,7 +115,7 @@ export const ACCESS_ITEMS: AccessItem[] = [
   {
     id: "fidgets",
     name: "Sensory Texture Stickers / Fidgets",
-    priceLabel: "$5.99–$9.25",
+    priceLabel: "$5.99 to $9.25",
     priceMin: 5.99,
     priceMax: 9.25,
     source: "Adaptability Store Canada",
@@ -127,7 +127,7 @@ export const ACCESS_ITEMS: AccessItem[] = [
   {
     id: "utensil",
     name: "Adaptive Strap / Weighted Utensil",
-    priceLabel: "$7.44–$15.99",
+    priceLabel: "$7.44 to $15.99",
     priceMin: 7.44,
     priceMax: 15.99,
     source: "Walmart Canada",
@@ -139,7 +139,7 @@ export const ACCESS_ITEMS: AccessItem[] = [
   {
     id: "whiteboard",
     name: "Small Dry-Erase Whiteboard",
-    priceLabel: "$10–$15",
+    priceLabel: "$10 to $15",
     priceMin: 10,
     priceMax: 15,
     source: "Walmart Canada",
@@ -187,7 +187,7 @@ export const ACCESS_ITEMS: AccessItem[] = [
   {
     id: "earmuffs",
     name: "Noise-Reducing Earmuffs",
-    priceLabel: "$20–$25",
+    priceLabel: "$20 to $25",
     priceMin: 20,
     priceMax: 25,
     source: "Walmart Canada",
@@ -315,7 +315,7 @@ export const ACCESS_ITEMS: AccessItem[] = [
     priceMax: 3345,
     source: "Downtown Camera",
     notes:
-      "Body-worn vest and top arm (2–7 kg) takes weight off arms and shoulders while seated or moving.",
+      "Body-worn vest and top arm (2 to 7 kg) takes weight off arms and shoulders while seated or moving.",
     needs: ["camera", "mobility", "grip"],
     useFor: "set",
     kitIds: ["full-access"],
@@ -323,7 +323,7 @@ export const ACCESS_ITEMS: AccessItem[] = [
   {
     id: "sony-a7v",
     name: "Sony A7 V Mirrorless Camera",
-    priceLabel: "$3,699–$3,700",
+    priceLabel: "$3,699 to $3,700",
     priceMin: 3699,
     priceMax: 3700,
     source: "Sony / Amazon / Henry's",
@@ -354,14 +354,14 @@ export const KITS: KitDef[] = [
   {
     id: "support",
     name: "Set support",
-    band: "$25–$150",
+    band: "$25 to $150",
     blurb: "Reach, noise, vision, written communication, and a phone mount that stays put.",
     who: "Longer days, more crew, more bodies on the floor.",
   },
   {
     id: "creator",
     name: "Creator rig",
-    band: "$150–$1,300",
+    band: "$150 to $1,300",
     blurb: "Camera clip, lavs, remote grip, lights, and a tripod you can run from a chair.",
     who: "Shoots that need accessible camera and sound, not only craft-table tools.",
   },
@@ -385,5 +385,5 @@ export function kitTotalLabel(kitId: KitId): string {
   const fmt = (n: number) =>
     n.toLocaleString("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
   if (Math.round(min) === Math.round(max)) return `About ${fmt(min)}`;
-  return `About ${fmt(min)}–${fmt(max)}`;
+  return `About ${fmt(min)} to ${fmt(max)}`;
 }

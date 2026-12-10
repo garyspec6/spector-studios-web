@@ -2,7 +2,7 @@ import { Check, Building2, Sparkles, Gift } from "lucide-react";
 
 const tiers = [
   {
-    name: "Tier 1 – Free",
+    name: "Tier 1: Free",
     subtitle: "Get started",
     icon: Gift,
     accent: "from-cloud-mist to-cloud-deep",
@@ -16,7 +16,7 @@ const tiers = [
     ],
   },
   {
-    name: "Tier 2 – Creator Membership",
+    name: "Tier 2: Creator Membership",
     subtitle: "For working creators",
     icon: Sparkles,
     accent: "from-gold-500 to-gold-600",
@@ -33,7 +33,7 @@ const tiers = [
     ],
   },
   {
-    name: "Tier 3 – Industry / Company",
+    name: "Tier 3: Industry / Company",
     subtitle: "For production companies",
     icon: Building2,
     accent: "from-cloud-deep to-cloud-dusk",

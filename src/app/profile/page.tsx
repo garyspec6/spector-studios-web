@@ -109,7 +109,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
-                <p className="text-slate-600 py-2">{profile.email || "—"}</p>
+                <p className="text-slate-600 py-2">{profile.email || "Not listed"}</p>
                 <p className="text-xs text-slate-500">Email is managed by your account.</p>
               </div>
               <div>
@@ -210,10 +210,18 @@ export default function ProfilePage() {
               <p className="text-slate-600 text-sm mt-1">
                 <strong>Verified hours:</strong> {profile.total_verified_hours}
               </p>
-              <p className="text-slate-500 text-xs mt-2">Earned from training and logged hours.</p>
-              <Link href="/directory" className="text-gold-600 hover:text-gold-700 text-sm font-medium mt-3 inline-block">
-                View member directory by role →
-              </Link>
+              <p className="text-slate-500 text-xs mt-2">
+                Points come from Spector Studios modules and workshops only. External experience does
+                not count. Hours appear after an admin verifies a signed call sheet.
+              </p>
+              <div className="flex flex-wrap gap-x-4 gap-y-2 mt-3">
+                <Link href="/hours" className="text-gold-600 hover:text-gold-700 text-sm font-medium">
+                  Log verified hours →
+                </Link>
+                <Link href="/directory" className="text-gold-600 hover:text-gold-700 text-sm font-medium">
+                  View member directory →
+                </Link>
+              </div>
             </div>
 
             {message && (

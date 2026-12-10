@@ -104,7 +104,11 @@ export default function HoursPage() {
           <Clock className="w-8 h-8" />
           Verified Hours Tracker
         </h1>
-        <p className="text-slate-600 mb-8">Log your on-set hours for union applications (ACTRA, IATSE, etc.)</p>
+        <p className="text-slate-600 mb-8">
+          Log on-set hours for union applications (ACTRA, IATSE, and others). Call sheets can be from
+          any set, but they must be signed. An admin verifies each upload before it counts on your
+          profile.
+        </p>
 
         {/* Summary */}
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
@@ -197,8 +201,8 @@ export default function HoursPage() {
                   className="flex justify-between items-center py-2 border-b border-slate-100 last:border-0"
                 >
                   <div>
-                    <p className="font-medium text-slate-800">{e.production_name || "â€”"}</p>
-                    <p className="text-sm text-slate-600">{e.department || "â€”"} Â· {e.hours_worked}h</p>
+                    <p className="font-medium text-slate-800">{e.production_name || "Untitled"}</p>
+                    <p className="text-sm text-slate-600">{e.department || "Department not listed"} · {e.hours_worked}h</p>
                   </div>
                   <div className="flex items-center gap-2">
                     {e.document_url && (

@@ -35,13 +35,13 @@ export default function HomeSections() {
         </p>
         <p className="text-slate-600 leading-relaxed max-w-3xl mb-6">
           We empower talent, sponsors, and organizations in the film industry. Subscribing unlocks new
-          tabs, adds members to the Talent Pool, and shares community events—alongside training, verified
+          tabs, adds members to the Talent Pool, and shares community events, alongside training, verified
           hours, and the creator directory on this platform.
         </p>
         <ul className="space-y-3 text-slate-600 max-w-3xl list-disc list-inside">
           <li>Accessible training and certifications so crew can grow with confidence.</li>
           <li>Transparent, admin-verified hours where your experience counts.</li>
-          <li>A professional home for film and television creators—not a generic social feed.</li>
+          <li>A professional home for film and television creators, not a generic social feed.</li>
         </ul>
         <p className="mt-6 text-sm">
           <Link href="/about" className="text-gold-800 font-semibold hover:underline">
@@ -59,7 +59,7 @@ export default function HomeSections() {
           Words we live by
         </h2>
         <p className="text-slate-500 text-center text-sm mb-10 max-w-xl mx-auto">
-          Pulled from our public site—clean, professional, collaborator-first.
+          Pulled from our public site: clean, professional, collaborator-first.
         </p>
         <div className="grid md:grid-cols-3 gap-6">
           {WIX_QUOTES.map((item) => (
@@ -111,7 +111,7 @@ export default function HomeSections() {
             <div>
               <p className="font-semibold text-cloud-dusk">Workshop days (in person)</p>
               <p className="text-slate-600 text-sm mt-1">
-                <strong className="text-cloud-dusk">20 points per workshop day</strong>—each day you
+                <strong className="text-cloud-dusk">20 points per workshop day</strong>. Each day you
                 attend counts separately.
               </p>
             </div>
@@ -152,7 +152,7 @@ export default function HomeSections() {
           Programs
         </h2>
         <p className="text-slate-600 mb-6 max-w-3xl">
-          Core offerings—training, visibility, and live events.
+          Core offerings: training, visibility, and live events.
         </p>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <Link
@@ -167,7 +167,7 @@ export default function HomeSections() {
             className="rounded-xl border border-slate-200 bg-white/80 p-5 hover:border-gold-300 hover:bg-gold-50/40 transition-colors"
           >
             <h3 className="font-semibold text-cloud-dusk mb-1">Creators and crew directory</h3>
-            <p className="text-sm text-slate-600">Browse by role—listings approved before publishing.</p>
+            <p className="text-sm text-slate-600">Browse by role. Listings are approved before publishing.</p>
           </Link>
           <Link
             href="/workshops"

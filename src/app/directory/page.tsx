@@ -59,7 +59,7 @@ export default function DirectoryPage() {
     <main className="pt-32 pb-16 px-4 min-h-screen">
       <div className="max-w-6xl mx-auto">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Member Directory</h1>
-        <p className="text-slate-600 mb-4">Searchable crew directory — sorted by points. Filter by the same roles used at sign-up.</p>
+        <p className="text-slate-600 mb-4">Searchable crew directory, sorted by points. Filter by the same roles used at sign-up.</p>
 
         <div className="flex flex-wrap gap-2 mb-8 items-center">
           {tabButton("all", "All")}

@@ -42,7 +42,12 @@ export async function updateSession(request: NextRequest) {
       },
     });
 
-    await supabase.auth.getUser().catch((e) => console.warn("[middleware] getUser:", e));
+    await Promise.race([
+      supabase.auth.getUser(),
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("getUser timeout")), 2500)
+      ),
+    ]).catch((e) => console.warn("[middleware] getUser:", e));
 
     return response;
   } catch (err) {

@@ -32,7 +32,7 @@ export default function WorkshopsPage() {
       <div className="max-w-5xl mx-auto">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Workshops</h1>
         <p className="text-slate-600 mb-8 max-w-2xl">
-          Upcoming dates on the calendar. Past fast-film workshops are below — open a photo to read
+          Upcoming dates on the calendar. Past fast-film workshops are below. Open a photo to read
           how the day ran.
         </p>
 

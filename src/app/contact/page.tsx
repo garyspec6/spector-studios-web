@@ -19,7 +19,7 @@ export default function ContactPage() {
     const trimmed = message.trim();
     if (trimmed.length === 0 || trimmed.length > MAX_LEN) {
       setStatus("err");
-      setErrorDetail(`Message must be 1–${MAX_LEN} characters.`);
+      setErrorDetail(`Message must be 1 to ${MAX_LEN} characters.`);
       return;
     }
     try {
@@ -46,7 +46,7 @@ export default function ContactPage() {
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Contact us</h1>
         <p className="text-slate-600 text-sm mb-6">
           Your note is delivered to the <strong className="text-cloud-dusk">admin dashboard</strong> with
-          your email so we can reply. Concern or question—keep it brief ({MAX_LEN} characters max).
+          your email so we can reply. Concern or question: keep it brief ({MAX_LEN} characters max).
         </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -79,7 +79,7 @@ export default function ContactPage() {
             />
           </div>
           {status === "ok" && (
-            <p className="text-gold-700 text-sm font-medium">Thanks—admins have your message.</p>
+            <p className="text-gold-700 text-sm font-medium">Thanks. Admins have your message.</p>
           )}
           {status === "err" && errorDetail && (
             <p className="text-red-600 text-sm">{errorDetail}</p>

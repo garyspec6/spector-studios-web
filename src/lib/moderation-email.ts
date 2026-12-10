@@ -19,8 +19,8 @@ export async function sendModerationAlert(payload: AlertPayload): Promise<{ sent
   const excerpt = payload.body.length > 600 ? `${payload.body.slice(0, 600)}…` : payload.body;
   const subject =
     payload.reason === "inappropriate"
-      ? "[SpectorStudios] Community post held — inappropriate"
-      : "[SpectorStudios] Community post held — unrelated";
+      ? "[SpectorStudios] Community post held: inappropriate"
+      : "[SpectorStudios] Community post held: unrelated";
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",

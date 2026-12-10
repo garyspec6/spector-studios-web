@@ -39,7 +39,7 @@ const sections: { title: string; icon: LucideIcon; items: ResourceItem[] }[] = [
     icon: Mail,
     items: [
       { label: "Telefilm Canada", desc: "For productions receiving funding: report to legal@telefilm.ca.", link: "https://telefilm.ca/en/who-we-are/transparency/formal-complaints-from-the-public" },
-      { label: "Time's Up Legal Defense Fund", desc: "Legal support regarding sexual harassment.", link: "https://nwlc.org/times-up-legal-defense-%20%20%20%20fund/" },
+      { label: "Time's Up Legal Defense Fund", desc: "Legal support regarding sexual harassment.", link: "https://nwlc.org/times-up-legal-defense-fund/" },
       { label: "Women in Film", desc: "323-545-0333", link: "https://womeninfilm.org/" },
       { label: "RAINN", desc: "Rape, Abuse & Incest National Network: 800-656-HOPE.", link: "https://www.rainn.org/" },
     ],
@@ -49,7 +49,7 @@ const sections: { title: string; icon: LucideIcon; items: ResourceItem[] }[] = [
     icon: Mail,
     items: [
       { label: "Toronto", desc: "Film permitting and complaints: filmtoronto@toronto.ca. Permits: FilmPal portal.", link: "https://www.toronto.ca/business-economy/industry-sector-support/film/film-permitting/" },
-      { label: "Montreal", desc: "Bureau du cinÃ©ma et de la tÃ©lÃ©vision de MontrÃ©al.", link: "https://montreal.ca/unites/bureau-du-cinema-et-de-la-television-de-montreal" },
+      { label: "Montreal", desc: "Bureau du cinéma et de la télévision de Montréal.", link: "https://montreal.ca/unites/bureau-du-cinema-et-de-la-television-de-montreal" },
     ],
   },
   {
@@ -65,8 +65,8 @@ const sections: { title: string; icon: LucideIcon; items: ResourceItem[] }[] = [
     icon: Shield,
     items: [
       { label: "AODA free online training", desc: "Accessibility training for Ontario.", link: "https://www.aoda.ca/free-online-training/" },
-      { label: "Actsafe â€“ Motion Picture Safety", desc: "Safety for supervisors workshop.", link: "https://actsafe.ca/topic/supervisors/motion-picture-safety-for-supervisors-workshop/" },
-      { label: "Accessible events â€“ Toronto", desc: "Planning for accessibility.", link: "https://www.destinationtoronto.com/meetings/blog/post/accessible-events-toronto-planning-for-impaired/" },
+      { label: "Actsafe: Motion Picture Safety", desc: "Safety for supervisors workshop.", link: "https://actsafe.ca/topic/supervisors/motion-picture-safety-for-supervisors-workshop/" },
+      { label: "Accessible events in Toronto", desc: "Planning for accessibility.", link: "https://www.destinationtoronto.com/meetings/blog/post/accessible-events-toronto-planning-for-impaired/" },
     ],
   },
 ];
@@ -77,7 +77,7 @@ export default function ResourcesPage() {
       <div className="max-w-4xl mx-auto">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Industry Safety Resource Hub</h1>
         <p className="text-slate-600 mb-8">
-          This page directs you to official reporting channels. SpectorStudios does not investigate complaints â€” we connect you with the appropriate bodies.
+          This page directs you to official reporting channels. SpectorStudios does not investigate complaints. We connect you with the appropriate bodies.
         </p>
 
         <div className="rounded-xl border border-gold-200 bg-gold-50 p-4 mb-8 text-gold-800">

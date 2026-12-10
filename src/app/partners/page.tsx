@@ -47,7 +47,7 @@ export default function PartnersPage() {
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Partners</h1>
         <p className="text-slate-600 mb-10">
           We work with organizations across the ecosystem. Use this page to explain who you partner
-          with and how to get involved â€” swap bullet copy for real partner names and programs when
+          with and how to get involved. Swap bullet copy for real partner names and programs when
           ready.
         </p>
 

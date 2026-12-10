@@ -216,7 +216,7 @@ export default function WorkshopCalendar() {
               <p className="font-medium text-cloud-dusk">{event.title}</p>
               <p className="text-slate-500 text-xs mt-0.5">
                 {event.date}
-                {event.endDate && event.endDate !== event.date ? ` – ${event.endDate}` : ""}
+                {event.endDate && event.endDate !== event.date ? ` to ${event.endDate}` : ""}
                 {event.location ? ` · ${event.location}` : ""}
               </p>
             </li>

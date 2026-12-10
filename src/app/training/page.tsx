@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
-import { PlayCircle, CheckCircle, Clock } from "lucide-react";
+import Link from "next/link";
+import { PlayCircle, CheckCircle, Clock, ExternalLink, Award } from "lucide-react";
 
 interface TrainingModule {
   id: string;
@@ -14,6 +15,19 @@ interface TrainingModule {
   points_awarded: number;
   sort_order: number;
 }
+
+const PARTNER_CERTS = [
+  {
+    name: "AODA free online training",
+    description: "Accessibility training for Ontario. Complete on AODA, then upload your certificate here for admin approval.",
+    href: "https://www.aoda.ca/free-online-training/",
+  },
+  {
+    name: "Actsafe: Motion Picture Safety for Supervisors",
+    description: "Workplace safety for motion picture supervisors. Partner certification through Actsafe.",
+    href: "https://actsafe.ca/topic/supervisors/motion-picture-safety-for-supervisors-workshop/",
+  },
+];
 
 const COMING_SOON = [
   {
@@ -114,10 +128,44 @@ export default function TrainingPage() {
           <PlayCircle className="w-8 h-8" />
           Training Modules
         </h1>
-        <p className="text-slate-600 mb-8">
+        <p className="text-slate-600 mb-4">
           Video modules are on the way. Complete them when they go live to earn points and
-          certifications.
+          certifications. Upload partner certificates for admin approval.
         </p>
+        <p className="text-slate-600 mb-8 rounded-xl border border-gold-200 bg-gold-50 px-4 py-3 text-sm">
+          Film credit eligibility requires completing{" "}
+          <strong className="text-cloud-dusk">one in-person workshop</strong> in addition to
+          online modules. See{" "}
+          <Link href="/workshops" className="font-semibold text-gold-800 hover:text-gold-900 underline underline-offset-2">
+            Workshops
+          </Link>
+          .
+        </p>
+
+        <section className="mb-10">
+          <h2 className="text-xl font-semibold text-cloud-dusk mb-3 flex items-center gap-2">
+            <Award className="w-5 h-5 text-gold-600" aria-hidden />
+            Partner certifications
+          </h2>
+          <div className="grid sm:grid-cols-2 gap-4">
+            {PARTNER_CERTS.map((cert) => (
+              <a
+                key={cert.name}
+                href={cert.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:border-gold-300 transition-colors"
+              >
+                <p className="font-semibold text-cloud-dusk">{cert.name}</p>
+                <p className="text-slate-600 text-sm mt-2 leading-relaxed">{cert.description}</p>
+                <p className="inline-flex items-center gap-1 text-gold-800 text-sm font-semibold mt-3">
+                  Open training
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden />
+                </p>
+              </a>
+            ))}
+          </div>
+        </section>
 
         {error && (
           <div className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">

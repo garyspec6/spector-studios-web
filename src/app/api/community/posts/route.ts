@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     const body = typeof json.body === "string" ? json.body.trim() : "";
     if (!body || body.length > MAX_LEN) {
       return NextResponse.json(
-        { error: `Post must be 1–${MAX_LEN} characters.` },
+        { error: `Post must be 1 to ${MAX_LEN} characters.` },
         { status: 400 }
       );
     }

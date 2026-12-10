@@ -48,7 +48,7 @@ const sampleVenues: VenuePlace[] = [
     id: "a1",
     name: "Fully accessible venue (sample)",
     category: "accessible",
-    description: "Example pin — replace with verified accessible screening locations.",
+    description: "Example pin. Replace with verified accessible screening locations.",
     lat: 43.6612,
     lng: -79.383,
   },
@@ -56,7 +56,7 @@ const sampleVenues: VenuePlace[] = [
     id: "a2",
     name: "Community arts centre (sample)",
     category: "accessible",
-    description: "Ramp access, hearing loop — confirm details before listing.",
+    description: "Ramp access, hearing loop. Confirm details before listing.",
     lat: 43.6421,
     lng: -79.4026,
   },
@@ -64,7 +64,7 @@ const sampleVenues: VenuePlace[] = [
     id: "f1",
     name: "Toronto International Film Festival",
     category: "festival",
-    description: "Annual festival cluster — downtown core.",
+    description: "Annual festival cluster, downtown core.",
     lat: 43.6471,
     lng: -79.3936,
   },
@@ -99,7 +99,7 @@ export default function VenueMapInner() {
       <div className="flex flex-wrap gap-4 items-center justify-between">
         <p className="text-slate-600 text-sm max-w-xl">
           Toggle layers to show screening venues, accessible venues, and festivals. Sample pins
-          around Toronto — swap for your real list or load from a database later.
+          around Toronto. Swap for your real list or load from a database later.
         </p>
         <fieldset className="flex flex-wrap gap-3 border border-slate-200 rounded-xl px-4 py-3 bg-white">
           <legend className="sr-only">Map layers</legend>

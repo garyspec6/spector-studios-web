@@ -215,7 +215,7 @@ export default function AdminPage() {
               </h2>
               <p className="text-sm text-slate-600 mb-4">
                 Messages from the public <Link href="/contact" className="text-gold-700 font-medium hover:underline">Contact</Link>{" "}
-                page—email and note (max 150 characters each submission).
+                page: email and note (max 150 characters each submission).
               </p>
               {contacts.length === 0 ? (
                 <p className="text-slate-500">No messages yet. Run <code className="text-xs bg-gold-50 px-1 rounded">supabase/contact-messages-setup.sql</code> if inserts fail.</p>
@@ -285,7 +285,7 @@ export default function AdminPage() {
                       className="flex justify-between items-center py-3 border-b border-slate-100 last:border-0"
                     >
                       <div>
-                        <p className="font-medium">{p.full_name || "—"}</p>
+                        <p className="font-medium">{p.full_name || "No name"}</p>
                         <p className="text-sm text-slate-600">{p.email}</p>
                         <p className="text-xs text-slate-500 capitalize">{p.role.replace("_", " ")}</p>
                       </div>
@@ -317,9 +317,9 @@ export default function AdminPage() {
                       className="flex justify-between items-center py-3 border-b border-slate-100 last:border-0"
                     >
                       <div>
-                        <p className="font-medium">{h.full_name || "—"}</p>
+                        <p className="font-medium">{h.full_name || "No name"}</p>
                         <p className="text-sm text-slate-600">
-                          {h.production_name || "—"} · {h.department || "—"} · {h.hours_worked}h
+                          {h.production_name || "Untitled"} · {h.department || "Not listed"} · {h.hours_worked}h
                         </p>
                         {h.document_url && (
                           <a

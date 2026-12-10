@@ -66,10 +66,39 @@ export default function CommunityPage() {
             <section>
               <h2 className="text-xl font-semibold text-slate-800 mb-3">Blog</h2>
               <p className="text-slate-600 mb-4">
-                Industry updates, member stories, and practical tips for film work.
-                Full articles and a CMS integration can be wired here when you are ready.
+                Articles by Riley Spector, originally published on{" "}
+                <a
+                  href="https://rileyspectorr.wixsite.com/portfolio/blog"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gold-800 font-medium hover:underline"
+                >
+                  her portfolio
+                </a>
+                .
               </p>
-              <p className="text-slate-500 text-sm">Blog posts coming soon.</p>
+              <ul className="space-y-3">
+                <li>
+                  <Link href="/blog/building-bridges-networking-in-film-production" className="text-gold-800 font-medium hover:underline">
+                    Building Bridges: Networking in Film Production
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/blog/charitable-storytelling-making-an-impact-through-film" className="text-gold-800 font-medium hover:underline">
+                    Charitable Storytelling: Making an Impact Through Film
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/blog/unlocking-funding-for-film-and-tv-projects" className="text-gold-800 font-medium hover:underline">
+                    Unlocking Funding for Film and TV Projects
+                  </Link>
+                </li>
+              </ul>
+              <p className="mt-4 text-sm">
+                <Link href="/blog" className="text-gold-800 font-medium hover:underline">
+                  All posts
+                </Link>
+              </p>
             </section>
           )}
 

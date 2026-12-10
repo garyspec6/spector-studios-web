@@ -43,6 +43,11 @@ export default function HomeSections() {
           <li>Transparent, admin-verified hours where your experience counts.</li>
           <li>A professional home for film and television creators—not a generic social feed.</li>
         </ul>
+        <p className="mt-6 text-sm">
+          <Link href="/about" className="text-gold-800 font-semibold hover:underline">
+            About us and the CEO
+          </Link>
+        </p>
       </section>
 
       {/* Quotes — from Wix / site voice */}

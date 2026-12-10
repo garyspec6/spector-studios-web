@@ -1,0 +1,66 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import {
+  CEO_BIO_PARAGRAPHS,
+  CEO_CONTACT_LINE,
+  CEO_NAME,
+  CEO_TAGLINE,
+  PORTFOLIO_URL,
+} from "@/lib/portfolio";
+
+export const metadata: Metadata = {
+  title: "About | SpectorStudios",
+  description: "About Spector Studios and CEO Riley Spector.",
+};
+
+export default function AboutPage() {
+  return (
+    <main className="pt-32 pb-16 px-4 min-h-screen">
+      <div className="max-w-3xl mx-auto space-y-10">
+        <section>
+          <h1 className="gold-3d-solid text-3xl font-bold mb-2">About us</h1>
+          <p className="text-gold-700 font-semibold tracking-wide text-sm uppercase mb-6">
+            Creation Through Collaboration
+          </p>
+          <p className="text-slate-600 leading-relaxed">
+            We empower talent, sponsors, and organizations in the film industry. Subscribing unlocks
+            new tabs, adds members to the Talent Pool, and shares community events—alongside training,
+            verified hours, and the creator directory on this platform.
+          </p>
+        </section>
+
+        <section className="surface-card p-6 sm:p-8" aria-labelledby="ceo-heading">
+          <h2 id="ceo-heading" className="gold-3d-solid text-2xl font-bold mb-1">
+            About the CEO
+          </h2>
+          <p className="text-cloud-dusk font-semibold text-lg">{CEO_NAME}</p>
+          <p className="text-slate-500 italic mb-5">{CEO_TAGLINE}</p>
+          <div className="space-y-4">
+            {CEO_BIO_PARAGRAPHS.map((p) => (
+              <p key={p.slice(0, 40)} className="text-slate-700 leading-relaxed">
+                {p}
+              </p>
+            ))}
+          </div>
+          <p className="text-slate-600 mt-5">{CEO_CONTACT_LINE}</p>
+          <p className="mt-6 text-sm">
+            Bio from{" "}
+            <a
+              href={PORTFOLIO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-gold-800 hover:underline"
+            >
+              Riley Spector’s portfolio
+            </a>
+            .{" "}
+            <Link href="/blog" className="font-medium text-gold-800 hover:underline">
+              Read the blog
+            </Link>
+            .
+          </p>
+        </section>
+      </div>
+    </main>
+  );
+}

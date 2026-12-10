@@ -2,29 +2,37 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, X, LogOut, User, Clock, Shield } from "lucide-react";
+import { Menu, X, LogOut, User, Clock, Shield, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import Logo from "@/components/Logo";
 import { createClient } from "@/lib/supabase/client";
 
-const navLinks: { href: string; label: string; shortLabel?: string }[] = [
+const primaryLinks: { href: string; label: string }[] = [
   { href: "/", label: "Home" },
   { href: "/training", label: "Training" },
   { href: "/directory", label: "Directory" },
-  { href: "/equipment-vendors", label: "Equipment & Vendors", shortLabel: "Equipment" },
   { href: "/workshops", label: "Workshops" },
-  { href: "/community", label: "Community" },
-  { href: "/venue-map", label: "Venue Map", shortLabel: "Venues" },
   { href: "/resources", label: "Resources" },
-  { href: "/partners", label: "Partners" },
+  { href: "/community", label: "Community" },
   { href: "/payment", label: "Payment" },
+];
+
+const moreLinks: { href: string; label: string }[] = [
+  { href: "/about", label: "About" },
+  { href: "/blog", label: "Blog" },
+  { href: "/equipment-vendors", label: "Equipment & Vendors" },
+  { href: "/venue-map", label: "Venue Map" },
+  { href: "/partners", label: "Partners" },
   { href: "/contact", label: "Contact" },
   { href: "/privacy", label: "Privacy" },
 ];
 
+const navLinks = [...primaryLinks, ...moreLinks];
+
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const { user, isAdmin } = useAuth();
   const router = useRouter();
 
@@ -130,18 +138,44 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Row 2: primary nav — centered, compact (desktop & tablet) */}
-        <div className="hidden md:flex flex-wrap justify-center gap-x-2 sm:gap-x-2.5 gap-y-1 pb-2.5 border-t border-slate-200/60 pt-2 max-w-[min(100%,68rem)] mx-auto">
-          {navLinks.map((link) => (
+        {/* Row 2: Phase 1 primary nav (~7 tabs) plus More */}
+        <div className="hidden md:flex flex-wrap justify-center items-center gap-x-2 sm:gap-x-2.5 gap-y-1 pb-2.5 border-t border-slate-200/60 pt-2 max-w-[min(100%,68rem)] mx-auto">
+          {primaryLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              title={link.shortLabel ? link.label : undefined}
               className="text-slate-600 hover:text-cloud-dusk text-[11px] sm:text-xs font-medium transition-colors px-1 py-0.5 rounded-md hover:bg-slate-100/80 whitespace-nowrap"
             >
-              {link.shortLabel ?? link.label}
+              {link.label}
             </Link>
           ))}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setMoreOpen((open) => !open)}
+              onBlur={() => setTimeout(() => setMoreOpen(false), 150)}
+              className="inline-flex items-center gap-0.5 text-slate-600 hover:text-cloud-dusk text-[11px] sm:text-xs font-medium transition-colors px-1 py-0.5 rounded-md hover:bg-slate-100/80"
+              aria-expanded={moreOpen}
+              aria-haspopup="true"
+            >
+              More
+              <ChevronDown className="w-3.5 h-3.5" aria-hidden />
+            </button>
+            {moreOpen && (
+              <div className="absolute left-1/2 -translate-x-1/2 mt-1 min-w-[12rem] rounded-xl border border-slate-200 bg-white py-1 shadow-lg z-50">
+                {moreLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMoreOpen(false)}
+                    className="block px-3 py-2 text-xs text-slate-700 hover:bg-slate-50"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Mobile dropdown */}

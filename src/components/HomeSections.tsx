@@ -126,10 +126,11 @@ export default function HomeSections() {
         aria-labelledby="workshop-upcoming-heading"
       >
         <h2 id="workshop-upcoming-heading" className="text-cloud-dusk text-xl font-bold mb-2">
-          Upcoming workshop
+          Latest workshop
         </h2>
         <p className="text-slate-700 max-w-2xl">
-          Dates and registration on the Workshops page. Workshop days earn{" "}
+          Locked In was a 24-hour write-and-shoot. YES AND... was 48 hours: production on day
+          one, editing on day two. Photos and more are on the Workshops page. Workshop days earn{" "}
           <strong className="text-cloud-dusk">20 points per day</strong>.
         </p>
         <Link

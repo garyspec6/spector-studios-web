@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import type { MemberRole } from "@/types/database";
 import { MEMBER_ROLE_OPTIONS } from "@/lib/member-roles";
+import Logo from "@/components/Logo";
 
 export default function SignupPage() {
   const [email, setEmail] = useState("");
@@ -49,6 +50,9 @@ export default function SignupPage() {
   return (
     <main className="pt-32 pb-16 px-4 min-h-screen flex items-center justify-center">
       <div className="w-full max-w-md">
+        <Link href="/" className="flex justify-center mb-4" aria-label="Spector Studios home">
+          <Logo size={112} alt="" className="h-24 w-24 sm:h-28 sm:w-28" />
+        </Link>
         <h1 className="gold-3d-solid text-3xl font-bold mb-2 text-center">Sign up</h1>
         <p className="text-slate-600 text-center mb-8">Create your SpectorStudios account</p>
         <form onSubmit={handleSubmit} className="space-y-4">

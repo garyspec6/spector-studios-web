@@ -16,6 +16,7 @@ import {
   CreditCard,
   Calendar,
   Mail,
+  MessageCircle,
 } from "lucide-react";
 import Link from "next/link";
 import AdminPlatformSettings from "@/components/admin/AdminPlatformSettings";
@@ -46,11 +47,20 @@ interface ContactRow {
   created_at: string;
 }
 
+interface HeldPost {
+  id: string;
+  author_email: string | null;
+  body: string;
+  hold_reason: string | null;
+  created_at: string;
+}
+
 export default function AdminPage() {
   const { user, loading, isAdmin } = useAuth();
   const [profiles, setProfiles] = useState<PendingProfile[]>([]);
   const [hours, setHours] = useState<PendingHour[]>([]);
   const [contacts, setContacts] = useState<ContactRow[]>([]);
+  const [heldPosts, setHeldPosts] = useState<HeldPost[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [approving, setApproving] = useState<string | null>(null);
   const router = useRouter();
@@ -70,14 +80,21 @@ export default function AdminPage() {
     if (!user || !isAdmin) return;
     async function load() {
       const supabase = createClient();
-      const [profRes, hoursRes, contRes] = await Promise.all([
+      const [profRes, hoursRes, contRes, heldRes] = await Promise.all([
         supabase.rpc("get_pending_profiles"),
         supabase.rpc("get_pending_verified_hours"),
         supabase.from("contact_messages").select("id,email,message,created_at").order("created_at", { ascending: false }).limit(50),
+        supabase
+          .from("community_posts")
+          .select("id,author_email,body,hold_reason,created_at")
+          .eq("status", "held")
+          .order("created_at", { ascending: false })
+          .limit(50),
       ]);
       setProfiles(profRes.data || []);
       setHours(hoursRes.data || []);
       if (!contRes.error) setContacts((contRes.data as ContactRow[]) || []);
+      if (!heldRes.error) setHeldPosts((heldRes.data as HeldPost[]) || []);
       setLoadingData(false);
     }
     load();
@@ -210,6 +227,42 @@ export default function AdminPage() {
                       <p className="text-slate-700 text-sm mt-2 whitespace-pre-wrap">{c.message}</p>
                       <p className="text-xs text-slate-400 mt-2">
                         {new Date(c.created_at).toLocaleString()}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <MessageCircle className="w-5 h-5" />
+                Held community posts
+              </h2>
+              <p className="text-sm text-slate-600 mb-4">
+                Filtered out of public discussions. You also get an email when{" "}
+                <code className="text-xs bg-gold-50 px-1 rounded">MODERATION_ALERT_EMAIL</code> and{" "}
+                <code className="text-xs bg-gold-50 px-1 rounded">RESEND_API_KEY</code> are set.
+              </p>
+              {heldPosts.length === 0 ? (
+                <p className="text-slate-500">
+                  No held posts. Run{" "}
+                  <code className="text-xs bg-gold-50 px-1 rounded">supabase/community-posts-setup.sql</code>{" "}
+                  if posting fails.
+                </p>
+              ) : (
+                <ul className="space-y-4">
+                  {heldPosts.map((p) => (
+                    <li key={p.id} className="border border-slate-100 rounded-lg p-4 bg-slate-50/50">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-gold-800">
+                        {p.hold_reason || "held"}
+                      </p>
+                      <p className="text-sm font-semibold text-cloud-dusk mt-1">
+                        {p.author_email || "Unknown member"}
+                      </p>
+                      <p className="text-slate-700 text-sm mt-2 whitespace-pre-wrap">{p.body}</p>
+                      <p className="text-xs text-slate-400 mt-2">
+                        {new Date(p.created_at).toLocaleString()}
                       </p>
                     </li>
                   ))}

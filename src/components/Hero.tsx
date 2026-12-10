@@ -1,10 +1,16 @@
 import Link from "next/link";
 import { CalendarDays } from "lucide-react";
+import Logo from "@/components/Logo";
 
 export default function Hero() {
   return (
     <section className="relative min-h-[88vh] flex flex-col overflow-hidden pt-28 md:pt-32 pb-12 px-4">
-      <div className="relative z-10 max-w-4xl mx-auto text-center pt-8 sm:pt-10">
+      <div className="relative z-10 max-w-4xl mx-auto text-center pt-4 sm:pt-6">
+        <Logo
+          size={280}
+          priority
+          className="mx-auto mb-5 h-auto w-44 sm:w-56 md:w-64 drop-shadow-md"
+        />
         <p className="text-hero-muted text-sm font-semibold tracking-[0.2em] uppercase mb-4">
           Welcome
         </p>
@@ -58,13 +64,13 @@ export default function Hero() {
           <aside className="lg:col-span-2 surface-card p-6 sm:p-7 shadow-lg shadow-cloud-dusk/10 flex flex-col border-gold-200/70 bg-gradient-to-br from-gold-50/50 to-white/95">
             <div className="flex items-center gap-2 text-gold-800 mb-3">
               <CalendarDays className="w-5 h-5 shrink-0" />
-              <h2 className="font-semibold text-cloud-dusk text-lg">Upcoming workshop</h2>
+              <h2 className="font-semibold text-cloud-dusk text-lg">Latest workshop</h2>
             </div>
             <p className="text-cloud-dusk font-medium text-lg leading-snug">
-              Next session: details posting soon
+              Locked In and YES AND...
             </p>
             <p className="text-slate-600 text-sm mt-3 flex-1">
-              Full calendar and registration on the Workshops page.
+              Two fast-film workshops: a 24-hour write-and-shoot, then a 48-hour production and edit. Locked In is streaming on CGP Spotlight.
             </p>
             <Link
               href="/workshops"

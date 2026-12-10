@@ -3,7 +3,29 @@
 import { useEffect, useState } from "react";
 import { Building2, Camera, Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import AccessibilityPackages from "@/components/equipment/AccessibilityPackages";
 import type { EquipmentRental, ProductionCompany, VendorListing } from "@/types/database";
+
+const SPECTOR_STUDIOS_COMPANY: ProductionCompany = {
+  id: "spector-studios",
+  name: "Spector Studios",
+  focus_area: "Film training, production, and career development",
+  city: null,
+  website_url: "https://www.linkedin.com/company/spectorstudiosproductions/",
+  contact_email: null,
+  contact_phone: null,
+  is_hiring: false,
+  is_active: true,
+  created_at: "",
+  updated_at: "",
+};
+
+function mergeCompanies(rows: ProductionCompany[]): ProductionCompany[] {
+  const alreadyListed = rows.some((row) =>
+    row.name.toLowerCase().includes("spector")
+  );
+  return alreadyListed ? rows : [SPECTOR_STUDIOS_COMPANY, ...rows];
+}
 
 function ContactInfo({
   websiteUrl,
@@ -14,6 +36,7 @@ function ContactInfo({
   email: string | null;
   phone: string | null;
 }) {
+  const isLinkedIn = !!websiteUrl && websiteUrl.includes("linkedin.com");
   return (
     <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500">
       {websiteUrl && (
@@ -23,7 +46,7 @@ function ContactInfo({
           rel="noopener noreferrer"
           className="text-gold-600 hover:text-gold-700"
         >
-          Website
+          {isLinkedIn ? "LinkedIn" : "Website"}
         </a>
       )}
       {email && <span>{email}</span>}
@@ -35,7 +58,7 @@ function ContactInfo({
 export default function EquipmentVendorsPage() {
   const [rentals, setRentals] = useState<EquipmentRental[]>([]);
   const [vendors, setVendors] = useState<VendorListing[]>([]);
-  const [companies, setCompanies] = useState<ProductionCompany[]>([]);
+  const [companies, setCompanies] = useState<ProductionCompany[]>([SPECTOR_STUDIOS_COMPANY]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -58,9 +81,10 @@ export default function EquipmentVendorsPage() {
 
         setRentals((rentalsRes.data || []) as EquipmentRental[]);
         setVendors((vendorsRes.data || []) as VendorListing[]);
-        setCompanies((companiesRes.data || []) as ProductionCompany[]);
+        setCompanies(mergeCompanies((companiesRes.data || []) as ProductionCompany[]));
       } catch (err: unknown) {
         setError(err instanceof Error ? err.message : "Could not load listings");
+        setCompanies((prev) => mergeCompanies(prev));
       } finally {
         setLoading(false);
       }
@@ -74,8 +98,10 @@ export default function EquipmentVendorsPage() {
       <div className="max-w-6xl mx-auto">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Equipment & Vendors</h1>
         <p className="text-slate-600 mb-8">
-          Browse trusted production resources for rentals, vendors, and production partners.
+          Accessibility kits under Equipment Rentals, plus vendors and production partners.
         </p>
+
+        <AccessibilityPackages />
 
         {error && (
           <div className="rounded-lg border border-gold-200 bg-gold-50 p-4 text-gold-800 mb-8">
@@ -148,7 +174,7 @@ export default function EquipmentVendorsPage() {
               <Building2 className="w-5 h-5 text-gold-600" />
               <h2 className="text-xl font-semibold text-slate-800">Production Companies</h2>
             </div>
-            {loading ? (
+            {companies.length === 0 && loading ? (
               <p className="text-slate-500 text-sm">Loading companies...</p>
             ) : companies.length === 0 ? (
               <p className="text-slate-500 text-sm">No production companies added yet.</p>

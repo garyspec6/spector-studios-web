@@ -1,119 +1,125 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
-import type { LatLngExpression } from "leaflet";
+import { useEffect, useMemo, useState } from "react";
+import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
+import type { LatLngExpression, LatLngBoundsExpression } from "leaflet";
 import "leaflet/dist/leaflet.css";
+import {
+  DSO_VENUES,
+  DSO_VENUES_SOURCE_URL,
+  type DsoVenue,
+  type DsoVenueKind,
+} from "@/lib/dso-venues";
 
-export type VenueCategory = "screening" | "accessible" | "festival";
+const defaultCenter: LatLngExpression = [56.13, -106.35];
 
-export interface VenuePlace {
-  id: string;
-  name: string;
-  category: VenueCategory;
-  description?: string;
-  lat: number;
-  lng: number;
-}
-
-const defaultCenter: LatLngExpression = [43.6532, -79.3832];
-
-const categoryMeta: Record<
-  VenueCategory,
-  { label: string; color: string; fill: string }
-> = {
+const kindMeta: Record<DsoVenueKind, { label: string; color: string; fill: string }> = {
   screening: { label: "Screening venues", color: "#1d4ed8", fill: "#3b82f6" },
-  accessible: { label: "Accessible venues", color: "#15803d", fill: "#22c55e" },
-  festival: { label: "Festivals", color: "#7c3aed", fill: "#a855f7" },
+  production: { label: "Production venues", color: "#15803d", fill: "#22c55e" },
 };
 
-const sampleVenues: VenuePlace[] = [
-  {
-    id: "s1",
-    name: "TIFF Bell Lightbox",
-    category: "screening",
-    description: "Year-round screenings and industry events.",
-    lat: 43.6471,
-    lng: -79.3936,
-  },
-  {
-    id: "s2",
-    name: "Revue Cinema",
-    category: "screening",
-    description: "Neighbourhood rep and community screenings.",
-    lat: 43.649,
-    lng: -79.4471,
-  },
-  {
-    id: "a1",
-    name: "Fully accessible venue (sample)",
-    category: "accessible",
-    description: "Example pin. Replace with verified accessible screening locations.",
-    lat: 43.6612,
-    lng: -79.383,
-  },
-  {
-    id: "a2",
-    name: "Community arts centre (sample)",
-    category: "accessible",
-    description: "Ramp access, hearing loop. Confirm details before listing.",
-    lat: 43.6421,
-    lng: -79.4026,
-  },
-  {
-    id: "f1",
-    name: "Toronto International Film Festival",
-    category: "festival",
-    description: "Annual festival cluster, downtown core.",
-    lat: 43.6471,
-    lng: -79.3936,
-  },
-  {
-    id: "f2",
-    name: "Regional film festival (sample)",
-    category: "festival",
-    description: "Example festival location outside the core.",
-    lat: 43.7,
-    lng: -79.45,
-  },
-];
+function pinStyle(kinds: DsoVenueKind[]) {
+  if (kinds.includes("screening") && kinds.includes("production")) {
+    return { color: "#b45309", fill: "#d97706", label: "Screening and production" };
+  }
+  const k = kinds[0] ?? "screening";
+  return { ...kindMeta[k], label: kindMeta[k].label.replace(/s$/, "") };
+}
+
+function FitToVenues({ points }: { points: LatLngExpression[] }) {
+  const map = useMap();
+  useEffect(() => {
+    if (points.length < 1) return;
+    const bounds = points as LatLngBoundsExpression;
+    map.fitBounds(bounds, { padding: [28, 28], maxZoom: 12 });
+  }, [map, points]);
+  return null;
+}
+
+function VenuePopup({ venue }: { venue: DsoVenue }) {
+  const style = pinStyle(venue.kinds);
+  return (
+    <div className="min-w-[220px] max-w-[280px] max-h-64 overflow-y-auto">
+      <p className="font-semibold text-cloud-dusk">{venue.name}</p>
+      {venue.address ? (
+        <p className="text-xs text-slate-600 mt-1">{venue.address}</p>
+      ) : null}
+      <p className="text-xs text-slate-500 mt-1">{style.label}</p>
+      {venue.features.map((group) => (
+        <div key={group.group} className="mt-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+            {group.group}
+          </p>
+          <ul className="list-disc list-inside text-xs text-slate-700 mt-0.5 space-y-0.5">
+            {group.items.slice(0, 8).map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p className="text-xs mt-3">
+        <a
+          href={venue.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-medium text-gold-800 hover:underline"
+        >
+          Source: DSO ORPHE
+        </a>
+      </p>
+    </div>
+  );
+}
 
 export default function VenueMapInner() {
-  const [visible, setVisible] = useState<Record<VenueCategory, boolean>>({
+  const [visible, setVisible] = useState<Record<DsoVenueKind, boolean>>({
     screening: true,
-    accessible: true,
-    festival: true,
+    production: true,
   });
 
-  const filtered = useMemo(
-    () => sampleVenues.filter((v) => visible[v.category]),
-    [visible]
+  const placed = useMemo(
+    () => DSO_VENUES.filter((v) => v.lat != null && v.lng != null),
+    []
+  );
+  const unplaced = useMemo(
+    () => DSO_VENUES.filter((v) => v.lat == null || v.lng == null),
+    []
   );
 
-  function toggle(cat: VenueCategory) {
-    setVisible((prev) => ({ ...prev, [cat]: !prev[cat] }));
+  const filtered = useMemo(
+    () => placed.filter((v) => v.kinds.some((k) => visible[k])),
+    [placed, visible]
+  );
+
+  const points = useMemo(
+    () => filtered.map((v) => [v.lat as number, v.lng as number] as LatLngExpression),
+    [filtered]
+  );
+
+  function toggle(kind: DsoVenueKind) {
+    setVisible((prev) => ({ ...prev, [kind]: !prev[kind] }));
   }
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-4 items-center justify-between">
+      <div className="flex flex-wrap gap-4 items-start justify-between">
         <p className="text-slate-600 text-sm max-w-xl">
-          Toggle layers to show screening venues, accessible venues, and festivals. Sample pins
-          around Toronto. Swap for your real list or load from a database later.
+          {placed.length} venues on the map from the Disability Screen Office listing.
+          Toggle screening and production layers. Features are copied from each DSO page.
         </p>
         <fieldset className="flex flex-wrap gap-3 border border-slate-200 rounded-xl px-4 py-3 bg-white">
           <legend className="sr-only">Map layers</legend>
-          {(Object.keys(categoryMeta) as VenueCategory[]).map((cat) => {
-            const meta = categoryMeta[cat];
+          {(Object.keys(kindMeta) as DsoVenueKind[]).map((kind) => {
+            const meta = kindMeta[kind];
             return (
               <label
-                key={cat}
+                key={kind}
                 className="inline-flex items-center gap-2 text-sm text-slate-800 cursor-pointer select-none"
               >
                 <input
                   type="checkbox"
-                  checked={visible[cat]}
-                  onChange={() => toggle(cat)}
+                  checked={visible[kind]}
+                  onChange={() => toggle(kind)}
                   className="rounded border-slate-300 text-gold-600 focus:ring-gold-500"
                 />
                 <span
@@ -131,7 +137,7 @@ export default function VenueMapInner() {
       <div className="rounded-2xl border border-slate-200 overflow-hidden shadow-md bg-slate-100 h-[min(70vh,560px)] w-full z-0">
         <MapContainer
           center={defaultCenter}
-          zoom={11}
+          zoom={4}
           scrollWheelZoom
           className="h-full w-full [&_.leaflet-control-attribution]:text-[10px]"
           style={{ height: "100%", width: "100%" }}
@@ -140,34 +146,67 @@ export default function VenueMapInner() {
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
           />
+          <FitToVenues points={points} />
           {filtered.map((v) => {
-            const meta = categoryMeta[v.category];
+            const style = pinStyle(v.kinds);
             return (
               <CircleMarker
                 key={v.id}
-                center={[v.lat, v.lng]}
-                radius={11}
+                center={[v.lat as number, v.lng as number]}
+                radius={9}
                 pathOptions={{
-                  color: meta.color,
-                  fillColor: meta.fill,
+                  color: style.color,
+                  fillColor: style.fill,
                   fillOpacity: 0.75,
                   weight: 2,
                 }}
               >
                 <Popup>
-                  <div className="min-w-[200px]">
-                    <p className="font-semibold text-cloud-dusk">{v.name}</p>
-                    <p className="text-xs text-slate-500 mt-1">{meta.label}</p>
-                    {v.description && (
-                      <p className="text-sm text-slate-600 mt-2">{v.description}</p>
-                    )}
-                  </div>
+                  <VenuePopup venue={v} />
                 </Popup>
               </CircleMarker>
             );
           })}
         </MapContainer>
       </div>
+
+      {unplaced.length > 0 ? (
+        <div className="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm text-slate-700">
+          <p className="font-semibold text-cloud-dusk mb-1">Could not place on the map</p>
+          <ul className="list-disc list-inside space-y-1">
+            {unplaced.map((v) => (
+              <li key={v.id}>
+                {v.name}
+                {v.address ? `, ${v.address}` : ""}. The DSO listing has no map marker or street
+                address.{" "}
+                <a
+                  href={v.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-gold-800 hover:underline"
+                >
+                  DSO listing
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <p className="text-sm text-slate-600">
+        <a
+          href={DSO_VENUES_SOURCE_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-gold-800 hover:underline"
+        >
+          Source: DSO ORPHE
+        </a>
+        {" "}
+        (Disability Screen Office, venues with accessibility features). Pins use the listing&apos;s
+        map coordinates when present. Three venues without a DSO pin were placed with OpenStreetMap
+        Nominatim from the listed name and city.
+      </p>
     </div>
   );
 }

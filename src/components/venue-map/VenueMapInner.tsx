@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from "react-leaflet";
-import type { LatLngExpression, LatLngBoundsExpression } from "leaflet";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { CircleMarker, Popup, TileLayer, useMap } from "react-leaflet";
+import { LeafletProvider, createLeafletContext } from "@react-leaflet/core";
+import { Map as LeafletMap, type LatLngExpression, type LatLngBoundsExpression } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
   DSO_VENUES,
@@ -10,6 +11,62 @@ import {
   type DsoVenue,
   type DsoVenueKind,
 } from "@/lib/dso-venues";
+
+type LeafletDiv = HTMLDivElement & { _leaflet_id?: number };
+
+/** Leaflet MapContainer double-inits under Strict Mode/Fast Refresh. Create the map once in an effect and tear it down on unmount. */
+function SafeLeafletMap({
+  center,
+  zoom,
+  className,
+  children,
+}: {
+  center: LatLngExpression;
+  zoom: number;
+  className?: string;
+  children: ReactNode;
+}) {
+  const containerRef = useRef<LeafletDiv | null>(null);
+  const mapRef = useRef<LeafletMap | null>(null);
+  const [map, setMap] = useState<LeafletMap | null>(null);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node) return;
+
+    if (node._leaflet_id) {
+      delete node._leaflet_id;
+    }
+
+    const instance = new LeafletMap(node, { scrollWheelZoom: true });
+    instance.setView(center, zoom);
+    mapRef.current = instance;
+    setMap(instance);
+    const frame = window.requestAnimationFrame(() => {
+      instance.invalidateSize();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      instance.remove();
+      mapRef.current = null;
+      if (node._leaflet_id) {
+        delete node._leaflet_id;
+      }
+      setMap(null);
+    };
+    // Init once per mount. Center/zoom are the starting view; FitToVenues adjusts after.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div ref={containerRef} className={className} style={{ height: "100%", width: "100%" }}>
+      {map ? (
+        <LeafletProvider value={createLeafletContext(map)}>{children}</LeafletProvider>
+      ) : null}
+    </div>
+  );
+}
 
 const defaultCenter: LatLngExpression = [56.13, -106.35];
 
@@ -135,12 +192,10 @@ export default function VenueMapInner() {
       </div>
 
       <div className="rounded-2xl border border-slate-200 overflow-hidden shadow-md bg-slate-100 h-[min(70vh,560px)] w-full z-0">
-        <MapContainer
+        <SafeLeafletMap
           center={defaultCenter}
           zoom={4}
-          scrollWheelZoom
           className="h-full w-full [&_.leaflet-control-attribution]:text-[10px]"
-          style={{ height: "100%", width: "100%" }}
         >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -167,7 +222,7 @@ export default function VenueMapInner() {
               </CircleMarker>
             );
           })}
-        </MapContainer>
+        </SafeLeafletMap>
       </div>
 
       {unplaced.length > 0 ? (

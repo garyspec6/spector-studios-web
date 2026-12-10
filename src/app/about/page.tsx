@@ -25,7 +25,7 @@ export default function AboutPage() {
           </p>
           <p className="text-slate-600 leading-relaxed">
             We empower talent, sponsors, and organizations in the film industry. Subscribing unlocks
-            new tabs, adds members to the Talent Pool, and shares community events—alongside training,
+            new tabs, adds members to the Talent Pool, and shares community events, alongside training,
             verified hours, and the creator directory on this platform.
           </p>
         </section>
@@ -58,21 +58,18 @@ export default function AboutPage() {
                 ))}
               </div>
               <p className="text-slate-600 mt-5">{CEO_CONTACT_LINE}</p>
-              <p className="mt-6 text-sm">
-                Bio from{" "}
-                <a
-                  href={PORTFOLIO_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-gold-800 hover:underline"
-                >
-                  Riley Spector’s portfolio
-                </a>
-                .{" "}
+              <a
+                href={PORTFOLIO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-white text-sm font-semibold py-3 px-5 hover:from-gold-400 hover:to-gold-500 transition-colors shadow-md shadow-gold-900/15"
+              >
+                View my portfolio
+              </a>
+              <p className="mt-4 text-sm">
                 <Link href="/blog" className="font-medium text-gold-800 hover:underline">
                   Read the blog
                 </Link>
-                .
               </p>
             </div>
           </div>

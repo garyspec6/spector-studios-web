@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
+import WorkshopCalendar from "@/components/workshops/WorkshopCalendar";
 
 export const metadata: Metadata = {
   title: "Workshops | SpectorStudios",
@@ -30,10 +31,16 @@ export default function WorkshopsPage() {
     <main className="pt-32 pb-16 px-4 min-h-screen">
       <div className="max-w-5xl mx-auto">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Workshops</h1>
-        <p className="text-slate-600 mb-10 max-w-2xl">
-          Two fast-film workshops. Open a photo to read how the day ran.
+        <p className="text-slate-600 mb-8 max-w-2xl">
+          Upcoming dates on the calendar. Past fast-film workshops are below — open a photo to read
+          how the day ran.
         </p>
 
+        <div className="mb-12">
+          <WorkshopCalendar />
+        </div>
+
+        <h2 className="gold-3d-solid text-2xl font-bold mb-4">Past workshops</h2>
         <div className="grid md:grid-cols-2 gap-6">
           {workshops.map((workshop) => (
             <Link

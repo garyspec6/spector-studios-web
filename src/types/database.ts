@@ -88,6 +88,16 @@ export interface CommunityPost {
   created_at: string;
 }
 
+export interface WorkshopEventRow {
+  id: string;
+  title: string;
+  date: string;
+  end_date: string | null;
+  location: string | null;
+  href: string | null;
+  created_at: string;
+}
+
 export interface PlatformSettings {
   id: number;
   send_contracts_automatically: boolean;

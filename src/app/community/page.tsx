@@ -11,6 +11,7 @@ import {
   HardHat,
   ExternalLink,
 } from "lucide-react";
+import CommunityDiscussions from "@/components/community/CommunityDiscussions";
 
 type TabId =
   | "blog"
@@ -111,17 +112,7 @@ export default function CommunityPage() {
             </section>
           )}
 
-          {active === "discussions" && (
-            <section>
-              <h2 className="text-xl font-semibold text-slate-800 mb-3">Discussions</h2>
-              <p className="text-slate-600 mb-4">
-                Longer-form threads on craft, career paths, and production questions.
-              </p>
-              <p className="text-slate-500 text-sm">
-                A forum or threaded discussions can be linked here when you choose a platform.
-              </p>
-            </section>
-          )}
+          {active === "discussions" && <CommunityDiscussions />}
 
           {active === "aoda" && (
             <section>

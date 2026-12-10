@@ -78,6 +78,16 @@ export interface ProductionCompany {
   updated_at: string;
 }
 
+export interface CommunityPost {
+  id: string;
+  author_id: string | null;
+  author_email: string | null;
+  body: string;
+  status: "published" | "held";
+  hold_reason: string | null;
+  created_at: string;
+}
+
 export interface PlatformSettings {
   id: number;
   send_contracts_automatically: boolean;

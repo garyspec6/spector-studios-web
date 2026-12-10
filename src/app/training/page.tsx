@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
-import { PlayCircle, CheckCircle } from "lucide-react";
+import { PlayCircle, CheckCircle, Clock } from "lucide-react";
 
 interface TrainingModule {
   id: string;
@@ -15,10 +15,40 @@ interface TrainingModule {
   sort_order: number;
 }
 
+const COMING_SOON = [
+  {
+    name: "Financial Literacy in Film and TV",
+    description: "Budgets, rates, invoices, and how money moves on a production.",
+  },
+  {
+    name: "Directing",
+    description: "Working with cast and crew, blocking, and running a set.",
+  },
+  {
+    name: "Producing",
+    description: "Development, scheduling, and getting a shoot from plan to wrap.",
+  },
+  {
+    name: "1st assistant directing",
+    description: "Call sheets, run-of-day, and keeping the floor on time.",
+  },
+  {
+    name: "Production design",
+    description: "Sets, props, and the look of the world on screen.",
+  },
+  {
+    name: "Editing",
+    description: "Assembly, pacing, and finishing a cut.",
+  },
+  {
+    name: "Cinematography",
+    description: "Camera, lighting, and covering a scene.",
+  },
+];
+
 export default function TrainingPage() {
   const [modules, setModules] = useState<TrainingModule[]>([]);
   const [completedNames, setCompletedNames] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(true);
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { user } = useAuth();
@@ -26,20 +56,23 @@ export default function TrainingPage() {
 
   useEffect(() => {
     async function load() {
-      const supabase = createClient();
-      const { data: mods } = await supabase
-        .from("training_modules")
-        .select("*")
-        .order("sort_order");
-      setModules(mods || []);
-      if (user) {
-        const { data: certs } = await supabase
-          .from("certifications")
-          .select("module_name")
-          .eq("profile_id", user.id);
-        setCompletedNames(new Set((certs || []).map((c) => c.module_name)));
+      try {
+        const supabase = createClient();
+        const { data: mods } = await supabase
+          .from("training_modules")
+          .select("*")
+          .order("sort_order");
+        setModules(mods || []);
+        if (user) {
+          const { data: certs } = await supabase
+            .from("certifications")
+            .select("module_name")
+            .eq("profile_id", user.id);
+          setCompletedNames(new Set((certs || []).map((c) => c.module_name)));
+        }
+      } catch (e) {
+        console.warn("[training] Could not load modules:", e);
       }
-      setLoading(false);
     }
     load();
   }, [user?.id]);
@@ -74,16 +107,6 @@ export default function TrainingPage() {
     return match ? `https://www.youtube.com/embed/${match[1]}` : url;
   }
 
-  if (loading) {
-    return (
-      <main className="pt-32 pb-16 px-4 min-h-screen">
-        <div className="max-w-4xl mx-auto">
-          <p className="text-slate-600">Loading training modules...</p>
-        </div>
-      </main>
-    );
-  }
-
   return (
     <main className="pt-32 pb-16 px-4 min-h-screen">
       <div className="max-w-4xl mx-auto">
@@ -92,7 +115,8 @@ export default function TrainingPage() {
           Training Modules
         </h1>
         <p className="text-slate-600 mb-8">
-          Complete modules to earn points and improve your ranking in the directory.
+          Video modules are on the way. Complete them when they go live to earn points and
+          certifications.
         </p>
 
         {error && (
@@ -101,16 +125,8 @@ export default function TrainingPage() {
           </div>
         )}
 
-        {modules.length === 0 ? (
-          <div className="rounded-xl border border-gold-200 bg-gold-50 p-6 text-gold-800">
-            <p className="font-medium">No modules yet</p>
-            <p className="text-sm mt-1">
-              Run <code className="bg-gold-100 px-1 rounded">supabase/training-modules-setup.sql</code> in
-              the Supabase SQL Editor to add training modules.
-            </p>
-          </div>
-        ) : (
-          <div className="space-y-8">
+        {modules.length > 0 && (
+          <div className="space-y-8 mb-10">
             {modules.map((mod) => {
               const isCompleted = completedNames.has(mod.name);
               const embedUrl = getEmbedUrl(mod.youtube_url);
@@ -165,6 +181,24 @@ export default function TrainingPage() {
             })}
           </div>
         )}
+
+        <div className="grid sm:grid-cols-2 gap-4">
+          {COMING_SOON.map((mod) => (
+            <article
+              key={mod.name}
+              className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm flex flex-col"
+            >
+              <div className="flex items-start justify-between gap-3 mb-3">
+                <h2 className="text-lg font-semibold text-cloud-dusk">{mod.name}</h2>
+                <span className="shrink-0 inline-flex items-center gap-1 rounded-full border border-gold-200 bg-gold-50 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-gold-800">
+                  <Clock className="w-3.5 h-3.5" aria-hidden />
+                  Coming soon
+                </span>
+              </div>
+              <p className="text-slate-600 text-sm leading-relaxed flex-1">{mod.description}</p>
+            </article>
+          ))}
+        </div>
       </div>
     </main>
   );

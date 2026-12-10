@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, X, Film, LogOut, User, Clock, Shield } from "lucide-react";
+import { Menu, X, LogOut, User, Clock, Shield } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
+import Logo from "@/components/Logo";
 import { createClient } from "@/lib/supabase/client";
 
 const navLinks: { href: string; label: string; shortLabel?: string }[] = [
@@ -50,7 +51,12 @@ export default function Navbar() {
             className="flex items-center justify-center gap-2.5 text-slate-800 hover:text-slate-600 transition-colors tracking-tight justify-self-center"
             onClick={() => setMobileOpen(false)}
           >
-            <Film className="w-8 h-8 sm:w-9 sm:h-9 text-gold-600/90 shrink-0" strokeWidth={1.5} />
+            <Logo
+              size={56}
+              priority
+              alt=""
+              className="h-11 w-11 sm:h-14 sm:w-14 shrink-0"
+            />
             <span className="font-semibold text-lg sm:text-xl whitespace-nowrap">SpectorStudios</span>
           </Link>
 

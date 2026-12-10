@@ -88,6 +88,19 @@ where not exists (
 
 insert into public.production_companies (name, focus_area, city, website_url, contact_email, contact_phone, is_hiring)
 select
+  'Spector Studios',
+  'Film training, production, and career development',
+  null,
+  'https://www.linkedin.com/company/spectorstudiosproductions/',
+  null,
+  null,
+  false
+where not exists (
+  select 1 from public.production_companies where name = 'Spector Studios'
+);
+
+insert into public.production_companies (name, focus_area, city, website_url, contact_email, contact_phone, is_hiring)
+select
   'Blue Frame Productions',
   'Commercial and branded content',
   'Vancouver',

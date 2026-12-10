@@ -42,6 +42,8 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key_here
 
 3. Restart the dev server (`npm run dev`)
 
+On Vercel, add the same two names under Project Settings, Environment Variables (Production), then redeploy. The project URL must be a live Supabase host. If the host does not resolve, the browser shows a network error on sign up.
+
 ## 5. Enable Email auth (optional)
 
 By default Supabase has email confirmation. For development you can disable it:

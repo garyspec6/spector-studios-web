@@ -8,6 +8,7 @@ create extension if not exists "uuid-ossp";
 create type member_role as enum (
   'director',
   'producer',
+  'first_ad',
   'editor',
   'cinematographer',
   'actor',
@@ -33,6 +34,7 @@ create table public.profiles (
   phone text,
   is_partner boolean default false not null,
   is_donor boolean default false not null,
+  is_sponsor boolean default false not null,
   created_at timestamptz default now(),
   updated_at timestamptz default now(),
   is_approved boolean default false
@@ -102,11 +104,11 @@ returns trigger as $$
 declare
   meta_role text := new.raw_user_meta_data->>'role';
   valid_roles text[] := array[
-    'director','producer','editor','cinematographer','actor',
+    'director','producer','first_ad','editor','cinematographer','actor',
     'production_designer','sound','other','writer','hair_makeup'
   ]::text[];
 begin
-  insert into public.profiles (id, email, full_name, role, is_partner, is_donor)
+  insert into public.profiles (id, email, full_name, role, is_partner, is_donor, is_sponsor)
   values (
     new.id,
     new.email,
@@ -116,7 +118,8 @@ begin
       else 'other'::public.member_role
     end,
     coalesce((new.raw_user_meta_data->>'is_partner')::boolean, false),
-    coalesce((new.raw_user_meta_data->>'is_donor')::boolean, false)
+    coalesce((new.raw_user_meta_data->>'is_donor')::boolean, false),
+    coalesce((new.raw_user_meta_data->>'is_sponsor')::boolean, false)
   );
   return new;
 end;

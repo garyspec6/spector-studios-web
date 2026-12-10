@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { authFailureMessage } from "@/lib/supabase/auth-errors";
 import { useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
 
@@ -17,6 +19,11 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     setLoading(true);
+    if (!isSupabaseConfigured()) {
+      setError(authFailureMessage(new Error("not configured"), "log in"));
+      setLoading(false);
+      return;
+    }
     try {
       const supabase = createClient();
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -24,7 +31,7 @@ export default function LoginPage() {
       router.push("/");
       router.refresh();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(authFailureMessage(err, "log in"));
     } finally {
       setLoading(false);
     }

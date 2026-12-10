@@ -1,6 +1,7 @@
 export type MemberRole =
   | "director"
   | "producer"
+  | "first_ad"
   | "editor"
   | "cinematographer"
   | "actor"
@@ -24,6 +25,7 @@ export interface Profile {
   phone: string | null;
   is_partner: boolean;
   is_donor: boolean;
+  is_sponsor?: boolean;
   is_approved: boolean;
   created_at: string;
   updated_at: string;

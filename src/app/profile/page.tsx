@@ -125,7 +125,7 @@ export default function ProfilePage() {
                 <p className="text-xs text-slate-500 mt-1">Shown only after you are approved for the directory, if you choose to display it later.</p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Primary crew role</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Cast or crew role</label>
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value as MemberRole)}

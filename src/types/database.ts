@@ -26,6 +26,8 @@ export interface Profile {
   is_partner: boolean;
   is_donor: boolean;
   is_sponsor?: boolean;
+  is_admin?: boolean;
+  membership_tier?: "free" | "creator" | "industry";
   is_approved: boolean;
   created_at: string;
   updated_at: string;

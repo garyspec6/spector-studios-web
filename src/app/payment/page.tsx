@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Check, Building2, Sparkles, Gift } from "lucide-react";
 
 const tiers = [
@@ -93,9 +94,19 @@ export default function PaymentPage() {
           })}
         </div>
 
-        <p className="text-center text-slate-500 text-sm mt-12">
-          Questions about billing or enterprise plans? Use your contact channel when it is live, or
-          note this page for your launch checklist.
+        <p className="text-center text-slate-600 text-sm mt-12 max-w-2xl mx-auto leading-relaxed">
+          Creator Membership unlocks the hours tracker (call sheets and verified hours). Stripe
+          membership checkout is not connected yet. An admin can set your plan to Creator Membership
+          until then. Gifts on the donate page are separate from membership.
+        </p>
+        <p className="text-center text-sm mt-4">
+          <Link href="/hours" className="text-gold-800 font-medium hover:underline">
+            Hours tracker
+          </Link>
+          {" · "}
+          <Link href="/donate" className="text-gold-800 font-medium hover:underline">
+            Donate
+          </Link>
         </p>
       </div>
     </main>

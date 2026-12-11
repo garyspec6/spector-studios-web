@@ -3,23 +3,28 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
+import { parseMembershipTier, type MembershipTier } from "@/lib/membership";
+import { isMissingColumn } from "@/lib/supabase/missing";
 
 type AuthContextType = {
   user: User | null;
   loading: boolean;
   isAdmin: boolean;
+  membershipTier: MembershipTier;
 };
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
   isAdmin: false,
+  membershipTier: "free",
 });
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [membershipTier, setMembershipTier] = useState<MembershipTier>("free");
 
   useEffect(() => {
     let cancelled = false;
@@ -39,14 +44,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (cancelled) return;
         setUser(u);
         if (u) {
-          const { data } = await supabase
+          const { data, error } = await supabase
             .from("profiles")
-            .select("is_admin")
+            .select("is_admin, membership_tier")
             .eq("id", u.id)
-            .single();
-          if (!cancelled) setIsAdmin(!!data?.is_admin);
+            .maybeSingle();
+          if (error && isMissingColumn(error)) {
+            const fallback = await supabase.from("profiles").select("is_admin").eq("id", u.id).maybeSingle();
+            if (!cancelled) {
+              setIsAdmin(!!fallback.data?.is_admin);
+              setMembershipTier("free");
+            }
+          } else if (!cancelled) {
+            setIsAdmin(!!data?.is_admin);
+            setMembershipTier(parseMembershipTier(data?.membership_tier));
+          }
         } else {
           setIsAdmin(false);
+          setMembershipTier("free");
         }
         setLoading(false);
       }
@@ -72,7 +87,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  return <AuthContext.Provider value={{ user, loading, isAdmin }}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={{ user, loading, isAdmin, membershipTier }}>{children}</AuthContext.Provider>
+  );
 }
 
 export const useAuth = () => useContext(AuthContext);

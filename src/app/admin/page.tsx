@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import AdminPlatformSettings from "@/components/admin/AdminPlatformSettings";
+import AdminMembershipTiers from "@/components/admin/AdminMembershipTiers";
+import { formatRoleLabel } from "@/lib/member-roles";
 
 interface PendingProfile {
   id: string;
@@ -34,8 +36,11 @@ interface PendingHour {
   profile_id: string;
   production_name: string | null;
   department: string | null;
+  role: string | null;
   hours_worked: number;
   document_url: string | null;
+  document_path: string | null;
+  worked_on: string | null;
   created_at: string;
   full_name: string | null;
 }
@@ -118,6 +123,20 @@ export default function AdminPage() {
     setApproving(null);
   }
 
+  async function openHourDocument(row: PendingHour) {
+    const supabase = createClient();
+    if (row.document_path) {
+      const { data } = await supabase.storage.from("call-sheets").createSignedUrl(row.document_path, 120);
+      if (data?.signedUrl) {
+        window.open(data.signedUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+    }
+    if (row.document_url) {
+      window.open(row.document_url, "_blank", "noopener,noreferrer");
+    }
+  }
+
   if (loading || !user) return null;
   if (!isAdmin) return null;
 
@@ -181,8 +200,8 @@ export default function AdminPage() {
               icon={CreditCard}
               title="Track payments"
               desc="Membership, workshops, and certification fees in one ledger."
-              status="roadmap"
-              statusNote="Stripe or gateway + reconciliation views."
+              status="live"
+              statusNote="Set Creator or Industry plans by email below. Stripe memberships are not connected yet."
             />
             <CapabilityCard
               icon={Calendar}
@@ -202,6 +221,7 @@ export default function AdminPage() {
         </section>
 
         <div className="space-y-8">
+          <AdminMembershipTiers />
           <AdminPlatformSettings />
 
         {loadingData ? (
@@ -287,7 +307,7 @@ export default function AdminPage() {
                       <div>
                         <p className="font-medium">{p.full_name || "No name"}</p>
                         <p className="text-sm text-slate-600">{p.email}</p>
-                        <p className="text-xs text-slate-500 capitalize">{p.role.replace("_", " ")}</p>
+                        <p className="text-xs text-slate-500">{formatRoleLabel(p.role)}</p>
                       </div>
                       <button
                         onClick={() => approveProfile(p.id)}
@@ -319,18 +339,19 @@ export default function AdminPage() {
                       <div>
                         <p className="font-medium">{h.full_name || "No name"}</p>
                         <p className="text-sm text-slate-600">
-                          {h.production_name || "Untitled"} · {h.department || "Not listed"} · {h.hours_worked}h
+                          {h.worked_on ? `${h.worked_on} · ` : ""}
+                          {h.production_name || "Untitled"} ·{" "}
+                          {h.role ? formatRoleLabel(h.role) : h.department || "Not listed"} · {h.hours_worked}h
                         </p>
-                        {h.document_url && (
-                          <a
-                            href={h.document_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                        {(h.document_path || h.document_url) && (
+                          <button
+                            type="button"
+                            onClick={() => void openHourDocument(h)}
                             className="text-xs text-gold-600 hover:text-gold-700 flex items-center gap-1 mt-1"
                           >
                             <FileUp className="w-3 h-3" />
-                            View document
-                          </a>
+                            View call sheet
+                          </button>
                         )}
                       </div>
                       <button

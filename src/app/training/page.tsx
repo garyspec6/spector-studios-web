@@ -43,7 +43,7 @@ const COMING_SOON = [
     description: "Development, scheduling, and getting a shoot from plan to wrap.",
   },
   {
-    name: "1st assistant directing",
+    name: "1st Assistant Director",
     description: "Call sheets, run-of-day, and keeping the floor on time.",
   },
   {

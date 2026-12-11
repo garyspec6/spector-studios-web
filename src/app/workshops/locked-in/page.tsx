@@ -15,7 +15,7 @@ export default function LockedInWorkshopPage() {
       kicker="24-hour fast film"
       title="Locked In"
       paragraphs={[
-        "Locked In was our 24-hour fast-film workshop. Because the story was written in the room, the day leaned on script development, then moved through production design, cinematography, editing, directing, and 1st assistant directing in one production day.",
+        "Locked In was our 24-hour fast-film workshop. Because the story was written in the room, the day leaned on script development, then moved through production design, cinematography, editing, directing, and 1st Assistant Director in one production day.",
         "The finished film is a Spector Studios production by Riley Spector and Dvonté Atsonglo. It is streaming now on CGP Spotlight. Sign up there to watch it.",
       ]}
       skills={[
@@ -24,7 +24,7 @@ export default function LockedInWorkshopPage() {
         "Cinematography",
         "Editing",
         "Directing",
-        "1st assistant directing",
+        "1st Assistant Director",
       ]}
       hero={{
         src: "/workshops/locked-in/poster.jpg",

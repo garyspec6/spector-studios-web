@@ -98,7 +98,7 @@ export default function EquipmentVendorsPage() {
       <div className="max-w-6xl mx-auto">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Equipment & Vendors</h1>
         <p className="text-slate-600 mb-8">
-          Accessibility kits under Equipment Rentals, plus vendors and production partners.
+          Vendors and production partners. Accessibility kits are coming soon.
         </p>
 
         <AccessibilityPackages />

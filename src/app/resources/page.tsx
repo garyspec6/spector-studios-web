@@ -10,7 +10,7 @@ const sections: { title: string; icon: LucideIcon; items: ResourceItem[] }[] = [
     title: "Immediate on-set complaints",
     icon: Shield,
     items: [
-      { label: "Production management", desc: "Report safety concerns to the Assistant Director, Production Manager, or designated safety officer on the call sheet." },
+      { label: "Production management", desc: "Report safety concerns to the 1st Assistant Director, Production Manager, or designated safety officer on the call sheet." },
       { label: "Intimacy coordinator", desc: "For issues regarding intimate scenes, contact the assigned intimacy coordinator." },
       { label: "Right to refuse work", desc: "In Ontario, workers have the right to refuse work they believe is unsafe." },
     ],

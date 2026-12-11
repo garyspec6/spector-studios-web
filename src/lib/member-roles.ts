@@ -6,7 +6,7 @@ export const PRODUCTIONHUB_DIRECTORY_URL = "https://www.productionhub.com/direct
 export const MEMBER_ROLE_OPTIONS: { value: MemberRole; label: string }[] = [
   { value: "actor", label: "Actor / cast" },
   { value: "director", label: "Director" },
-  { value: "first_ad", label: "1st assistant director" },
+  { value: "first_ad", label: "1st Assistant Director" },
   { value: "producer", label: "Producer" },
   { value: "cinematographer", label: "Cinematographer / DP" },
   { value: "editor", label: "Editor" },

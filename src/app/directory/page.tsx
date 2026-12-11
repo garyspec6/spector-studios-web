@@ -5,6 +5,9 @@ import { createClient } from "@/lib/supabase/client";
 import type { Profile, MemberRole } from "@/types/database";
 import { MEMBER_ROLE_OPTIONS, formatRoleLabel } from "@/lib/member-roles";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
+import WorkshopBadges from "@/components/WorkshopBadges";
+import { uniqueWorkshopNames } from "@/lib/workshop-attendance";
+import { isSetupGap } from "@/lib/supabase/missing";
 
 type RoleFilter = "all" | MemberRole;
 
@@ -13,6 +16,7 @@ export default function DirectoryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
+  const [workshopsByProfile, setWorkshopsByProfile] = useState<Record<string, string[]>>({});
 
   useEffect(() => {
     if (!isSupabaseConfigured()) {
@@ -28,9 +32,26 @@ export default function DirectoryPage() {
       .select("*")
       .eq("is_approved", true)
       .order("points", { ascending: false })
-      .then(({ data, error: err }) => {
+      .then(async ({ data, error: err }) => {
         if (err) setError(err.message);
         else setProfiles((data || []) as Profile[]);
+        const { data: att, error: attErr } = await supabase
+          .from("workshop_attendance")
+          .select("profile_id, workshop_name")
+          .eq("status", "approved");
+        if (!attErr && att) {
+          const grouped: Record<string, { workshop_name: string }[]> = {};
+          for (const row of att as { profile_id: string; workshop_name: string }[]) {
+            (grouped[row.profile_id] ||= []).push(row);
+          }
+          const mapped: Record<string, string[]> = {};
+          for (const [id, rows] of Object.entries(grouped)) {
+            mapped[id] = uniqueWorkshopNames(rows);
+          }
+          setWorkshopsByProfile(mapped);
+        } else if (attErr && !isSetupGap(attErr)) {
+          console.warn("[directory] workshop attendance", attErr.message);
+        }
         setLoading(false);
       });
   }, []);
@@ -97,6 +118,7 @@ export default function DirectoryPage() {
               >
                 <div className="text-lg font-semibold text-slate-800">{p.full_name || "Unnamed"}</div>
                 <p className="text-slate-600 text-sm">{formatRoleLabel(p.role)}</p>
+                <WorkshopBadges names={workshopsByProfile[p.id] || []} />
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {p.is_partner && (
                     <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">

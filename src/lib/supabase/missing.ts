@@ -31,3 +31,14 @@ export function isMissingColumn(err: unknown): boolean {
   const msg = rawMessage(err).toLowerCase();
   return msg.includes("column") && msg.includes("does not exist");
 }
+
+export function isMissingRpc(err: unknown): boolean {
+  const code = errorCode(err);
+  if (code === "PGRST202" || code === "42883") return true;
+  const msg = rawMessage(err).toLowerCase();
+  return msg.includes("could not find the function");
+}
+
+export function isSetupGap(err: unknown): boolean {
+  return isMissingRelation(err) || isMissingColumn(err) || isMissingRpc(err);
+}

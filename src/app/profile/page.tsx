@@ -7,6 +7,9 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
 import type { Profile, MemberRole } from "@/types/database";
 import { MEMBER_ROLE_OPTIONS, PRODUCTIONHUB_DIRECTORY_URL } from "@/lib/member-roles";
+import WorkshopBadges from "@/components/WorkshopBadges";
+import { uniqueWorkshopNames } from "@/lib/workshop-attendance";
+import { isSetupGap } from "@/lib/supabase/missing";
 
 export default function ProfilePage() {
   const { user, loading } = useAuth();
@@ -21,6 +24,7 @@ export default function ProfilePage() {
   const [isDonor, setIsDonor] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [workshopNames, setWorkshopNames] = useState<string[]>([]);
   const router = useRouter();
 
   useEffect(() => {
@@ -47,6 +51,15 @@ export default function ProfilePage() {
             setIsPartner((data as Profile).is_partner ?? false);
             setIsDonor((data as Profile).is_donor ?? false);
           }
+        });
+      supabase
+        .from("workshop_attendance")
+        .select("workshop_name")
+        .eq("profile_id", user.id)
+        .eq("status", "approved")
+        .then(({ data, error }) => {
+          if (error && isSetupGap(error)) return;
+          if (data) setWorkshopNames(uniqueWorkshopNames(data));
         });
     }
   }, [user?.id, loading]);
@@ -210,6 +223,14 @@ export default function ProfilePage() {
               <p className="text-slate-600 text-sm mt-1">
                 <strong>Verified hours:</strong> {profile.total_verified_hours}
               </p>
+              {workshopNames.length > 0 && (
+                <div className="mt-3">
+                  <p className="text-slate-600 text-sm">
+                    <strong>In-person workshops:</strong>
+                  </p>
+                  <WorkshopBadges names={workshopNames} />
+                </div>
+              )}
               <p className="text-slate-500 text-xs mt-2">
                 Points come from Spector Studios modules and workshops only. External experience does
                 not count. Hours appear after an admin verifies a signed call sheet.

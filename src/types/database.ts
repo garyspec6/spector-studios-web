@@ -92,6 +92,18 @@ export interface CommunityPost {
   created_at: string;
 }
 
+export interface WorkshopAttendance {
+  id: string;
+  profile_id: string;
+  workshop_name: string;
+  workshop_day: string;
+  status: "pending" | "approved" | "rejected";
+  certificate_path: string | null;
+  source: "claim" | "check_in";
+  points_awarded: boolean;
+  created_at: string;
+}
+
 export interface WorkshopEventRow {
   id: string;
   title: string;

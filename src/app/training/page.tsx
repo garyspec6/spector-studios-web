@@ -6,6 +6,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { PlayCircle, CheckCircle, Clock, ExternalLink, Award } from "lucide-react";
+import { isSetupGap } from "@/lib/supabase/missing";
 
 interface TrainingModule {
   id: string;
@@ -65,6 +66,7 @@ export default function TrainingPage() {
   const [completedNames, setCompletedNames] = useState<Set<string>>(new Set());
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [hasInPersonWorkshop, setHasInPersonWorkshop] = useState(false);
   const { user } = useAuth();
   const router = useRouter();
 
@@ -83,6 +85,14 @@ export default function TrainingPage() {
             .select("module_name")
             .eq("profile_id", user.id);
           setCompletedNames(new Set((certs || []).map((c) => c.module_name)));
+          const { data: att, error: attErr } = await supabase
+            .from("workshop_attendance")
+            .select("id")
+            .eq("profile_id", user.id)
+            .eq("status", "approved")
+            .limit(1);
+          if (!attErr) setHasInPersonWorkshop((att || []).length > 0);
+          else if (!isSetupGap(attErr)) console.warn("[training] workshop attendance", attErr.message);
         }
       } catch (e) {
         console.warn("[training] Could not load modules:", e);
@@ -133,13 +143,26 @@ export default function TrainingPage() {
           certifications. Upload partner certificates for admin approval.
         </p>
         <p className="text-slate-600 mb-8 rounded-xl border border-gold-200 bg-gold-50 px-4 py-3 text-sm">
-          Film credit eligibility requires completing{" "}
-          <strong className="text-cloud-dusk">one in-person workshop</strong> in addition to
-          online modules. See{" "}
-          <Link href="/workshops" className="font-semibold text-gold-800 hover:text-gold-900 underline underline-offset-2">
-            Workshops
-          </Link>
-          .
+          {hasInPersonWorkshop ? (
+            <>
+              You have an approved in-person workshop day, which counts toward film credit
+              eligibility. Keep completing online modules. See{" "}
+              <Link href="/workshops" className="font-semibold text-gold-800 hover:text-gold-900 underline underline-offset-2">
+                Workshops
+              </Link>
+              .
+            </>
+          ) : (
+            <>
+              Film credit eligibility requires completing{" "}
+              <strong className="text-cloud-dusk">one in-person workshop</strong> in addition to
+              online modules. Claim a day you attended on{" "}
+              <Link href="/workshops" className="font-semibold text-gold-800 hover:text-gold-900 underline underline-offset-2">
+                Workshops
+              </Link>
+              .
+            </>
+          )}
         </p>
 
         <section className="mb-10">

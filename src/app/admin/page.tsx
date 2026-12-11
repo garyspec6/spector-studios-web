@@ -21,6 +21,7 @@ import {
 import Link from "next/link";
 import AdminPlatformSettings from "@/components/admin/AdminPlatformSettings";
 import AdminMembershipTiers from "@/components/admin/AdminMembershipTiers";
+import AdminWorkshopAttendance from "@/components/admin/AdminWorkshopAttendance";
 import { formatRoleLabel } from "@/lib/member-roles";
 
 interface PendingProfile {
@@ -206,22 +207,16 @@ export default function AdminPage() {
             <CapabilityCard
               icon={Calendar}
               title="Manage workshops"
-              desc="Schedule sessions, capacity, instructors, and attendee points (20 pts per day)."
-              status="roadmap"
-              statusNote={
-                <>
-                  Public page:{" "}
-                  <Link href="/workshops" className="text-gold-700 hover:underline font-medium">
-                    /workshops
-                  </Link>
-                </>
-              }
+              desc="Confirm attendance and award 20 points per in-person workshop day."
+              status="live"
+              statusNote="Pending claims and check-in are below."
             />
           </ul>
         </section>
 
         <div className="space-y-8">
           <AdminMembershipTiers />
+          <AdminWorkshopAttendance />
           <AdminPlatformSettings />
 
         {loadingData ? (

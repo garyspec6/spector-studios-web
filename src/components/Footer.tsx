@@ -19,6 +19,9 @@ export default function Footer() {
         <Link href="/blog" className="text-gold-800 hover:text-gold-900 font-medium">
           Blog
         </Link>
+        <Link href="/funding" className="text-gold-800 hover:text-gold-900 font-medium">
+          Funding
+        </Link>
         <Link href="/contact" className="text-gold-800 hover:text-gold-900 font-medium">
           Contact
         </Link>

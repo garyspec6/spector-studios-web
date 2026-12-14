@@ -185,6 +185,15 @@ export default function HomeSections() {
               Upload signed call sheets and log the hours you worked on each one.
             </p>
           </Link>
+          <Link
+            href="/funding"
+            className="rounded-xl border border-slate-200 bg-white/80 p-5 hover:border-gold-300 hover:bg-gold-50/40 transition-colors"
+          >
+            <h3 className="font-semibold text-cloud-dusk mb-1">Funding Finder</h3>
+            <p className="text-sm text-slate-600">
+              Canadian grants, funds, tax credits, labs, and residencies.
+            </p>
+          </Link>
         </div>
         <p className="text-slate-500 text-sm mt-8">
           <Link href="/contact" className="text-gold-800 font-medium hover:underline">

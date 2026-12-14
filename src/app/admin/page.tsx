@@ -16,6 +16,7 @@ import {
   Calendar,
   Mail,
   MessageCircle,
+  Banknote,
 } from "lucide-react";
 import Link from "next/link";
 import AdminPlatformSettings from "@/components/admin/AdminPlatformSettings";
@@ -25,6 +26,7 @@ import AdminEquipmentListings from "@/components/admin/AdminEquipmentListings";
 import AdminIndustryListings from "@/components/admin/AdminIndustryListings";
 import AdminImpactMetrics from "@/components/admin/AdminImpactMetrics";
 import AdminPendingProfiles from "@/components/admin/AdminPendingProfiles";
+import AdminFunding from "@/components/admin/AdminFunding";
 import { formatRoleLabel } from "@/lib/member-roles";
 import { isSetupGap } from "@/lib/supabase/missing";
 import type { AdminMemberRecord } from "@/lib/admin-members";
@@ -216,6 +218,20 @@ export default function AdminPage() {
               status="live"
               statusNote="Pending claims and check-in are below."
             />
+            <CapabilityCard
+              icon={Banknote}
+              title="Funding Finder listings"
+              desc="Add, edit, archive, or CSV-import Canadian funding opportunities."
+              status="live"
+              statusNote={
+                <>
+                  Editor below, plus{" "}
+                  <Link href="/admin/funding" className="text-gold-700 hover:underline font-medium">
+                    /admin/funding
+                  </Link>
+                </>
+              }
+            />
           </ul>
         </section>
 
@@ -225,6 +241,7 @@ export default function AdminPage() {
           <AdminWorkshopAttendance />
           <AdminEquipmentListings />
           <AdminIndustryListings />
+          <AdminFunding />
           <AdminPlatformSettings />
 
         {loadingData ? (

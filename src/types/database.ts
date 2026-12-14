@@ -156,6 +156,28 @@ export interface WorkshopEventRow {
   created_at: string;
 }
 
+export interface FundingOpportunityRow {
+  id: string;
+  slug: string;
+  title: string;
+  funder: string;
+  opportunity_type: "grant" | "fund" | "tax_credit" | "lab" | "residency";
+  region: string;
+  career_stage: string;
+  amount_min: number | null;
+  amount_max: number | null;
+  amount_label: string;
+  opens_on: string | null;
+  closes_on: string | null;
+  description: string;
+  eligibility: string;
+  apply_url: string;
+  source_url: string;
+  archived: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface PlatformSettings {
   id: number;
   send_contracts_automatically: boolean;

@@ -25,7 +25,9 @@ export type MembershipFeature =
   | "post_jobs"
   | "talent_contacts"
   | "post_vendor_listings"
-  | "featured_company";
+  | "featured_company"
+  | "browse_funding"
+  | "save_funding";
 
 export const TIER_ORDER: MembershipTier[] = ["free", "creator", "industry"];
 
@@ -47,6 +49,8 @@ export const FEATURE_MIN_TIER: Record<MembershipFeature, MembershipTier> = {
   talent_contacts: "industry",
   post_vendor_listings: "industry",
   featured_company: "industry",
+  browse_funding: "free",
+  save_funding: "creator",
 };
 
 export const TIER_DETAILS: Record<
@@ -77,6 +81,7 @@ export const TIER_DETAILS: Record<
       "Blog access",
       "Browse equipment rentals",
       "Resource page",
+      "Browse the Funding Finder",
     ],
   },
   creator: {
@@ -96,6 +101,7 @@ export const TIER_DETAILS: Record<
       "Log call sheets and verified hours",
       "Claim workshop attendance",
       "Post equipment rentals",
+      "Save funding listings and deadline countdowns",
     ],
   },
   industry: {
@@ -191,6 +197,14 @@ export const FEATURE_UPGRADE_COPY: Record<MembershipFeature, { title: string; bo
   featured_company: {
     title: "Industry / Company",
     body: "A featured company listing is included with Industry / Company.",
+  },
+  browse_funding: {
+    title: "Funding Finder",
+    body: "The Funding Finder is open to browse on every plan.",
+  },
+  save_funding: {
+    title: "Creator Membership",
+    body: "Saving funding listings and seeing deadline countdowns is included with Creator Membership. Industry / Company includes it as well. Email deadline alerts are not sent yet; your saved list is the alert.",
   },
 };
 

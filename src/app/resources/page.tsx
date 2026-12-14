@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ExternalLink, Shield, Phone, Mail, FileUp } from "lucide-react";
+import { ExternalLink, Shield, Phone, Mail, FileUp, Banknote } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 type ResourceItem = { label: string; desc: string; link?: string };
@@ -94,6 +94,22 @@ export default function ResourcesPage() {
             them before they count on your profile. Creator Membership unlocks this tracker.
           </p>
           <p className="text-gold-800 text-sm font-semibold mt-3">Open call sheets</p>
+        </Link>
+
+        <Link
+          href="/funding"
+          className="block rounded-xl border border-gold-200 bg-white p-6 shadow-sm mb-8 hover:border-gold-400 hover:bg-gold-50/40 transition-colors"
+        >
+          <h2 className="text-xl font-semibold text-cloud-dusk mb-2 flex items-center gap-2">
+            <Banknote className="w-5 h-5 text-gold-600" />
+            Funding Finder
+          </h2>
+          <p className="text-slate-600 text-sm">
+            Browse Canadian film grants, funds, tax credits, labs, and residencies. Confirm every
+            amount and date with the funder. Creator Membership unlocks saves and deadline
+            countdowns.
+          </p>
+          <p className="text-gold-800 text-sm font-semibold mt-3">Open Funding Finder</p>
         </Link>
 
         <div className="rounded-xl border border-gold-200 bg-gold-50 p-4 mb-8 text-gold-800">

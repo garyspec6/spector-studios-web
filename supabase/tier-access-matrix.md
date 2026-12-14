@@ -14,6 +14,7 @@ Browse and a basic presence.
 - Watch training videos and the coming soon catalog (including 1st Assistant Director)
 - Blog, resources, and the public workshop pages
 - Browse approved equipment rentals and vendor catalogs
+- Browse the Funding Finder
 - Sign up, edit a personal profile, and join community discussions
 
 Not included: completing modules for points, call sheets, posting gear, jobs, or talent contacts.
@@ -28,6 +29,7 @@ Working creator tools. Call sheets and hours already used this bar.
 - Log call sheets and verified hours
 - Claim in person workshop attendance
 - Post equipment rentals (waiver, then admin approval)
+- Save funding listings and see deadline countdowns (email alerts are not sent yet)
 
 ## Industry / Company (includes Creator)
 

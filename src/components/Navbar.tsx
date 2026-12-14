@@ -8,30 +8,44 @@ import { useAuth } from "@/components/AuthProvider";
 import Logo from "@/components/Logo";
 import { createClient } from "@/lib/supabase/client";
 
-const primaryLinks: { href: string; label: string }[] = [
-  { href: "/", label: "Home" },
-  { href: "/training", label: "Training" },
-  { href: "/directory", label: "Directory" },
-  { href: "/workshops", label: "Workshops" },
-  { href: "/resources", label: "Resources" },
-  { href: "/community", label: "Community" },
-  { href: "/payment", label: "Payment Tiers" },
+type NavLink = { href: string; label: string };
+
+function byLabel(a: NavLink, b: NavLink) {
+  return a.label.localeCompare(b.label, "en", { sensitivity: "base" });
+}
+
+const homeLink: NavLink = { href: "/", label: "Home" };
+
+const primaryLinks: NavLink[] = [
+  homeLink,
+  ...[
+    { href: "/community", label: "Community" },
+    { href: "/directory", label: "Directory" },
+    { href: "/payment", label: "Payment Tiers" },
+    { href: "/resources", label: "Resources" },
+    { href: "/training", label: "Training" },
+    { href: "/workshops", label: "Workshops" },
+  ].sort(byLabel),
 ];
 
-const moreLinks: { href: string; label: string }[] = [
+const moreLinks: NavLink[] = [
   { href: "/about", label: "About" },
   { href: "/blog", label: "Blog" },
   { href: "/hours", label: "Call Sheets & Hours" },
-  { href: "/jobs", label: "Jobs" },
-  { href: "/equipment-vendors", label: "Equipment & Vendors" },
-  { href: "/venue-map", label: "Venue Map" },
-  { href: "/partners", label: "Partners" },
   { href: "/contact", label: "Contact" },
+  { href: "/equipment-vendors", label: "Equipment & Vendors" },
+  { href: "/funding", label: "Funding" },
+  { href: "/jobs", label: "Jobs" },
+  { href: "/partners", label: "Partners" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
-];
+  { href: "/venue-map", label: "Venue Map" },
+].sort(byLabel);
 
-const navLinks = [...primaryLinks, ...moreLinks];
+const navLinks: NavLink[] = [
+  homeLink,
+  ...[...primaryLinks, ...moreLinks].filter((link) => link.href !== "/").sort(byLabel),
+];
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);

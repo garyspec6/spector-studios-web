@@ -28,6 +28,9 @@ export default function Footer() {
         <Link href="/privacy" className="text-gold-800 hover:text-gold-900 font-medium">
           Privacy
         </Link>
+        <Link href="/terms" className="text-gold-800 hover:text-gold-900 font-medium">
+          Terms
+        </Link>
         <a
           href={PORTFOLIO_URL}
           target="_blank"

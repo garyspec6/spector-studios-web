@@ -27,6 +27,7 @@ const moreLinks: { href: string; label: string }[] = [
   { href: "/partners", label: "Partners" },
   { href: "/contact", label: "Contact" },
   { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
 ];
 
 const navLinks = [...primaryLinks, ...moreLinks];

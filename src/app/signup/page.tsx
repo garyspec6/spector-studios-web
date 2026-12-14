@@ -18,6 +18,8 @@ export default function SignupPage() {
   const [fullName, setFullName] = useState("");
   const [memberKind, setMemberKind] = useState<MemberKind>("film");
   const [role, setRole] = useState<MemberRole | "">("");
+  const [portfolioUrl, setPortfolioUrl] = useState("");
+  const [agreedLegal, setAgreedLegal] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -33,6 +35,11 @@ export default function SignupPage() {
       return;
     }
 
+    if (!agreedLegal) {
+      setError("Please agree to the Privacy Policy and Terms and Conditions before you create an account.");
+      return;
+    }
+
     if (!isSupabaseConfigured()) {
       setError(authFailureMessage(new Error("not configured"), "sign up"));
       return;
@@ -41,13 +48,16 @@ export default function SignupPage() {
     setLoading(true);
     try {
       const supabase = createClient();
-      const { error: signUpError } = await supabase.auth.signUp({
+      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
         options: {
           data: {
             full_name: fullName,
             role: role || "other",
+            demo_reel_url: portfolioUrl.trim() || null,
+            accepted_legal: true,
+            accepted_legal_at: new Date().toISOString(),
             is_partner: memberKind === "partner",
             is_donor: memberKind === "donor",
             is_sponsor: memberKind === "sponsor",
@@ -55,6 +65,13 @@ export default function SignupPage() {
         },
       });
       if (signUpError) throw signUpError;
+      const trimmedPortfolio = portfolioUrl.trim();
+      if (signUpData.session && signUpData.user && trimmedPortfolio) {
+        await supabase
+          .from("profiles")
+          .update({ demo_reel_url: trimmedPortfolio })
+          .eq("id", signUpData.user.id);
+      }
       router.push("/");
       router.refresh();
     } catch (err: unknown) {
@@ -149,6 +166,20 @@ export default function SignupPage() {
             </div>
           ) : null}
           <div>
+            <label htmlFor="portfolioUrl" className="block text-sm font-medium text-slate-700 mb-1">
+              Portfolio
+            </label>
+            <input
+              id="portfolioUrl"
+              type="url"
+              value={portfolioUrl}
+              onChange={(e) => setPortfolioUrl(e.target.value)}
+              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
+              placeholder="https://"
+            />
+            <p className="text-xs text-slate-500 mt-1">Link to your portfolio. You can add this later.</p>
+          </div>
+          <div>
             <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">
               Email
             </label>
@@ -177,6 +208,24 @@ export default function SignupPage() {
               placeholder="At least 6 characters"
             />
           </div>
+          <label className="flex items-start gap-2 cursor-pointer text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={agreedLegal}
+              onChange={(e) => setAgreedLegal(e.target.checked)}
+              className="mt-0.5 border-slate-300 text-gold-600 focus:ring-gold-500"
+            />
+            <span>
+              I agree to the{" "}
+              <Link href="/privacy" className="text-gold-700 font-medium hover:underline">
+                Privacy Policy
+              </Link>{" "}
+              and{" "}
+              <Link href="/terms" className="text-gold-700 font-medium hover:underline">
+                Terms and Conditions
+              </Link>
+            </span>
+          </label>
           {error && <p className="text-red-600 text-sm">{error}</p>}
           <button
             type="submit"

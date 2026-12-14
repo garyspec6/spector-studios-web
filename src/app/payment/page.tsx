@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Check, Building2, Sparkles, Gift } from "lucide-react";
 import { isStripeConfigured } from "@/lib/stripe";
-import { MEMBERSHIP_PLANS, type PaidMembershipTier } from "@/lib/membership-plans";
+import { MEMBERSHIP_PLANS, isPaidMembershipTier, type PaidMembershipTier } from "@/lib/membership-plans";
 import MembershipCheckout from "@/components/payment/MembershipCheckout";
 
 export const dynamic = "force-dynamic";
@@ -81,7 +81,8 @@ export default function PaymentPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {tiers.map((tier) => {
             const Icon = tier.icon;
-            const paid = tier.key === "creator" || tier.key === "industry" ? MEMBERSHIP_PLANS[tier.key] : null;
+            const paidKey = isPaidMembershipTier(tier.key) ? tier.key : null;
+            const paid = paidKey ? MEMBERSHIP_PLANS[paidKey] : null;
             return (
               <div
                 key={tier.name}
@@ -124,7 +125,7 @@ export default function PaymentPage() {
                     </li>
                   ))}
                 </ul>
-                {paid && <MembershipCheckout ready={ready} tier={tier.key} />}
+                {paidKey ? <MembershipCheckout ready={ready} tier={paidKey} /> : null}
               </div>
             );
           })}

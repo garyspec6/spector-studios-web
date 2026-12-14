@@ -11,12 +11,22 @@ import WorkshopBadges from "@/components/WorkshopBadges";
 import { uniqueWorkshopNames } from "@/lib/workshop-attendance";
 import { isMissingColumn, isSetupGap } from "@/lib/supabase/missing";
 import VisibilityToggles from "@/components/profile/VisibilityToggles";
+import DemographicsFields from "@/components/profile/DemographicsFields";
+import MembershipStatus from "@/components/membership/MembershipStatus";
 import {
   DEFAULT_VISIBILITY,
   VISIBILITY_SAVE_KEYS,
   visibilityFromUnknown,
   type ProfileVisibility,
 } from "@/lib/profile-visibility";
+import {
+  DEFAULT_DEMOGRAPHICS,
+  demographicsComplete,
+  demographicsFromUnknown,
+  demographicsPayload,
+  validateDemographics,
+  type DemographicsAnswers,
+} from "@/lib/demographics";
 
 export default function ProfilePage() {
   const { user, loading } = useAuth();
@@ -32,6 +42,8 @@ export default function ProfilePage() {
   const [socialUrl, setSocialUrl] = useState("");
   const [availability, setAvailability] = useState("");
   const [visibility, setVisibility] = useState<ProfileVisibility>({ ...DEFAULT_VISIBILITY });
+  const [demographics, setDemographics] = useState<DemographicsAnswers>({ ...DEFAULT_DEMOGRAPHICS });
+  const [demoPrompt, setDemoPrompt] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [workshopNames, setWorkshopNames] = useState<string[]>([]);
@@ -63,6 +75,9 @@ export default function ProfilePage() {
             setSocialUrl((data as Profile).social_url || "");
             setAvailability((data as Profile).availability || "");
             setVisibility(visibilityFromUnknown(data as Record<string, unknown>));
+            const demo = demographicsFromUnknown(data as Record<string, unknown>);
+            setDemographics(demo);
+            setDemoPrompt(!demographicsComplete(demo));
           }
         });
       supabase
@@ -81,6 +96,19 @@ export default function ProfilePage() {
     e.preventDefault();
     if (!user) return;
     setMessage(null);
+    const demoStarted =
+      !!demographics.age_band ||
+      demographics.ethnicity_backgrounds.length > 0 ||
+      !!demographics.gender_identity ||
+      !!demographics.newcomer_status ||
+      !!demographics.business_owner_status;
+    if (demoStarted) {
+      const demoError = validateDemographics(demographics);
+      if (demoError) {
+        setMessage({ type: "error", text: demoError });
+        return;
+      }
+    }
     setSaving(true);
     try {
       const supabase = createClient();
@@ -96,12 +124,14 @@ export default function ProfilePage() {
         is_partner: isPartner,
         is_donor: isDonor,
         ...visibility,
+        ...(demoStarted ? demographicsPayload(demographics) : {}),
         updated_at: new Date().toISOString(),
       };
       let { error } = await supabase.from("profiles").update(payload).eq("id", user.id);
       if (error && isMissingColumn(error)) {
         const fallback = { ...payload };
         for (const key of VISIBILITY_SAVE_KEYS) delete fallback[key];
+        for (const key of Object.keys(demographicsPayload(demographics))) delete fallback[key];
         const retry = await supabase.from("profiles").update(fallback).eq("id", user.id);
         error = retry.error;
       }
@@ -115,6 +145,7 @@ export default function ProfilePage() {
             }
           : null
       );
+      setDemoPrompt(!demographicsComplete(demographics));
       setMessage({ type: "success", text: "Profile saved." });
     } catch (err: unknown) {
       setMessage({ type: "error", text: err instanceof Error ? err.message : "Failed to save" });
@@ -131,6 +162,17 @@ export default function ProfilePage() {
         <h1 className="gold-3d-solid text-3xl font-bold mb-6">My Profile</h1>
         {profile ? (
           <form onSubmit={handleSave} className="space-y-6">
+            <MembershipStatus />
+            {demoPrompt && (
+              <div className="rounded-xl border border-gold-200 bg-gold-50 p-5">
+                <p className="text-cloud-dusk font-semibold">One more step</p>
+                <p className="text-slate-600 text-sm mt-1 leading-relaxed">
+                  Add age, ethnicity or background, gender, newcomer status, and whether you run your
+                  own business. Prefer not to specify is a full answer. Used for anonymous program
+                  reporting.
+                </p>
+              </div>
+            )}
             <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Full name</label>
@@ -267,6 +309,7 @@ export default function ProfilePage() {
                 />
               </div>
               <VisibilityToggles value={visibility} onChange={setVisibility} />
+              <DemographicsFields value={demographics} onChange={setDemographics} />
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-6">

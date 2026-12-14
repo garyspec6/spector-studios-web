@@ -12,7 +12,7 @@ export default function PrivacyPage() {
     <main className="pt-32 pb-16 px-4 min-h-screen">
       <article className="max-w-3xl mx-auto surface-card p-8 sm:p-10 text-slate-600 leading-relaxed space-y-4">
         <h1 className="gold-3d-solid text-3xl font-bold text-cloud-dusk mb-2">Privacy policy</h1>
-        <p className="text-slate-500 text-sm mb-6">Last updated: March 2026</p>
+        <p className="text-slate-500 text-sm mb-6">Last updated: December 2026</p>
 
         <h2 className="text-cloud-dusk text-xl font-semibold mt-8 mb-2">Who we are</h2>
         <p>
@@ -41,6 +41,14 @@ export default function PrivacyPage() {
             sent through &ldquo;Contact us&rdquo; and visible to authorised administrators.
           </li>
           <li>
+            <strong>Impact reporting:</strong> age band, ethnicity or background, gender, whether you
+            have lived in Canada under 5 years, and whether you run a small business or freelance
+            work. Prefer not to specify is a valid answer. We use these answers in anonymous totals
+            for program reporting (for example funder metrics). They stay off your public profile
+            unless you turn on Show on my profile for that field. Hidden answers are not shown to
+            other members.
+          </li>
+          <li>
             <strong>Payments (when enabled):</strong> billing details processed by our payment
             provider; we do not store full card numbers on our servers.
           </li>
@@ -55,7 +63,8 @@ export default function PrivacyPage() {
           <li>Provide training, points, certifications, and workshop or course access.</li>
           <li>
             Operate the creator directory after profiles are approved; show approved information to
-            other members or the public as designed.
+            other members or the public as designed. Demographic answers are only shown if you
+            chose Show on my profile for that field.
           </li>
           <li>
             Send operational messages (e.g. account, enrollment, or contract-related notices). Course

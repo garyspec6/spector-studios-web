@@ -6,7 +6,6 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
 import {
   Shield,
-  UserCheck,
   Clock,
   FileUp,
   Users,
@@ -23,15 +22,12 @@ import AdminPlatformSettings from "@/components/admin/AdminPlatformSettings";
 import AdminMembershipTiers from "@/components/admin/AdminMembershipTiers";
 import AdminWorkshopAttendance from "@/components/admin/AdminWorkshopAttendance";
 import AdminEquipmentListings from "@/components/admin/AdminEquipmentListings";
+import AdminIndustryListings from "@/components/admin/AdminIndustryListings";
+import AdminImpactMetrics from "@/components/admin/AdminImpactMetrics";
+import AdminPendingProfiles from "@/components/admin/AdminPendingProfiles";
 import { formatRoleLabel } from "@/lib/member-roles";
-
-interface PendingProfile {
-  id: string;
-  full_name: string | null;
-  email: string | null;
-  role: string;
-  created_at: string;
-}
+import { isSetupGap } from "@/lib/supabase/missing";
+import type { AdminMemberRecord } from "@/lib/admin-members";
 
 interface PendingHour {
   id: string;
@@ -64,7 +60,7 @@ interface HeldPost {
 
 export default function AdminPage() {
   const { user, loading, isAdmin } = useAuth();
-  const [profiles, setProfiles] = useState<PendingProfile[]>([]);
+  const [profiles, setProfiles] = useState<AdminMemberRecord[]>([]);
   const [hours, setHours] = useState<PendingHour[]>([]);
   const [contacts, setContacts] = useState<ContactRow[]>([]);
   const [heldPosts, setHeldPosts] = useState<HeldPost[]>([]);
@@ -87,8 +83,8 @@ export default function AdminPage() {
     if (!user || !isAdmin) return;
     async function load() {
       const supabase = createClient();
-      const [profRes, hoursRes, contRes, heldRes] = await Promise.all([
-        supabase.rpc("get_pending_profiles"),
+      const [membersRes, hoursRes, contRes, heldRes] = await Promise.all([
+        supabase.rpc("get_admin_members", { p_search: null }),
         supabase.rpc("get_pending_verified_hours"),
         supabase.from("contact_messages").select("id,email,message,created_at").order("created_at", { ascending: false }).limit(50),
         supabase
@@ -98,7 +94,12 @@ export default function AdminPage() {
           .order("created_at", { ascending: false })
           .limit(50),
       ]);
-      setProfiles(profRes.data || []);
+      if (!membersRes.error) {
+        setProfiles(((membersRes.data || []) as AdminMemberRecord[]).filter((row) => !row.is_approved));
+      } else if (isSetupGap(membersRes.error)) {
+        const pending = await supabase.rpc("get_pending_profiles");
+        setProfiles((pending.data || []) as AdminMemberRecord[]);
+      }
       setHours(hoursRes.data || []);
       if (!contRes.error) setContacts((contRes.data as ContactRow[]) || []);
       if (!heldRes.error) setHeldPosts((heldRes.data as HeldPost[]) || []);
@@ -151,7 +152,10 @@ export default function AdminPage() {
         </h1>
         <p className="text-slate-600 mb-6">
           Review queues, platform settings, and roadmap tools for running the member lifecycle end to
-          end.
+          end.{" "}
+          <Link href="/admin/members" className="text-gold-700 font-medium hover:underline">
+            Search all members
+          </Link>
         </p>
 
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
@@ -168,7 +172,7 @@ export default function AdminPage() {
               title="Approve new members"
               desc="Review signups and roles before people fully enter the system."
               status="live"
-              statusNote="Pending profiles queue below."
+              statusNote="Pending queue below, plus search on /admin/members."
             />
             <CapabilityCard
               icon={GraduationCap}
@@ -217,8 +221,10 @@ export default function AdminPage() {
 
         <div className="space-y-8">
           <AdminMembershipTiers />
+          <AdminImpactMetrics />
           <AdminWorkshopAttendance />
           <AdminEquipmentListings />
+          <AdminIndustryListings />
           <AdminPlatformSettings />
 
         {loadingData ? (
@@ -287,37 +293,7 @@ export default function AdminPage() {
               )}
             </section>
 
-            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
-                <UserCheck className="w-5 h-5" />
-                Pending profile approvals
-              </h2>
-              {profiles.length === 0 ? (
-                <p className="text-slate-500">No pending approvals.</p>
-              ) : (
-                <ul className="space-y-3">
-                  {profiles.map((p) => (
-                    <li
-                      key={p.id}
-                      className="flex justify-between items-center py-3 border-b border-slate-100 last:border-0"
-                    >
-                      <div>
-                        <p className="font-medium">{p.full_name || "No name"}</p>
-                        <p className="text-sm text-slate-600">{p.email}</p>
-                        <p className="text-xs text-slate-500">{formatRoleLabel(p.role)}</p>
-                      </div>
-                      <button
-                        onClick={() => approveProfile(p.id)}
-                        disabled={!!approving}
-                        className="px-4 py-2 rounded-lg bg-gold-600 text-white font-medium hover:bg-gold-700 disabled:opacity-60"
-                      >
-                        {approving === `profile-${p.id}` ? "..." : "Approve"}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+            <AdminPendingProfiles profiles={profiles} approving={approving} onApprove={approveProfile} />
 
             <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">

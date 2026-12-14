@@ -5,6 +5,7 @@ import { Building2, Camera, Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import AccessibilityPackages from "@/components/equipment/AccessibilityPackages";
 import MemberEquipment from "@/components/equipment/MemberEquipment";
+import IndustryListingsForm from "@/components/industry/IndustryListingsForm";
 import type { EquipmentRental, ProductionCompany, VendorListing } from "@/types/database";
 
 const SPECTOR_STUDIOS_COMPANY: ProductionCompany = {
@@ -104,6 +105,8 @@ export default function EquipmentVendorsPage() {
         </p>
 
         <MemberEquipment />
+
+        <IndustryListingsForm />
 
         <AccessibilityPackages />
 

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { CalendarCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
+import { canAccess } from "@/lib/membership-plans";
+import UpgradePrompt from "@/components/membership/UpgradePrompt";
 import { isSetupGap } from "@/lib/supabase/missing";
 import {
   KNOWN_WORKSHOPS,
@@ -17,7 +19,8 @@ const ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp";
 const MAX_BYTES = 10 * 1024 * 1024;
 
 export default function WorkshopAttendance() {
-  const { user, loading } = useAuth();
+  const { user, loading, isAdmin, membershipTier } = useAuth();
+  const canClaim = canAccess("workshop_attendance", membershipTier, isAdmin);
   const [setupRequired, setSetupRequired] = useState(false);
   const [rows, setRows] = useState<WorkshopAttendanceRow[]>([]);
   const [workshopName, setWorkshopName] = useState<string>(KNOWN_WORKSHOPS[0]);
@@ -143,11 +146,13 @@ export default function WorkshopAttendance() {
         <p className="text-slate-500 text-sm">Loading...</p>
       ) : !user ? (
         <p className="text-slate-600 text-sm">
-          <Link href="/login" className="text-gold-800 font-semibold hover:underline">
+          <Link href="/login?next=/workshops" className="text-gold-800 font-semibold hover:underline">
             Log in
           </Link>{" "}
           to claim a workshop day you attended.
         </p>
+      ) : !canClaim ? (
+        <UpgradePrompt feature="workshop_attendance" compact />
       ) : (
         <>
           {approvedNames.length > 0 && (

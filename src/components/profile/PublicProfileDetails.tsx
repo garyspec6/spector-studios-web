@@ -1,22 +1,52 @@
 import { formatRoleLabel } from "@/lib/member-roles";
 import type { Profile } from "@/types/database";
 import WorkshopBadges from "@/components/WorkshopBadges";
+import { canAccess, parseMembershipTier } from "@/lib/membership-plans";
+import {
+  labelForAge,
+  labelForGender,
+  labelForYesNoPrefer,
+  labelsForEthnicity,
+} from "@/lib/demographics";
 
 export default function PublicProfileDetails({
   profile,
   workshopNames = [],
   compact = false,
+  viewerTier = "free",
+  viewerIsAdmin = false,
+  viewerId = null,
 }: {
   profile: Profile;
   workshopNames?: string[];
   compact?: boolean;
+  viewerTier?: string;
+  viewerIsAdmin?: boolean;
+  viewerId?: string | null;
 }) {
+  const listeeTier = profile.membership_tier;
+  const rich = !listeeTier || listeeTier === "creator" || listeeTier === "industry";
+  const featured = listeeTier === "industry";
+  const showContacts =
+    canAccess("talent_contacts", parseMembershipTier(viewerTier), viewerIsAdmin) || viewerId === profile.id;
+
+  const ethnicity = labelsForEthnicity(profile.ethnicity_backgrounds, profile.ethnicity_other);
+  const ageLabel = labelForAge(profile.age_band);
+  const genderLabel = labelForGender(profile.gender_identity, profile.gender_other);
+  const newcomerLabel = labelForYesNoPrefer(profile.newcomer_status);
+  const ownerLabel = labelForYesNoPrefer(profile.business_owner_status);
+
   return (
     <>
       <div className="text-lg font-semibold text-slate-800">{profile.full_name || "Unnamed"}</div>
       <p className="text-slate-600 text-sm">{formatRoleLabel(profile.role)}</p>
       <WorkshopBadges names={workshopNames} />
       <div className="flex flex-wrap gap-1.5 mt-2">
+        {featured && (
+          <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-gold-500 text-white">
+            Featured company
+          </span>
+        )}
         {profile.is_partner && (
           <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
             Partner
@@ -28,18 +58,20 @@ export default function PublicProfileDetails({
           </span>
         )}
       </div>
-      <p className="text-gold-600 font-medium mt-2">{profile.points} pts</p>
-      <p className="text-slate-500 text-sm mt-1">{profile.total_verified_hours}h verified</p>
+      {rich && <p className="text-gold-600 font-medium mt-2">{profile.points} pts</p>}
+      {rich && (
+        <p className="text-slate-500 text-sm mt-1">{profile.total_verified_hours}h verified</p>
+      )}
       {profile.location && <p className="text-slate-500 text-sm mt-1">{profile.location}</p>}
-      {profile.availability && (
+      {rich && profile.availability && (
         <p className="text-slate-500 text-sm mt-1">Availability: {profile.availability}</p>
       )}
-      {profile.email && <p className="text-slate-500 text-sm mt-1">{profile.email}</p>}
-      {profile.phone && <p className="text-slate-500 text-sm mt-1">{profile.phone}</p>}
-      {profile.bio && (
+      {showContacts && profile.email && <p className="text-slate-500 text-sm mt-1">{profile.email}</p>}
+      {showContacts && profile.phone && <p className="text-slate-500 text-sm mt-1">{profile.phone}</p>}
+      {rich && profile.bio && (
         <p className={`text-slate-600 text-sm mt-2 ${compact ? "line-clamp-2" : ""}`}>{profile.bio}</p>
       )}
-      {profile.demo_reel_url && (
+      {rich && profile.demo_reel_url && (
         <a
           href={profile.demo_reel_url}
           target="_blank"
@@ -49,7 +81,7 @@ export default function PublicProfileDetails({
           View portfolio
         </a>
       )}
-      {profile.social_url && (
+      {rich && profile.social_url && (
         <a
           href={profile.social_url}
           target="_blank"
@@ -58,6 +90,15 @@ export default function PublicProfileDetails({
         >
           Social link
         </a>
+      )}
+      {(ageLabel || ethnicity.length > 0 || genderLabel || newcomerLabel || ownerLabel) && (
+        <div className="mt-3 text-xs text-slate-500 space-y-1">
+          {ageLabel && <p>Age: {ageLabel}</p>}
+          {ethnicity.length > 0 && <p>Background: {ethnicity.join(", ")}</p>}
+          {genderLabel && <p>Gender: {genderLabel}</p>}
+          {newcomerLabel && <p>Newcomer to Canada: {newcomerLabel}</p>}
+          {ownerLabel && <p>Small business owner: {ownerLabel}</p>}
+        </div>
       )}
     </>
   );

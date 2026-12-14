@@ -10,10 +10,12 @@ import { uniqueWorkshopNames } from "@/lib/workshop-attendance";
 import { isSetupGap } from "@/lib/supabase/missing";
 import { loadPublicProfiles } from "@/lib/public-profiles";
 import PublicProfileDetails from "@/components/profile/PublicProfileDetails";
+import { useAuth } from "@/components/AuthProvider";
 
 type RoleFilter = "all" | MemberRole;
 
 export default function DirectoryPage() {
+  const { user, isAdmin, membershipTier } = useAuth();
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -120,6 +122,9 @@ export default function DirectoryPage() {
                   profile={p}
                   workshopNames={workshopsByProfile[p.id] || []}
                   compact
+                  viewerTier={membershipTier}
+                  viewerIsAdmin={isAdmin}
+                  viewerId={user?.id || null}
                 />
                 <Link
                   href={`/directory/${p.id}`}

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Camera } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
+import { canAccess } from "@/lib/membership-plans";
+import UpgradePrompt from "@/components/membership/UpgradePrompt";
 import { isSetupGap } from "@/lib/supabase/missing";
 import {
   EQUIPMENT_CATEGORIES,
@@ -17,7 +19,8 @@ const ACCEPT = ".jpg,.jpeg,.png,.webp";
 const MAX_BYTES = 5 * 1024 * 1024;
 
 export default function MemberEquipment() {
-  const { user, loading } = useAuth();
+  const { user, loading, isAdmin, membershipTier } = useAuth();
+  const canPost = canAccess("post_equipment", membershipTier, isAdmin);
   const [setupRequired, setSetupRequired] = useState(false);
   const [publicListings, setPublicListings] = useState<MemberEquipmentListing[]>([]);
   const [mine, setMine] = useState<MemberEquipmentListing[]>([]);
@@ -201,11 +204,13 @@ export default function MemberEquipment() {
             <p className="text-slate-500 text-sm">Loading...</p>
           ) : !user ? (
             <p className="text-slate-600 text-sm">
-              <Link href="/login" className="text-gold-800 font-semibold hover:underline">
+              <Link href="/login?next=/equipment-vendors" className="text-gold-800 font-semibold hover:underline">
                 Log in
               </Link>{" "}
               to list equipment you own.
             </p>
+          ) : !canPost ? (
+            <UpgradePrompt feature="post_equipment" compact />
           ) : (
             <>
               {mine.length > 0 && (

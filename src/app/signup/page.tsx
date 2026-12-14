@@ -10,9 +10,30 @@ import type { MemberRole } from "@/types/database";
 import { MEMBER_ROLE_GROUPS, PRODUCTIONHUB_DIRECTORY_URL } from "@/lib/member-roles";
 import Logo from "@/components/Logo";
 import VisibilityToggles from "@/components/profile/VisibilityToggles";
+import DemographicsFields from "@/components/profile/DemographicsFields";
+import TierPicker from "@/components/membership/TierPicker";
 import { DEFAULT_VISIBILITY, type ProfileVisibility } from "@/lib/profile-visibility";
+import {
+  DEFAULT_DEMOGRAPHICS,
+  demographicsPayload,
+  validateDemographics,
+  type DemographicsAnswers,
+} from "@/lib/demographics";
+import {
+  isPaidMembershipTier,
+  parseMembershipTier,
+  paymentPath,
+  type MembershipTier,
+} from "@/lib/membership-plans";
+import { startMembershipCheckout } from "@/lib/membership-checkout";
+import { isMissingColumn } from "@/lib/supabase/missing";
 
 type MemberKind = "film" | "partner" | "donor" | "sponsor";
+
+function initialTier(): MembershipTier {
+  if (typeof window === "undefined") return "free";
+  return parseMembershipTier(new URLSearchParams(window.location.search).get("tier"));
+}
 
 export default function SignupPage() {
   const [email, setEmail] = useState("");
@@ -21,10 +42,13 @@ export default function SignupPage() {
   const [memberKind, setMemberKind] = useState<MemberKind>("film");
   const [role, setRole] = useState<MemberRole | "">("");
   const [portfolioUrl, setPortfolioUrl] = useState("");
+  const [chosenTier, setChosenTier] = useState<MembershipTier>(initialTier);
   const [agreedLegal, setAgreedLegal] = useState(false);
   const [visibility, setVisibility] = useState<ProfileVisibility>({ ...DEFAULT_VISIBILITY });
+  const [demographics, setDemographics] = useState<DemographicsAnswers>({ ...DEFAULT_DEMOGRAPHICS });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [checkEmail, setCheckEmail] = useState(false);
   const router = useRouter();
 
   const needsCrewRole = memberKind === "film";
@@ -35,6 +59,12 @@ export default function SignupPage() {
 
     if (needsCrewRole && !role) {
       setError("Choose a cast or crew role for your film member profile.");
+      return;
+    }
+
+    const demoError = validateDemographics(demographics);
+    if (demoError) {
+      setError(demoError);
       return;
     }
 
@@ -51,6 +81,7 @@ export default function SignupPage() {
     setLoading(true);
     try {
       const supabase = createClient();
+      const demoPayload = demographicsPayload(demographics);
       const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
@@ -64,19 +95,40 @@ export default function SignupPage() {
             is_partner: memberKind === "partner",
             is_donor: memberKind === "donor",
             is_sponsor: memberKind === "sponsor",
+            intended_membership_tier: chosenTier,
             ...visibility,
+            ...demoPayload,
           },
         },
       });
       if (signUpError) throw signUpError;
       if (signUpData.session && signUpData.user) {
-        const extras: Record<string, unknown> = { ...visibility };
+        const extras: Record<string, unknown> = {
+          ...visibility,
+          ...demoPayload,
+          accepted_legal_at: new Date().toISOString(),
+        };
         const trimmedPortfolio = portfolioUrl.trim();
         if (trimmedPortfolio) extras.demo_reel_url = trimmedPortfolio;
-        await supabase.from("profiles").update(extras).eq("id", signUpData.user.id);
+        const { error: updateError } = await supabase.from("profiles").update(extras).eq("id", signUpData.user.id);
+        if (updateError && !isMissingColumn(updateError)) {
+          console.warn("[signup] profile extras", updateError.message);
+        }
+        if (isPaidMembershipTier(chosenTier)) {
+          const checkout = await startMembershipCheckout(chosenTier);
+          if (checkout.ok) {
+            window.location.href = checkout.url;
+            return;
+          }
+          router.push(paymentPath(chosenTier));
+          router.refresh();
+          return;
+        }
+        router.push("/");
+        router.refresh();
+        return;
       }
-      router.push("/");
-      router.refresh();
+      setCheckEmail(true);
     } catch (err: unknown) {
       setError(authFailureMessage(err, "sign up"));
     } finally {
@@ -84,9 +136,32 @@ export default function SignupPage() {
     }
   }
 
+  if (checkEmail) {
+    const next = isPaidMembershipTier(chosenTier)
+      ? `/login?next=${encodeURIComponent(paymentPath(chosenTier))}`
+      : "/login";
+    return (
+      <main className="pt-32 pb-16 px-4 min-h-screen flex items-center justify-center">
+        <div className="w-full max-w-md surface-card p-6 sm:p-8 text-center">
+          <h1 className="gold-3d-solid text-3xl font-bold mb-4">Check your email</h1>
+          <p className="text-slate-600 leading-relaxed">
+            Confirm your address, then log in. If you chose a paid plan, we will send you to payment
+            after you sign in.
+          </p>
+          <Link
+            href={next}
+            className="mt-6 inline-flex px-5 py-2.5 rounded-lg bg-gradient-to-r from-gold-500 to-gold-600 text-white text-sm font-semibold"
+          >
+            Log in
+          </Link>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="pt-32 pb-16 px-4 min-h-screen flex items-center justify-center">
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-xl">
         <Link href="/" className="flex justify-center mb-4" aria-label="Spector Studios home">
           <Logo size={112} alt="" className="h-24 w-24 sm:h-28 sm:w-28" />
         </Link>
@@ -182,6 +257,8 @@ export default function SignupPage() {
             />
             <p className="text-xs text-slate-500 mt-1">Link to your portfolio. You can add this later.</p>
           </div>
+          <TierPicker value={chosenTier} onChange={setChosenTier} />
+          <DemographicsFields value={demographics} onChange={setDemographics} />
           <VisibilityToggles value={visibility} onChange={setVisibility} />
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">
@@ -225,7 +302,7 @@ export default function SignupPage() {
                 Privacy Policy
               </Link>{" "}
               and{" "}
-              <Link href="/terms" className="text-gold-700 font-medium hover:underline">
+              <Link href="/terms" className="text-gold-800 font-medium hover:underline">
                 Terms and Conditions
               </Link>
             </span>
@@ -236,7 +313,11 @@ export default function SignupPage() {
             disabled={loading}
             className="w-full py-3 rounded-lg bg-gradient-to-r from-gold-500 to-gold-600 text-white font-semibold hover:from-gold-600 hover:to-gold-700 disabled:opacity-60"
           >
-            {loading ? "Creating account..." : "Create account"}
+            {loading
+              ? "Creating account..."
+              : isPaidMembershipTier(chosenTier)
+                ? "Create account and continue to payment"
+                : "Create account"}
           </button>
         </form>
         <p className="mt-6 text-center text-slate-600 text-sm">

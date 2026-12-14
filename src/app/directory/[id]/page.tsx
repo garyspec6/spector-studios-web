@@ -10,8 +10,10 @@ import { uniqueWorkshopNames } from "@/lib/workshop-attendance";
 import { isSetupGap } from "@/lib/supabase/missing";
 import { loadPublicProfile } from "@/lib/public-profiles";
 import PublicProfileDetails from "@/components/profile/PublicProfileDetails";
+import { useAuth } from "@/components/AuthProvider";
 
 export default function PublicMemberPage() {
+  const { user, isAdmin, membershipTier } = useAuth();
   const params = useParams<{ id: string }>();
   const id = params?.id;
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -61,7 +63,13 @@ export default function PublicMemberPage() {
         )}
         {!loading && profile && (
           <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
-            <PublicProfileDetails profile={profile} workshopNames={workshopNames} />
+            <PublicProfileDetails
+              profile={profile}
+              workshopNames={workshopNames}
+              viewerTier={membershipTier}
+              viewerIsAdmin={isAdmin}
+              viewerId={user?.id || null}
+            />
           </div>
         )}
       </div>

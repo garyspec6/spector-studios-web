@@ -8,6 +8,7 @@ import { FileUp } from "lucide-react";
 import type { MemberRole } from "@/types/database";
 import { MEMBER_ROLE_OPTIONS, formatRoleLabel } from "@/lib/member-roles";
 import { canLogHours, parseMembershipTier } from "@/lib/membership";
+import UpgradePrompt from "@/components/membership/UpgradePrompt";
 import { isMissingColumn, isMissingRelation } from "@/lib/supabase/missing";
 
 interface VerifiedHourEntry {
@@ -250,28 +251,7 @@ export default function HoursPage() {
         ) : !accessKnown ? (
           <p className="text-slate-500">Loading your hours...</p>
         ) : !paid ? (
-          <div className="surface-card p-6 sm:p-8">
-            <p className="text-cloud-dusk font-semibold">Creator Membership</p>
-            <p className="text-slate-600 text-sm mt-2 leading-relaxed">
-              Uploading call sheets and tracking hours is a paid Creator Membership feature (Tier 2).
-              Industry / Company (Tier 3) includes it as well. Subscribe on the payment page. If
-              checkout still says Coming soon, an admin can set your plan.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                href="/payment"
-                className="inline-flex px-5 py-2.5 rounded-lg bg-gradient-to-r from-gold-500 to-gold-600 text-white text-sm font-semibold hover:from-gold-600 hover:to-gold-700"
-              >
-                View payment tiers
-              </Link>
-              <Link
-                href="/donate"
-                className="inline-flex px-5 py-2.5 rounded-lg border border-gold-300 bg-white text-gold-800 text-sm font-semibold hover:bg-gold-50"
-              >
-                Donate
-              </Link>
-            </div>
-          </div>
+          <UpgradePrompt feature="hours" />
         ) : (
           <>
             <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm mb-8">

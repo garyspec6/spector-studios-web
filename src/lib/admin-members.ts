@@ -1,0 +1,69 @@
+import { formatRoleLabel } from "@/lib/member-roles";
+import { membershipLabel } from "@/lib/membership-plans";
+import {
+  labelForAge,
+  labelForGender,
+  labelForYesNoPrefer,
+  labelsForEthnicity,
+} from "@/lib/demographics";
+
+export type AdminMemberRecord = {
+  id: string;
+  full_name: string | null;
+  email: string | null;
+  phone: string | null;
+  location: string | null;
+  role: string;
+  bio: string | null;
+  demo_reel_url: string | null;
+  social_url: string | null;
+  availability: string | null;
+  membership_tier: string | null;
+  created_at: string;
+  accepted_legal_at: string | null;
+  is_approved: boolean;
+  age_band: string | null;
+  ethnicity_backgrounds: string[] | null;
+  ethnicity_other: string | null;
+  gender_identity: string | null;
+  gender_other: string | null;
+  newcomer_status: string | null;
+  business_owner_status: string | null;
+};
+
+export function formatWhen(value: string | null | undefined): string {
+  if (!value) return "Not recorded";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Not recorded";
+  return date.toLocaleString();
+}
+
+export function adminMemberRows(member: AdminMemberRecord): { label: string; value: string }[] {
+  const ethnicity = labelsForEthnicity(member.ethnicity_backgrounds, member.ethnicity_other);
+  return [
+    { label: "Name", value: member.full_name || "No name" },
+    { label: "Email", value: member.email || "Not listed" },
+    { label: "Phone", value: member.phone || "Not listed" },
+    { label: "City", value: member.location || "Not listed" },
+    { label: "Role", value: formatRoleLabel(member.role) },
+    { label: "Bio", value: member.bio || "Not listed" },
+    { label: "Portfolio", value: member.demo_reel_url || "Not listed" },
+    { label: "Social link", value: member.social_url || "Not listed" },
+    { label: "Availability", value: member.availability || "Not listed" },
+    { label: "Plan", value: membershipLabel(member.membership_tier) },
+    { label: "Signup date", value: formatWhen(member.created_at) },
+    { label: "Consent timestamp", value: formatWhen(member.accepted_legal_at) },
+    { label: "Approved", value: member.is_approved ? "Yes" : "Pending" },
+    { label: "Age band", value: labelForAge(member.age_band) || "Not answered yet" },
+    { label: "Ethnicity or background", value: ethnicity.length ? ethnicity.join(", ") : "Not answered yet" },
+    { label: "Gender", value: labelForGender(member.gender_identity, member.gender_other) || "Not answered yet" },
+    {
+      label: "Newcomer to Canada",
+      value: labelForYesNoPrefer(member.newcomer_status) || "Not answered yet",
+    },
+    {
+      label: "Small business owner or freelancer owner",
+      value: labelForYesNoPrefer(member.business_owner_status) || "Not answered yet",
+    },
+  ];
+}

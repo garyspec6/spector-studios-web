@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { PlayCircle, CheckCircle, Clock, ExternalLink, Award } from "lucide-react";
 import { isSetupGap } from "@/lib/supabase/missing";
+import { canAccess } from "@/lib/membership-plans";
 
 interface TrainingModule {
   id: string;
@@ -67,7 +68,8 @@ export default function TrainingPage() {
   const [completingId, setCompletingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hasInPersonWorkshop, setHasInPersonWorkshop] = useState(false);
-  const { user } = useAuth();
+  const { user, isAdmin, membershipTier } = useAuth();
+  const canComplete = canAccess("training_complete", membershipTier, isAdmin);
   const router = useRouter();
 
   useEffect(() => {
@@ -219,7 +221,7 @@ export default function TrainingPage() {
                         <CheckCircle className="w-5 h-5" />
                         Completed
                       </span>
-                    ) : user ? (
+                    ) : user && canComplete ? (
                       <button
                         onClick={() => handleComplete(mod)}
                         disabled={completingId === mod.id}
@@ -227,9 +229,16 @@ export default function TrainingPage() {
                       >
                         {completingId === mod.id ? "Saving..." : "Mark as complete"}
                       </button>
+                    ) : user ? (
+                      <Link
+                        href="/payment?tier=creator"
+                        className="shrink-0 px-4 py-2 rounded-lg border border-gold-300 bg-white text-gold-800 text-sm font-medium hover:bg-gold-50"
+                      >
+                        Unlock with Creator Membership
+                      </Link>
                     ) : (
                       <button
-                        onClick={() => router.push("/login")}
+                        onClick={() => router.push("/login?next=/training")}
                         className="shrink-0 px-4 py-2 rounded-lg bg-slate-200 text-slate-700 font-medium hover:bg-slate-300"
                       >
                         Log in to complete

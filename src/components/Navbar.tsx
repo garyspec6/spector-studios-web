@@ -22,6 +22,7 @@ const moreLinks: { href: string; label: string }[] = [
   { href: "/about", label: "About" },
   { href: "/blog", label: "Blog" },
   { href: "/hours", label: "Call Sheets & Hours" },
+  { href: "/jobs", label: "Jobs" },
   { href: "/equipment-vendors", label: "Equipment & Vendors" },
   { href: "/venue-map", label: "Venue Map" },
   { href: "/partners", label: "Partners" },

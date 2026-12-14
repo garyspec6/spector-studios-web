@@ -72,8 +72,42 @@ export type FundingOpportunity = {
   eligibility: string;
   apply_url: string;
   source_url: string;
+  logo_url: string | null;
   archived: boolean;
 };
+
+/** Local copies of official-site favicons (128px). Tiny or missing icons use initials instead. */
+export const FUNDER_LOGO_PATHS: Record<string, string> = {
+  "Canada Council for the Arts": "/funding-logos/canada-council.png",
+  "Telefilm Canada": "/funding-logos/telefilm.png",
+  "Canada Media Fund": "/funding-logos/cmf.png",
+  "Ontario Creates": "/funding-logos/ontario-creates.png",
+  "Creative BC": "/funding-logos/creative-bc.png",
+  "National Film Board of Canada": "/funding-logos/nfb.png",
+  "CBC/Radio-Canada": "/funding-logos/cbc.png",
+  "Indigenous Screen Office": "/funding-logos/iso.png",
+  "Canadian Heritage (CAVCO)": "/funding-logos/canada.png",
+  "Canadian Film Centre": "/funding-logos/cfc.png",
+};
+
+export function funderInitials(name: string): string {
+  const skip = new Set(["for", "the", "of", "and", "a", "an"]);
+  const words = name
+    .replace(/[()/,]/g, " ")
+    .split(/\s+/)
+    .filter((word) => word && !skip.has(word.toLowerCase()));
+  const letters = words.map((word) => word[0]).join("").replace(/[^A-Za-z0-9]/g, "");
+  return (letters.slice(0, 3) || name.slice(0, 2)).toUpperCase();
+}
+
+export function resolveFunderLogoUrl(row: {
+  funder: string;
+  logo_url?: string | null;
+}): string | null {
+  const explicit = (row.logo_url || "").trim();
+  if (explicit) return explicit;
+  return FUNDER_LOGO_PATHS[row.funder] || null;
+}
 
 export function labelFor<T extends string>(
   options: readonly { value: T; label: string }[],
@@ -167,6 +201,7 @@ export const FUNDING_CSV_HEADERS = [
   "eligibility",
   "apply_url",
   "source_url",
+  "logo_url",
   "archived",
 ] as const;
 
@@ -227,8 +262,10 @@ export function parseCsvRecords(text: string): Record<string, string>[] {
   });
 }
 
-export const FUNDING_SELECT =
+export const FUNDING_SELECT_WITHOUT_LOGO =
   "id, slug, title, funder, opportunity_type, region, career_stage, amount_min, amount_max, amount_label, opens_on, closes_on, description, eligibility, apply_url, source_url, archived";
+
+export const FUNDING_SELECT = `${FUNDING_SELECT_WITHOUT_LOGO}, logo_url`;
 
 function numOrNull(value: unknown): number | null {
   if (value == null || value === "") return null;
@@ -254,6 +291,7 @@ export function mapFundingRow(row: Record<string, unknown>): FundingOpportunity 
     eligibility: String(row.eligibility || ""),
     apply_url: String(row.apply_url || ""),
     source_url: String(row.source_url || ""),
+    logo_url: row.logo_url ? String(row.logo_url) : null,
     archived: Boolean(row.archived),
   };
 }
@@ -275,6 +313,7 @@ export function emptyFundingDraft(): Omit<FundingOpportunity, "id"> {
     eligibility: "",
     apply_url: "",
     source_url: "",
+    logo_url: null,
     archived: false,
   };
 }

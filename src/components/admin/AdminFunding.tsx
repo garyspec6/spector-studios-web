@@ -9,14 +9,14 @@ import {
   CAREER_STAGES,
   FUNDING_CSV_HEADERS,
   FUNDING_REGIONS,
-  FUNDING_SELECT,
   FUNDING_TYPES,
   emptyFundingDraft,
-  mapFundingRow,
   parseCsvRecords,
   slugifyTitle,
   type FundingOpportunity,
 } from "@/lib/funding";
+import { fetchFundingOpportunities } from "@/lib/funding-fetch";
+import FunderLogo from "@/components/funding/FunderLogo";
 
 type Draft = ReturnType<typeof emptyFundingDraft> & { id?: string };
 
@@ -30,20 +30,17 @@ export default function AdminFunding() {
 
   async function load() {
     const supabase = createClient();
-    const res = await supabase
-      .from("funding_opportunities")
-      .select(FUNDING_SELECT)
-      .order("updated_at", { ascending: false });
-    if (res.error) {
-      if (isSetupGap(res.error)) {
-        setSetupRequired(true);
-        return;
-      }
-      setError(res.error.message);
+    const loaded = await fetchFundingOpportunities(supabase, { order: "updated_at" });
+    if (loaded.setupRequired) {
+      setSetupRequired(true);
+      return;
+    }
+    if (loaded.error) {
+      setError(loaded.error);
       return;
     }
     setSetupRequired(false);
-    setRows((res.data || []).map((r) => mapFundingRow(r as Record<string, unknown>)));
+    setRows(loaded.rows);
   }
 
   useEffect(() => {
@@ -83,6 +80,7 @@ export default function AdminFunding() {
         amount_max: draft.amount_max == null ? "" : String(draft.amount_max),
         opens_on: draft.opens_on || "",
         closes_on: draft.closes_on || "",
+        logo_url: draft.logo_url || "",
       };
       const { data, error: rpcError } = await supabase.rpc("admin_upsert_funding", { p_row: payload });
       if (rpcError) {
@@ -277,6 +275,16 @@ export default function AdminFunding() {
             </div>
             <Field label="Apply URL" value={draft.apply_url} onChange={(v) => patch("apply_url", v)} />
             <Field label="Source URL" value={draft.source_url} onChange={(v) => patch("source_url", v)} />
+            <div className="sm:col-span-2 flex items-end gap-3">
+              <div className="flex-1 min-w-0">
+                <Field
+                  label="Logo URL (optional)"
+                  value={draft.logo_url || ""}
+                  onChange={(v) => patch("logo_url", v || null)}
+                />
+              </div>
+              <FunderLogo funder={draft.funder || "Funder"} logoUrl={draft.logo_url} size="md" />
+            </div>
             <label className="flex items-center gap-2 text-sm text-slate-700 sm:col-span-2">
               <input
                 type="checkbox"
@@ -314,6 +322,7 @@ export default function AdminFunding() {
                   key={row.id}
                   className="border border-slate-100 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center gap-3"
                 >
+                  <FunderLogo funder={row.funder} logoUrl={row.logo_url} size="sm" />
                   <div className="flex-1 min-w-0">
                     <p className="font-medium text-slate-800">{row.title}</p>
                     <p className="text-sm text-slate-600">

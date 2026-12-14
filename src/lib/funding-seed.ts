@@ -1,7 +1,7 @@
-import type { FundingOpportunity } from "@/lib/funding";
+import { FUNDER_LOGO_PATHS, type FundingOpportunity } from "@/lib/funding";
 
 /** Publicly stated details only. Confirm every listing with the funder before applying. */
-export const FUNDING_SEED: FundingOpportunity[] = [
+const FUNDING_SEED_ROWS: Omit<FundingOpportunity, "logo_url">[] = [
   {
     id: "seed-cca-artistic-creation",
     slug: "canada-council-artistic-creation",
@@ -342,3 +342,8 @@ export const FUNDING_SEED: FundingOpportunity[] = [
     archived: false,
   },
 ];
+
+export const FUNDING_SEED: FundingOpportunity[] = FUNDING_SEED_ROWS.map((row) => ({
+  ...row,
+  logo_url: FUNDER_LOGO_PATHS[row.funder] ?? null,
+}));

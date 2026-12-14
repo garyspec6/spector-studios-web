@@ -7,12 +7,8 @@ import { useAuth } from "@/components/AuthProvider";
 import { isSetupGap } from "@/lib/supabase/missing";
 import { canAccess } from "@/lib/membership-plans";
 import UpgradePrompt from "@/components/membership/UpgradePrompt";
-import {
-  FUNDING_SELECT,
-  mapFundingRow,
-  sortOpportunities,
-  type FundingOpportunity,
-} from "@/lib/funding";
+import { sortOpportunities, type FundingOpportunity } from "@/lib/funding";
+import { fetchFundingOpportunities } from "@/lib/funding-fetch";
 import FundingCard from "@/components/funding/FundingCard";
 
 export default function FundingSavedList() {
@@ -40,17 +36,17 @@ export default function FundingSavedList() {
       setRows([]);
       return;
     }
-    const res = await supabase.from("funding_opportunities").select(FUNDING_SELECT).in("id", ids);
-    if (res.error) {
-      if (isSetupGap(res.error)) {
-        setSetupRequired(true);
-        return;
-      }
-      setError(res.error.message);
+    const loaded = await fetchFundingOpportunities(supabase, { ids });
+    if (loaded.setupRequired) {
+      setSetupRequired(true);
+      return;
+    }
+    if (loaded.error) {
+      setError(loaded.error);
       return;
     }
     setSetupRequired(false);
-    setRows(sortOpportunities((res.data || []).map((r) => mapFundingRow(r as Record<string, unknown>)), "deadline"));
+    setRows(sortOpportunities(loaded.rows, "deadline"));
   }
 
   useEffect(() => {

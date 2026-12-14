@@ -11,7 +11,6 @@ import { FUNDING_SEED } from "@/lib/funding-seed";
 import {
   CAREER_STAGES,
   FUNDING_REGIONS,
-  FUNDING_SELECT,
   FUNDING_STATUSES,
   FUNDING_TYPES,
   VERIFY_NOTE,
@@ -19,10 +18,11 @@ import {
   deadlineCountdown,
   formatDate,
   labelFor,
-  mapFundingRow,
   type FundingOpportunity,
 } from "@/lib/funding";
+import { fetchFundingOpportunities } from "@/lib/funding-fetch";
 import FundingSaveButton from "@/components/funding/FundingSaveButton";
+import FunderLogo from "@/components/funding/FunderLogo";
 
 export default function FundingDetailView({ slug }: { slug: string }) {
   const { user, isAdmin, membershipTier } = useAuth();
@@ -39,25 +39,24 @@ export default function FundingDetailView({ slug }: { slug: string }) {
   useEffect(() => {
     async function load() {
       const supabase = createClient();
-      const res = await supabase.from("funding_opportunities").select(FUNDING_SELECT).eq("slug", slug).maybeSingle();
-      if (res.error) {
-        if (isSetupGap(res.error)) {
-          setSetupRequired(true);
-          const seed = FUNDING_SEED.find((item) => item.slug === slug) || null;
-          setRow(seed);
-          setNotFound(!seed);
-          return;
-        }
-        setError(res.error.message);
-        return;
-      }
-      if (!res.data) {
+      const loaded = await fetchFundingOpportunities(supabase, { slug });
+      if (loaded.setupRequired) {
+        setSetupRequired(true);
         const seed = FUNDING_SEED.find((item) => item.slug === slug) || null;
         setRow(seed);
         setNotFound(!seed);
         return;
       }
-      const mapped = mapFundingRow(res.data as Record<string, unknown>);
+      if (loaded.error) {
+        setError(loaded.error);
+        return;
+      }
+      const mapped = loaded.rows[0] || FUNDING_SEED.find((item) => item.slug === slug) || null;
+      if (!mapped) {
+        setNotFound(true);
+        setRow(null);
+        return;
+      }
       if (mapped.archived && !isAdmin) {
         setNotFound(true);
         setRow(null);
@@ -130,14 +129,17 @@ export default function FundingDetailView({ slug }: { slug: string }) {
         </p>
       )}
       {error && <p className="text-red-600 text-sm">{error}</p>}
-      <div>
-        <p className="text-xs uppercase tracking-wide font-bold text-gold-800">
-          {labelFor(FUNDING_STATUSES, status)}
-        </p>
-        <h1 className="gold-3d-solid text-3xl font-bold mt-1">{row.title}</h1>
-        <p className="text-slate-600 mt-2">
-          {row.funder} · {labelFor(FUNDING_REGIONS, row.region)} · {labelFor(FUNDING_TYPES, row.opportunity_type)}
-        </p>
+      <div className="flex items-start gap-4">
+        <FunderLogo funder={row.funder} logoUrl={row.logo_url} size="lg" />
+        <div className="min-w-0 flex-1">
+          <p className="text-xs uppercase tracking-wide font-bold text-gold-800">
+            {labelFor(FUNDING_STATUSES, status)}
+          </p>
+          <h1 className="gold-3d-solid text-3xl font-bold mt-1">{row.title}</h1>
+          <p className="text-slate-600 mt-2">
+            {row.funder} · {labelFor(FUNDING_REGIONS, row.region)} · {labelFor(FUNDING_TYPES, row.opportunity_type)}
+          </p>
+        </div>
       </div>
       {countdown && <p className="font-semibold text-gold-800">{countdown}</p>}
       <dl className="grid sm:grid-cols-2 gap-4 text-sm">

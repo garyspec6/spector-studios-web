@@ -71,6 +71,7 @@ create table if not exists public.funding_opportunities (
   eligibility text not null default '',
   apply_url text not null default '',
   source_url text not null default '',
+  logo_url text,
   archived boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -91,6 +92,7 @@ alter table public.funding_opportunities add column if not exists description te
 alter table public.funding_opportunities add column if not exists eligibility text;
 alter table public.funding_opportunities add column if not exists apply_url text;
 alter table public.funding_opportunities add column if not exists source_url text;
+alter table public.funding_opportunities add column if not exists logo_url text;
 alter table public.funding_opportunities add column if not exists archived boolean;
 alter table public.funding_opportunities add column if not exists created_at timestamptz;
 alter table public.funding_opportunities add column if not exists updated_at timestamptz;
@@ -208,7 +210,7 @@ begin
   insert into public.funding_opportunities (
     id, slug, title, funder, opportunity_type, region, career_stage,
     amount_min, amount_max, amount_label, opens_on, closes_on,
-    description, eligibility, apply_url, source_url, archived, updated_at
+    description, eligibility, apply_url, source_url, logo_url, archived, updated_at
   )
   values (
     coalesce(nullif(p_row->>'id', '')::uuid, uuid_generate_v4()),
@@ -227,6 +229,7 @@ begin
     coalesce(trim(p_row->>'eligibility'), ''),
     coalesce(trim(p_row->>'apply_url'), ''),
     coalesce(trim(p_row->>'source_url'), ''),
+    nullif(trim(p_row->>'logo_url'), ''),
     coalesce((p_row->>'archived')::boolean, false),
     now()
   )
@@ -245,6 +248,7 @@ begin
     eligibility = excluded.eligibility,
     apply_url = excluded.apply_url,
     source_url = excluded.source_url,
+    logo_url = excluded.logo_url,
     archived = excluded.archived,
     updated_at = now()
   returning id into v_id;
@@ -558,3 +562,26 @@ insert into public.funding_opportunities (
   false
 )
 on conflict (slug) do nothing;
+
+-- Fill logos only when empty so admin-set URLs are kept.
+update public.funding_opportunities set logo_url = '/funding-logos/canada-council.png'
+  where slug = 'canada-council-artistic-creation' and coalesce(logo_url, '') = '';
+update public.funding_opportunities set logo_url = '/funding-logos/telefilm.png'
+  where slug = 'telefilm-talent-to-watch-2026-27' and coalesce(logo_url, '') = '';
+update public.funding_opportunities set logo_url = '/funding-logos/cmf.png'
+  where slug = 'cmf-innovation-experimentation' and coalesce(logo_url, '') = '';
+update public.funding_opportunities set logo_url = '/funding-logos/ontario-creates.png'
+  where slug in ('ontario-creates-film-fund-production', 'ontario-film-television-tax-credit')
+    and coalesce(logo_url, '') = '';
+update public.funding_opportunities set logo_url = '/funding-logos/creative-bc.png'
+  where slug = 'creative-bc-production-program-2026-27' and coalesce(logo_url, '') = '';
+update public.funding_opportunities set logo_url = '/funding-logos/nfb.png'
+  where slug = 'nfb-filmmaker-assistance-program' and coalesce(logo_url, '') = '';
+update public.funding_opportunities set logo_url = '/funding-logos/cbc.png'
+  where slug = 'cbc-independent-producers' and coalesce(logo_url, '') = '';
+update public.funding_opportunities set logo_url = '/funding-logos/iso.png'
+  where slug = 'indigenous-screen-office-story-fund' and coalesce(logo_url, '') = '';
+update public.funding_opportunities set logo_url = '/funding-logos/canada.png'
+  where slug = 'canadian-film-or-video-production-tax-credit' and coalesce(logo_url, '') = '';
+update public.funding_opportunities set logo_url = '/funding-logos/cfc.png'
+  where slug = 'canadian-film-centre-programs' and coalesce(logo_url, '') = '';

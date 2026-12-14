@@ -7,17 +7,16 @@ import { useAuth } from "@/components/AuthProvider";
 import { isSetupGap } from "@/lib/supabase/missing";
 import { canAccess } from "@/lib/membership-plans";
 import { FUNDING_SEED } from "@/lib/funding-seed";
+import { fetchFundingOpportunities } from "@/lib/funding-fetch";
 import {
   AMOUNT_BUCKETS,
   CAREER_STAGES,
   FUNDING_REGIONS,
-  FUNDING_SELECT,
   FUNDING_STATUSES,
   FUNDING_TYPES,
   VERIFY_NOTE,
   amountMatches,
   computeStatus,
-  mapFundingRow,
   sortOpportunities,
   type FundingOpportunity,
   type FundingStatus,
@@ -47,23 +46,18 @@ export default function FundingBoard() {
 
   async function load(userId?: string) {
     const supabase = createClient();
-    const res = await supabase
-      .from("funding_opportunities")
-      .select(FUNDING_SELECT)
-      .eq("archived", false)
-      .order("closes_on", { ascending: true, nullsFirst: false });
-    if (res.error) {
-      if (isSetupGap(res.error)) {
-        setSetupRequired(true);
-        setRows(FUNDING_SEED);
-        return;
-      }
-      setError(res.error.message);
+    const loaded = await fetchFundingOpportunities(supabase, { archived: false, order: "closes_on" });
+    if (loaded.setupRequired) {
+      setSetupRequired(true);
+      setRows(FUNDING_SEED);
+      return;
+    }
+    if (loaded.error) {
+      setError(loaded.error);
       return;
     }
     setSetupRequired(false);
-    const data = (res.data || []) as Record<string, unknown>[];
-    setRows(data.map(mapFundingRow));
+    setRows(loaded.rows);
     if (userId && canSave) {
       const saved = await supabase.from("funding_saves").select("opportunity_id").eq("profile_id", userId);
       if (!saved.error) {

@@ -173,6 +173,7 @@ export interface FundingOpportunityRow {
   eligibility: string;
   apply_url: string;
   source_url: string;
+  logo_url: string | null;
   archived: boolean;
   created_at: string;
   updated_at: string;

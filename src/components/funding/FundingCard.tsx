@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { Banknote } from "lucide-react";
 import {
   CAREER_STAGES,
   FUNDING_REGIONS,
@@ -14,6 +13,7 @@ import {
   type FundingOpportunity,
 } from "@/lib/funding";
 import FundingSaveButton from "@/components/funding/FundingSaveButton";
+import FunderLogo from "@/components/funding/FunderLogo";
 
 const STATUS_CLASS: Record<string, string> = {
   open: "bg-emerald-100 text-emerald-800",
@@ -42,7 +42,7 @@ export default function FundingCard({
   return (
     <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col gap-3">
       <div className="flex items-start gap-3">
-        <Banknote className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" aria-hidden />
+        <FunderLogo funder={row.funder} logoUrl={row.logo_url} size="sm" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-semibold text-cloud-dusk">

@@ -106,7 +106,7 @@ export async function POST(request: Request) {
     }
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Webhook handler failed.";
-    console.error("[stripe/webhook]", event.type, message);
+    console.error("[webhooks/stripe]", event.type, message);
     return NextResponse.json({ error: "Webhook handler failed." }, { status: 500 });
   }
 

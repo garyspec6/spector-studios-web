@@ -42,6 +42,23 @@ export interface Certification {
   verified: boolean;
 }
 
+export interface MemberEquipmentListing {
+  id: string;
+  profile_id: string;
+  title: string;
+  category: string;
+  description: string;
+  daily_price: number;
+  city: string;
+  contact_method: string;
+  photo_path: string | null;
+  status: "pending" | "approved" | "rejected";
+  waiver_text: string;
+  waiver_name: string;
+  waiver_signed_at: string;
+  created_at: string;
+}
+
 export interface EquipmentRental {
   id: string;
   name: string;

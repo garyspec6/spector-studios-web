@@ -22,6 +22,7 @@ import Link from "next/link";
 import AdminPlatformSettings from "@/components/admin/AdminPlatformSettings";
 import AdminMembershipTiers from "@/components/admin/AdminMembershipTiers";
 import AdminWorkshopAttendance from "@/components/admin/AdminWorkshopAttendance";
+import AdminEquipmentListings from "@/components/admin/AdminEquipmentListings";
 import { formatRoleLabel } from "@/lib/member-roles";
 
 interface PendingProfile {
@@ -217,6 +218,7 @@ export default function AdminPage() {
         <div className="space-y-8">
           <AdminMembershipTiers />
           <AdminWorkshopAttendance />
+          <AdminEquipmentListings />
           <AdminPlatformSettings />
 
         {loadingData ? (

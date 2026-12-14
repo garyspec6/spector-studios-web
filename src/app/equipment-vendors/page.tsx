@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Building2, Camera, Truck } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import AccessibilityPackages from "@/components/equipment/AccessibilityPackages";
+import MemberEquipment from "@/components/equipment/MemberEquipment";
 import type { EquipmentRental, ProductionCompany, VendorListing } from "@/types/database";
 
 const SPECTOR_STUDIOS_COMPANY: ProductionCompany = {
@@ -98,8 +99,11 @@ export default function EquipmentVendorsPage() {
       <div className="max-w-6xl mx-auto">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Equipment & Vendors</h1>
         <p className="text-slate-600 mb-8">
-          Vendors and production partners. Accessibility kits are coming soon.
+          List gear you own, browse member rentals, and find vendors and production partners.
+          Accessibility kits are coming soon.
         </p>
+
+        <MemberEquipment />
 
         <AccessibilityPackages />
 

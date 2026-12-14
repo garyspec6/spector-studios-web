@@ -76,11 +76,13 @@ export function paidTierFromSession(session: Stripe.Checkout.Session): PaidMembe
   return paidTierFromUnknown(session.metadata?.membership_tier);
 }
 
-export function customerId(value: string | Stripe.Customer | Stripe.DeletedCustomer | null | undefined): string | null {
+export function customerId(value: unknown): string | null {
   if (!value) return null;
   if (typeof value === "string") return value;
-  if ("deleted" in value && value.deleted) return null;
-  return value.id;
+  if (typeof value !== "object") return null;
+  const rec = value as { id?: unknown; deleted?: unknown };
+  if (rec.deleted === true) return null;
+  return typeof rec.id === "string" ? rec.id : null;
 }
 
 type InvoiceLike = {

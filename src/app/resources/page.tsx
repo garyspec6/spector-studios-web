@@ -1,6 +1,7 @@
 "use client";
 
-import { ExternalLink, Shield, Phone, Mail } from "lucide-react";
+import Link from "next/link";
+import { ExternalLink, Shield, Phone, Mail, FileUp } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 type ResourceItem = { label: string; desc: string; link?: string };
@@ -79,6 +80,21 @@ export default function ResourcesPage() {
         <p className="text-slate-600 mb-8">
           This page directs you to official reporting channels. SpectorStudios does not investigate complaints. We connect you with the appropriate bodies.
         </p>
+
+        <Link
+          href="/hours"
+          className="block rounded-xl border border-gold-200 bg-white p-6 shadow-sm mb-8 hover:border-gold-400 hover:bg-gold-50/40 transition-colors"
+        >
+          <h2 className="text-xl font-semibold text-cloud-dusk mb-2 flex items-center gap-2">
+            <FileUp className="w-5 h-5 text-gold-600" />
+            Call Sheets & Hours
+          </h2>
+          <p className="text-slate-600 text-sm">
+            Upload signed call sheets and log the hours you worked on each one. An admin verifies
+            them before they count on your profile. Creator Membership unlocks this tracker.
+          </p>
+          <p className="text-gold-800 text-sm font-semibold mt-3">Open call sheets</p>
+        </Link>
 
         <div className="rounded-xl border border-gold-200 bg-gold-50 p-4 mb-8 text-gold-800">
           <p className="font-medium">For urgent safety or harassment concerns</p>

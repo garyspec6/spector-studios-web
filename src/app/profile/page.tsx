@@ -237,7 +237,7 @@ export default function ProfilePage() {
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-2 mt-3">
                 <Link href="/hours" className="text-gold-600 hover:text-gold-700 text-sm font-medium">
-                  Hours tracker
+                  Call sheets & hours
                 </Link>
                 <Link href="/directory" className="text-gold-600 hover:text-gold-700 text-sm font-medium">
                   View member directory →

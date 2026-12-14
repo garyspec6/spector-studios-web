@@ -101,7 +101,7 @@ export default function PaymentPage() {
         </p>
         <p className="text-center text-sm mt-4">
           <Link href="/hours" className="text-gold-800 font-medium hover:underline">
-            Hours tracker
+            Call sheets & hours
           </Link>
           {" · "}
           <Link href="/donate" className="text-gold-800 font-medium hover:underline">

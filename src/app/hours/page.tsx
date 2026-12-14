@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
-import { Clock, FileUp } from "lucide-react";
+import { FileUp } from "lucide-react";
 import type { MemberRole } from "@/types/database";
 import { MEMBER_ROLE_OPTIONS, formatRoleLabel } from "@/lib/member-roles";
 import { canLogHours, parseMembershipTier } from "@/lib/membership";
@@ -40,7 +39,6 @@ export default function HoursPage() {
   const [file, setFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
 
   const loadEntries = useCallback(async (userId: string) => {
     const supabase = createClient();
@@ -60,11 +58,11 @@ export default function HoursPage() {
   }, []);
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push("/login");
+    if (loading) return;
+    if (!user) {
+      setAccessKnown(true);
       return;
     }
-    if (!user) return;
 
     let cancelled = false;
     async function load() {
@@ -104,7 +102,7 @@ export default function HoursPage() {
     return () => {
       cancelled = true;
     };
-  }, [user?.id, loading, isAdmin, loadEntries, router, user]);
+  }, [user?.id, loading, isAdmin, loadEntries, user]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -204,22 +202,44 @@ export default function HoursPage() {
   const verifiedHours = entries.filter((e) => e.verified).reduce((sum, e) => sum + Number(e.hours_worked), 0);
   const pendingHours = entries.filter((e) => !e.verified).reduce((sum, e) => sum + Number(e.hours_worked), 0);
 
-  if (loading || !user) return null;
-
   return (
     <main className="pt-32 pb-16 px-4 min-h-screen">
       <div className="max-w-3xl mx-auto">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2 flex items-center gap-2">
-          <Clock className="w-8 h-8" />
-          Verified hours tracker
+          <FileUp className="w-8 h-8" />
+          Call sheets & hours
         </h1>
         <p className="text-slate-600 mb-8">
-          Log on set hours for union applications (ACTRA, IATSE, and others). Call sheets can be from
-          any set, but they must be signed. An admin verifies each upload before it counts on your
-          profile.
+          Upload a signed call sheet and log the hours you worked on that day. Call sheets can be
+          from any set. An admin verifies each upload before the hours count on your profile. Use
+          this for union applications such as ACTRA and IATSE.
         </p>
 
-        {setupRequired ? (
+        {loading ? (
+          <p className="text-slate-500">Loading...</p>
+        ) : !user ? (
+          <div className="surface-card p-6 sm:p-8">
+            <p className="text-cloud-dusk font-semibold">Log in to upload call sheets</p>
+            <p className="text-slate-600 text-sm mt-2 leading-relaxed">
+              Create an account or sign in to upload call sheets and track hours. Creator Membership
+              unlocks this tracker.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/login"
+                className="inline-flex px-5 py-2.5 rounded-lg bg-gradient-to-r from-gold-500 to-gold-600 text-white text-sm font-semibold hover:from-gold-600 hover:to-gold-700"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/signup"
+                className="inline-flex px-5 py-2.5 rounded-lg border border-gold-300 bg-white text-gold-800 text-sm font-semibold hover:bg-gold-50"
+              >
+                Sign up
+              </Link>
+            </div>
+          </div>
+        ) : setupRequired ? (
           <div className="surface-card p-6 sm:p-8">
             <p className="text-cloud-dusk font-semibold">Setting up</p>
             <p className="text-slate-600 text-sm mt-2 leading-relaxed">
@@ -233,7 +253,7 @@ export default function HoursPage() {
           <div className="surface-card p-6 sm:p-8">
             <p className="text-cloud-dusk font-semibold">Creator Membership</p>
             <p className="text-slate-600 text-sm mt-2 leading-relaxed">
-              Logging call sheets and verified hours is a paid Creator Membership feature (Tier 2).
+              Uploading call sheets and tracking hours is a paid Creator Membership feature (Tier 2).
               Industry / Company (Tier 3) includes it as well. Stripe memberships are not connected
               yet, so an admin can set your plan by hand until checkout is live.
             </p>
@@ -264,7 +284,7 @@ export default function HoursPage() {
             </div>
 
             <form onSubmit={handleSubmit} className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
-              <h2 className="font-semibold text-slate-800 mb-4">Add hours</h2>
+              <h2 className="font-semibold text-slate-800 mb-4">Upload a call sheet</h2>
               <div className="space-y-4">
                 <div>
                   <label htmlFor="workedOn" className="block text-sm font-medium text-slate-700 mb-1">
@@ -350,7 +370,7 @@ export default function HoursPage() {
                 disabled={submitting}
                 className="mt-4 px-6 py-2 rounded-lg bg-gold-500 text-white font-medium hover:bg-gold-600 disabled:opacity-60"
               >
-                {submitting ? "Saving..." : "Log hours"}
+                {submitting ? "Saving..." : "Save call sheet"}
               </button>
             </form>
 

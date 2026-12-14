@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Menu, X, LogOut, User, Clock, Shield, ChevronDown } from "lucide-react";
+import { Menu, X, LogOut, User, Shield, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
 import Logo from "@/components/Logo";
@@ -21,6 +21,7 @@ const primaryLinks: { href: string; label: string }[] = [
 const moreLinks: { href: string; label: string }[] = [
   { href: "/about", label: "About" },
   { href: "/blog", label: "Blog" },
+  { href: "/hours", label: "Call Sheets & Hours" },
   { href: "/equipment-vendors", label: "Equipment & Vendors" },
   { href: "/venue-map", label: "Venue Map" },
   { href: "/partners", label: "Partners" },
@@ -90,13 +91,6 @@ export default function Navbar() {
                     </Link>
                   </>
                 )}
-                <Link
-                  href="/hours"
-                  className="hidden lg:flex items-center gap-0.5 text-slate-600 hover:text-cloud-dusk text-xs font-medium"
-                >
-                  <Clock className="w-3.5 h-3.5" />
-                  Hours
-                </Link>
                 <Link
                   href="/profile"
                   className="flex items-center gap-0.5 text-slate-600 hover:text-cloud-dusk text-xs font-medium"
@@ -212,13 +206,6 @@ export default function Navbar() {
                       </Link>
                     </>
                   )}
-                  <Link
-                    href="/hours"
-                    onClick={() => setMobileOpen(false)}
-                    className="px-3 py-2.5 text-slate-700 font-medium text-sm"
-                  >
-                    Hours
-                  </Link>
                   <Link
                     href="/profile"
                     onClick={() => setMobileOpen(false)}

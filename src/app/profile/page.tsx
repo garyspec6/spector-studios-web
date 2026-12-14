@@ -9,7 +9,14 @@ import type { Profile, MemberRole } from "@/types/database";
 import { MEMBER_ROLE_OPTIONS, PRODUCTIONHUB_DIRECTORY_URL } from "@/lib/member-roles";
 import WorkshopBadges from "@/components/WorkshopBadges";
 import { uniqueWorkshopNames } from "@/lib/workshop-attendance";
-import { isSetupGap } from "@/lib/supabase/missing";
+import { isMissingColumn, isSetupGap } from "@/lib/supabase/missing";
+import VisibilityToggles from "@/components/profile/VisibilityToggles";
+import {
+  DEFAULT_VISIBILITY,
+  VISIBILITY_SAVE_KEYS,
+  visibilityFromUnknown,
+  type ProfileVisibility,
+} from "@/lib/profile-visibility";
 
 export default function ProfilePage() {
   const { user, loading } = useAuth();
@@ -22,6 +29,9 @@ export default function ProfilePage() {
   const [phone, setPhone] = useState("");
   const [isPartner, setIsPartner] = useState(false);
   const [isDonor, setIsDonor] = useState(false);
+  const [socialUrl, setSocialUrl] = useState("");
+  const [availability, setAvailability] = useState("");
+  const [visibility, setVisibility] = useState<ProfileVisibility>({ ...DEFAULT_VISIBILITY });
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [workshopNames, setWorkshopNames] = useState<string[]>([]);
@@ -50,6 +60,9 @@ export default function ProfilePage() {
             setPhone((data as Profile).phone || "");
             setIsPartner((data as Profile).is_partner ?? false);
             setIsDonor((data as Profile).is_donor ?? false);
+            setSocialUrl((data as Profile).social_url || "");
+            setAvailability((data as Profile).availability || "");
+            setVisibility(visibilityFromUnknown(data as Record<string, unknown>));
           }
         });
       supabase
@@ -71,18 +84,27 @@ export default function ProfilePage() {
     setSaving(true);
     try {
       const supabase = createClient();
-      const payload = {
+      const payload: Record<string, unknown> = {
         full_name: fullName || null,
         role,
         bio: bio || null,
         demo_reel_url: demoReelUrl || null,
         location: location || null,
         phone: phone || null,
+        social_url: socialUrl.trim() || null,
+        availability: availability.trim() || null,
         is_partner: isPartner,
         is_donor: isDonor,
+        ...visibility,
         updated_at: new Date().toISOString(),
       };
-      const { error } = await supabase.from("profiles").update(payload).eq("id", user.id);
+      let { error } = await supabase.from("profiles").update(payload).eq("id", user.id);
+      if (error && isMissingColumn(error)) {
+        const fallback = { ...payload };
+        for (const key of VISIBILITY_SAVE_KEYS) delete fallback[key];
+        const retry = await supabase.from("profiles").update(fallback).eq("id", user.id);
+        error = retry.error;
+      }
       if (error) throw error;
       setProfile((p) =>
         p
@@ -218,6 +240,33 @@ export default function ProfilePage() {
                 />
                 <p className="text-xs text-slate-500 mt-1">Link to your portfolio.</p>
               </div>
+              <div>
+                <label htmlFor="socialUrl" className="block text-sm font-medium text-slate-700 mb-1">
+                  Social link
+                </label>
+                <input
+                  id="socialUrl"
+                  type="url"
+                  value={socialUrl}
+                  onChange={(e) => setSocialUrl(e.target.value)}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
+                  placeholder="https://"
+                />
+              </div>
+              <div>
+                <label htmlFor="availability" className="block text-sm font-medium text-slate-700 mb-1">
+                  Availability
+                </label>
+                <input
+                  id="availability"
+                  type="text"
+                  value={availability}
+                  onChange={(e) => setAvailability(e.target.value)}
+                  className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
+                  placeholder="e.g. Available for Toronto shoots"
+                />
+              </div>
+              <VisibilityToggles value={visibility} onChange={setVisibility} />
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-6">

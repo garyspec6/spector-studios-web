@@ -18,6 +18,8 @@ export interface Profile {
   role: MemberRole;
   bio: string | null;
   demo_reel_url: string | null;
+  social_url?: string | null;
+  availability?: string | null;
   total_verified_hours: number;
   points: number;
   avatar_url: string | null;
@@ -29,6 +31,14 @@ export interface Profile {
   is_admin?: boolean;
   membership_tier?: "free" | "creator" | "industry";
   is_approved: boolean;
+  show_in_directory?: boolean;
+  show_email?: boolean;
+  show_phone?: boolean;
+  show_location?: boolean;
+  show_portfolio?: boolean;
+  show_social?: boolean;
+  show_bio?: boolean;
+  show_availability?: boolean;
   created_at: string;
   updated_at: string;
 }

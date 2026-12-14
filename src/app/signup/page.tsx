@@ -9,6 +9,8 @@ import { useRouter } from "next/navigation";
 import type { MemberRole } from "@/types/database";
 import { MEMBER_ROLE_GROUPS, PRODUCTIONHUB_DIRECTORY_URL } from "@/lib/member-roles";
 import Logo from "@/components/Logo";
+import VisibilityToggles from "@/components/profile/VisibilityToggles";
+import { DEFAULT_VISIBILITY, type ProfileVisibility } from "@/lib/profile-visibility";
 
 type MemberKind = "film" | "partner" | "donor" | "sponsor";
 
@@ -20,6 +22,7 @@ export default function SignupPage() {
   const [role, setRole] = useState<MemberRole | "">("");
   const [portfolioUrl, setPortfolioUrl] = useState("");
   const [agreedLegal, setAgreedLegal] = useState(false);
+  const [visibility, setVisibility] = useState<ProfileVisibility>({ ...DEFAULT_VISIBILITY });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -61,16 +64,16 @@ export default function SignupPage() {
             is_partner: memberKind === "partner",
             is_donor: memberKind === "donor",
             is_sponsor: memberKind === "sponsor",
+            ...visibility,
           },
         },
       });
       if (signUpError) throw signUpError;
-      const trimmedPortfolio = portfolioUrl.trim();
-      if (signUpData.session && signUpData.user && trimmedPortfolio) {
-        await supabase
-          .from("profiles")
-          .update({ demo_reel_url: trimmedPortfolio })
-          .eq("id", signUpData.user.id);
+      if (signUpData.session && signUpData.user) {
+        const extras: Record<string, unknown> = { ...visibility };
+        const trimmedPortfolio = portfolioUrl.trim();
+        if (trimmedPortfolio) extras.demo_reel_url = trimmedPortfolio;
+        await supabase.from("profiles").update(extras).eq("id", signUpData.user.id);
       }
       router.push("/");
       router.refresh();
@@ -179,6 +182,7 @@ export default function SignupPage() {
             />
             <p className="text-xs text-slate-500 mt-1">Link to your portfolio. You can add this later.</p>
           </div>
+          <VisibilityToggles value={visibility} onChange={setVisibility} />
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">
               Email

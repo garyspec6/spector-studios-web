@@ -205,7 +205,7 @@ export default function ProfilePage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Demo reel URL</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Portfolio URL</label>
                 <input
                   type="url"
                   value={demoReelUrl}

@@ -25,7 +25,7 @@ export default function PrivacyPage() {
         <h2 className="text-cloud-dusk text-xl font-semibold mt-8 mb-2">Information we collect</h2>
         <ul className="list-disc list-inside space-y-2">
           <li>
-            <strong>Account and profile:</strong> name, email, role, bio, optional reel, location,
+            <strong>Account and profile:</strong> name, email, role, bio, optional portfolio, location,
             phone, and similar fields you add to your profile.
           </li>
           <li>

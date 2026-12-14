@@ -144,7 +144,7 @@ export default function DirectoryPage() {
                     rel="noopener noreferrer"
                     className="text-gold-600 hover:text-gold-700 text-sm mt-2 inline-block"
                   >
-                    View demo reel →
+                    View portfolio →
                   </a>
                 )}
               </div>

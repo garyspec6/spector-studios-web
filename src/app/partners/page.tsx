@@ -33,7 +33,7 @@ const sections = [
     icon: Building2,
     lead: "Rentals, post houses, festivals, streamers, and employers who want access to trained talent.",
     bullets: [
-      "Equipment discounts and verified listings (ties to your vendor tiers)",
+      "Equipment discounts and verified listings (ties to your vendor Tiers)",
       "Early access to directory and call-sheet verified crew",
       "Sponsorship and workshop hosting opportunities",
     ],

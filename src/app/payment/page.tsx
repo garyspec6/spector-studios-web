@@ -37,7 +37,7 @@ export default async function PaymentPage({
   return (
     <main className="pt-32 pb-16 px-4 min-h-screen">
       <div className="max-w-6xl mx-auto">
-        <h1 className="gold-3d-solid text-3xl font-bold mb-2 text-center">Payment tiers</h1>
+        <h1 className="gold-3d-solid text-3xl font-bold mb-2 text-center">Payment Tiers</h1>
         <p className="text-slate-600 text-center max-w-2xl mx-auto mb-12">
           Choose the level that fits how you use SpectorStudios. Paid plans are billed monthly in
           Canadian dollars. Gifts on the donate page are separate from membership.

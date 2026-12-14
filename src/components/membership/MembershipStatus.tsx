@@ -60,7 +60,7 @@ export default function MembershipStatus() {
 
   return (
     <div className="rounded-xl border border-gold-200 bg-gold-50/70 p-6 shadow-sm space-y-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-gold-800">Your plan</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-gold-800">Your Tier</p>
       <p className="text-xl font-bold text-cloud-dusk">{membershipLabel(membershipTier)}</p>
       {details.monthlyCad > 0 ? (
         <p className="text-sm text-slate-600">
@@ -94,7 +94,7 @@ export default function MembershipStatus() {
           href="/payment"
           className="inline-flex px-5 py-2.5 rounded-lg text-gold-800 text-sm font-semibold hover:underline"
         >
-          View payment tiers
+          View Payment Tiers
         </Link>
       </div>
     </div>

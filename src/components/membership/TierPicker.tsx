@@ -11,10 +11,10 @@ export default function TierPicker({
 }) {
   return (
     <fieldset className="space-y-3">
-      <legend className="block text-sm font-medium text-slate-700 mb-1">Membership plan</legend>
+      <legend className="block text-sm font-medium text-slate-700 mb-1">Membership Tiers</legend>
       <p className="text-xs text-slate-500">
         Free is the default. Creator and Industry go to checkout after you create the account, or to
-        payment tiers if card checkout is not connected yet.
+        Payment Tiers if card checkout is not connected yet.
       </p>
       {TIER_ORDER.map((key) => {
         const tier = TIER_DETAILS[key];

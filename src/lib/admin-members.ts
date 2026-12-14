@@ -50,7 +50,7 @@ export function adminMemberRows(member: AdminMemberRecord): { label: string; val
     { label: "Portfolio", value: member.demo_reel_url || "Not listed" },
     { label: "Social link", value: member.social_url || "Not listed" },
     { label: "Availability", value: member.availability || "Not listed" },
-    { label: "Plan", value: membershipLabel(member.membership_tier) },
+    { label: "Tier", value: membershipLabel(member.membership_tier) },
     { label: "Signup date", value: formatWhen(member.created_at) },
     { label: "Consent timestamp", value: formatWhen(member.accepted_legal_at) },
     { label: "Approved", value: member.is_approved ? "Yes" : "Pending" },

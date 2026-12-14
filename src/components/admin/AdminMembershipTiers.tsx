@@ -71,7 +71,7 @@ export default function AdminMembershipTiers() {
     <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="text-xl font-semibold text-slate-800 mb-2 flex items-center gap-2">
         <CreditCard className="w-5 h-5 text-gold-600" />
-        Membership plans
+        Membership Tiers
       </h2>
       <p className="text-sm text-slate-600 mb-4">
         Creator Membership and Industry / Company unlock the hours tracker. Paying on the payment
@@ -102,7 +102,7 @@ export default function AdminMembershipTiers() {
             </div>
             <div>
               <label htmlFor="memberTier" className="block text-sm font-medium text-slate-700 mb-1">
-                Plan
+                Tier
               </label>
               <select
                 id="memberTier"

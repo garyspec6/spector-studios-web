@@ -31,7 +31,7 @@ export default function UpgradePrompt({
           href={paymentHref}
           className="inline-flex px-5 py-2.5 rounded-lg bg-gradient-to-r from-gold-500 to-gold-600 text-white text-sm font-semibold hover:from-gold-600 hover:to-gold-700"
         >
-          View payment tiers
+          View Payment Tiers
         </Link>
         {user ? (
           <Link

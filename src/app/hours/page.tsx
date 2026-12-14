@@ -163,7 +163,7 @@ export default function HoursPage() {
           throw new Error("Hours tracking is setting up. Run call-sheets-hours-setup.sql in the Supabase SQL Editor, then refresh.");
         }
         if (/row-level security|permission|42501/i.test(insertError.message)) {
-          throw new Error("This tracker is included with Creator Membership. Ask an admin to set your plan, or see payment tiers.");
+          throw new Error("This tracker is included with Creator Membership. Ask an admin to set your plan, or see Payment Tiers.");
         }
         throw insertError;
       }

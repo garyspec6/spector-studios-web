@@ -15,7 +15,7 @@ const primaryLinks: { href: string; label: string }[] = [
   { href: "/workshops", label: "Workshops" },
   { href: "/resources", label: "Resources" },
   { href: "/community", label: "Community" },
-  { href: "/payment", label: "Payment" },
+  { href: "/payment", label: "Payment Tiers" },
 ];
 
 const moreLinks: { href: string; label: string }[] = [

@@ -30,6 +30,8 @@ export interface Profile {
   is_sponsor?: boolean;
   is_admin?: boolean;
   membership_tier?: "free" | "creator" | "industry";
+  stripe_customer_id?: string | null;
+  stripe_subscription_id?: string | null;
   is_approved: boolean;
   show_in_directory?: boolean;
   show_email?: boolean;

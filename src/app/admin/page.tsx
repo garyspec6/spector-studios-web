@@ -203,7 +203,7 @@ export default function AdminPage() {
               title="Track payments"
               desc="Membership, workshops, and certification fees in one ledger."
               status="live"
-              statusNote="Set Creator or Industry plans by email below. Stripe memberships are not connected yet."
+              statusNote="Members can subscribe on the payment page. You can still set a plan by email below."
             />
             <CapabilityCard
               icon={Calendar}

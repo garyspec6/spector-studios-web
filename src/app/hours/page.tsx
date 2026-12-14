@@ -254,8 +254,8 @@ export default function HoursPage() {
             <p className="text-cloud-dusk font-semibold">Creator Membership</p>
             <p className="text-slate-600 text-sm mt-2 leading-relaxed">
               Uploading call sheets and tracking hours is a paid Creator Membership feature (Tier 2).
-              Industry / Company (Tier 3) includes it as well. Stripe memberships are not connected
-              yet, so an admin can set your plan by hand until checkout is live.
+              Industry / Company (Tier 3) includes it as well. Subscribe on the payment page. If
+              checkout still says Coming soon, an admin can set your plan.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link

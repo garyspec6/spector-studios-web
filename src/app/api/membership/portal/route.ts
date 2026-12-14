@@ -5,6 +5,7 @@ import { originFrom } from "@/lib/stripe-membership";
 import { isMissingColumn } from "@/lib/supabase/missing";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   const secret = process.env.STRIPE_SECRET_KEY?.trim();

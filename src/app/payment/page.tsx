@@ -4,6 +4,8 @@ import { isStripeConfigured } from "@/lib/stripe";
 import { MEMBERSHIP_PLANS, type PaidMembershipTier } from "@/lib/membership-plans";
 import MembershipCheckout from "@/components/payment/MembershipCheckout";
 
+export const dynamic = "force-dynamic";
+
 const tiers: {
   key: "free" | PaidMembershipTier;
   name: string;

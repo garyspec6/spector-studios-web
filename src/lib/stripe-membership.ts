@@ -87,7 +87,7 @@ export function customerId(value: unknown): string | null {
 
 type InvoiceLike = {
   next_payment_attempt?: number | null;
-  customer?: string | Stripe.Customer | Stripe.DeletedCustomer | null;
+  customer?: unknown;
   subscription?: string | { id: string } | null;
   subscription_details?: { metadata?: Record<string, string> } | null;
   parent?: {

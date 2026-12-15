@@ -30,6 +30,7 @@ import AdminFunding from "@/components/admin/AdminFunding";
 import { formatRoleLabel } from "@/lib/member-roles";
 import { isSetupGap } from "@/lib/supabase/missing";
 import type { AdminMemberRecord } from "@/lib/admin-members";
+import { parseAccountStatus } from "@/lib/account-status";
 
 interface PendingHour {
   id: string;
@@ -97,7 +98,11 @@ export default function AdminPage() {
           .limit(50),
       ]);
       if (!membersRes.error) {
-        setProfiles(((membersRes.data || []) as AdminMemberRecord[]).filter((row) => !row.is_approved));
+        setProfiles(
+          ((membersRes.data || []) as AdminMemberRecord[]).filter(
+            (row) => parseAccountStatus(row.account_status, row.is_approved) === "pending"
+          )
+        );
       } else if (isSetupGap(membersRes.error)) {
         const pending = await supabase.rpc("get_pending_profiles");
         setProfiles((pending.data || []) as AdminMemberRecord[]);
@@ -116,6 +121,18 @@ export default function AdminPage() {
     const { data } = await supabase.rpc("admin_approve_profile", { p_profile_id: id });
     const result = data as { success: boolean };
     if (result?.success) setProfiles((p) => p.filter((x) => x.id !== id));
+    setApproving(null);
+  }
+
+  async function rejectProfile(id: string, reason: string) {
+    setApproving(`reject-${id}`);
+    const supabase = createClient();
+    const { data, error } = await supabase.rpc("admin_reject_profile", {
+      p_profile_id: id,
+      p_reason: reason || null,
+    });
+    const result = data as { success?: boolean };
+    if (!error && result?.success) setProfiles((p) => p.filter((x) => x.id !== id));
     setApproving(null);
   }
 
@@ -171,10 +188,10 @@ export default function AdminPage() {
           <ul className="grid sm:grid-cols-2 gap-4">
             <CapabilityCard
               icon={Users}
-              title="Approve new members"
-              desc="Review signups and roles before people fully enter the system."
+              title="Approve or decline new members"
+              desc="Review signups. Approve them into the directory, or decline with an optional reason."
               status="live"
-              statusNote="Pending queue below, plus search on /admin/members."
+              statusNote="Pending queue below. Remove or reinstate existing members on /admin/members."
             />
             <CapabilityCard
               icon={GraduationCap}
@@ -310,7 +327,12 @@ export default function AdminPage() {
               )}
             </section>
 
-            <AdminPendingProfiles profiles={profiles} approving={approving} onApprove={approveProfile} />
+            <AdminPendingProfiles
+              profiles={profiles}
+              approving={approving}
+              onApprove={approveProfile}
+              onReject={rejectProfile}
+            />
 
             <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">

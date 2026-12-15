@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Menu, X, LogOut, User, Shield, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/components/AuthProvider";
+import { isAccountBlocked } from "@/lib/account-status";
 import Logo from "@/components/Logo";
 import { createClient } from "@/lib/supabase/client";
 
@@ -50,7 +51,9 @@ const navLinks: NavLink[] = [
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, accountStatus } = useAuth();
+  const blocked = isAccountBlocked(accountStatus, isAdmin);
+  const accountHref = blocked ? "/account-status" : "/profile";
   const router = useRouter();
 
   async function handleLogout() {
@@ -108,11 +111,11 @@ export default function Navbar() {
                   </>
                 )}
                 <Link
-                  href="/profile"
+                  href={accountHref}
                   className="flex items-center gap-0.5 text-slate-600 hover:text-cloud-dusk text-xs font-medium"
                 >
                   <User className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Profile</span>
+                  <span className="hidden sm:inline">{blocked ? "Account" : "Profile"}</span>
                 </Link>
                 <button
                   type="button"
@@ -223,11 +226,11 @@ export default function Navbar() {
                     </>
                   )}
                   <Link
-                    href="/profile"
+                    href={accountHref}
                     onClick={() => setMobileOpen(false)}
                     className="px-3 py-2.5 text-slate-700 font-medium text-sm"
                   >
-                    Profile
+                    {blocked ? "Account" : "Profile"}
                   </Link>
                   <button
                     type="button"

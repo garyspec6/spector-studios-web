@@ -4,6 +4,7 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { AuthProvider } from "@/components/AuthProvider";
+import AccountAccessGate from "@/components/AccountAccessGate";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,9 +33,11 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen flex flex-col`}
       >
         <AuthProvider>
-          <Navbar />
-          <div className="flex-1 w-full">{children}</div>
-          <Footer />
+          <AccountAccessGate>
+            <Navbar />
+            <div className="flex-1 w-full">{children}</div>
+            <Footer />
+          </AccountAccessGate>
         </AuthProvider>
       </body>
     </html>

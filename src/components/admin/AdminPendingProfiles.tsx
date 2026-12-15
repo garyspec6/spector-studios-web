@@ -5,18 +5,22 @@ import Link from "next/link";
 import { UserCheck } from "lucide-react";
 import { formatRoleLabel } from "@/lib/member-roles";
 import AdminMemberDetail from "@/components/admin/AdminMemberDetail";
+import ConfirmDialog from "@/components/admin/ConfirmDialog";
 import type { AdminMemberRecord } from "@/lib/admin-members";
 
 export default function AdminPendingProfiles({
   profiles,
   approving,
   onApprove,
+  onReject,
 }: {
   profiles: AdminMemberRecord[];
   approving: string | null;
   onApprove: (id: string) => void;
+  onReject: (id: string, reason: string) => void;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const [rejectId, setRejectId] = useState<string | null>(null);
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -60,6 +64,14 @@ export default function AdminPendingProfiles({
                     >
                       {approving === `profile-${p.id}` ? "..." : "Approve"}
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => setRejectId(p.id)}
+                      disabled={!!approving}
+                      className="px-4 py-2 rounded-lg border border-red-200 text-red-800 font-medium hover:bg-red-50 disabled:opacity-60"
+                    >
+                      {approving === `reject-${p.id}` ? "..." : "Decline"}
+                    </button>
                   </div>
                 </div>
                 {open && (
@@ -71,6 +83,20 @@ export default function AdminPendingProfiles({
             );
           })}
         </ul>
+      )}
+      {rejectId && (
+        <ConfirmDialog
+          title="Decline this signup?"
+          body="They will see that the account was not approved and cannot use member areas. You can reinstate them later from Members."
+          confirmLabel="Decline signup"
+          reasonLabel="Reason (optional, shown to the member)"
+          busy={!!approving}
+          onClose={() => setRejectId(null)}
+          onConfirm={(reason) => {
+            onReject(rejectId, reason);
+            setRejectId(null);
+          }}
+        />
       )}
     </section>
   );

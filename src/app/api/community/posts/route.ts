@@ -33,6 +33,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Log in to post." }, { status: 401 });
     }
 
+    const allowed = await supabase.rpc("member_can_use_account");
+    if (!allowed.error && allowed.data === false) {
+      return NextResponse.json(
+        { error: "This account cannot post. See your account status." },
+        { status: 403 }
+      );
+    }
+
     const json = (await request.json()) as { body?: unknown };
     const body = typeof json.body === "string" ? json.body.trim() : "";
     if (!body || body.length > MAX_LEN) {

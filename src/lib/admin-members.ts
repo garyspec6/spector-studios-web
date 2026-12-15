@@ -1,5 +1,6 @@
 import { formatRoleLabel } from "@/lib/member-roles";
 import { membershipLabel } from "@/lib/membership-plans";
+import { accountStatusLabel, parseAccountStatus } from "@/lib/account-status";
 import {
   labelForAge,
   labelForGender,
@@ -22,6 +23,9 @@ export type AdminMemberRecord = {
   created_at: string;
   accepted_legal_at: string | null;
   is_approved: boolean;
+  is_admin?: boolean;
+  account_status?: string | null;
+  account_status_reason?: string | null;
   age_band: string | null;
   ethnicity_backgrounds: string[] | null;
   ethnicity_other: string | null;
@@ -53,7 +57,14 @@ export function adminMemberRows(member: AdminMemberRecord): { label: string; val
     { label: "Tier", value: membershipLabel(member.membership_tier) },
     { label: "Signup date", value: formatWhen(member.created_at) },
     { label: "Consent timestamp", value: formatWhen(member.accepted_legal_at) },
-    { label: "Approved", value: member.is_approved ? "Yes" : "Pending" },
+    {
+      label: "Account status",
+      value: accountStatusLabel(parseAccountStatus(member.account_status, member.is_approved)),
+    },
+    {
+      label: "Status note",
+      value: member.account_status_reason || "None",
+    },
     { label: "Age band", value: labelForAge(member.age_band) || "Not answered yet" },
     { label: "Ethnicity or background", value: ethnicity.length ? ethnicity.join(", ") : "Not answered yet" },
     { label: "Gender", value: labelForGender(member.gender_identity, member.gender_other) || "Not answered yet" },

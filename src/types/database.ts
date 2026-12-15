@@ -46,6 +46,8 @@ export interface Profile {
   show_business_owner?: boolean;
   accepted_legal_at?: string | null;
   is_approved: boolean;
+  account_status?: "pending" | "approved" | "rejected" | "suspended" | null;
+  account_status_reason?: string | null;
   show_in_directory?: boolean;
   show_email?: boolean;
   show_phone?: boolean;

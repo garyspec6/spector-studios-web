@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { authFailureMessage } from "@/lib/supabase/auth-errors";
 import { useRouter } from "next/navigation";
 import Logo from "@/components/Logo";
+import { parseAccountStatus } from "@/lib/account-status";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -26,8 +27,38 @@ export default function LoginPage() {
     }
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data: signedIn, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
+      const userId = signedIn.user?.id;
+      let row: { is_admin?: boolean; is_approved?: boolean; account_status?: string | null } | null = null;
+      if (userId) {
+        const profile = await supabase
+          .from("profiles")
+          .select("is_admin, is_approved, account_status")
+          .eq("id", userId)
+          .maybeSingle();
+        if (profile.error) {
+          const fallback = await supabase
+            .from("profiles")
+            .select("is_admin, is_approved")
+            .eq("id", userId)
+            .maybeSingle();
+          row = fallback.data;
+        } else {
+          row = profile.data;
+        }
+      }
+      const status = parseAccountStatus(row?.account_status, !!row?.is_approved);
+      if (status === "suspended" && !row?.is_admin) {
+        await supabase.auth.signOut();
+        setError("This account was removed. You cannot use this site as a member.");
+        return;
+      }
+      if (status === "rejected" && !row?.is_admin) {
+        router.push("/account-status");
+        router.refresh();
+        return;
+      }
       const next = new URLSearchParams(window.location.search).get("next");
       const dest =
         next && next.startsWith("/") && !next.startsWith("//") ? next : "/";

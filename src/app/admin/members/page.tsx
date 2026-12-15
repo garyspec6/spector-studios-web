@@ -10,6 +10,7 @@ import { isSetupGap } from "@/lib/supabase/missing";
 import { formatRoleLabel } from "@/lib/member-roles";
 import { membershipLabel } from "@/lib/membership-plans";
 import type { AdminMemberRecord } from "@/lib/admin-members";
+import { accountStatusLabel, parseAccountStatus } from "@/lib/account-status";
 
 export default function AdminMembersPage() {
   const { user, loading, isAdmin } = useAuth();
@@ -96,7 +97,7 @@ export default function AdminMembersPage() {
                   <p className="text-sm text-slate-600">{row.email}</p>
                   <p className="text-xs text-slate-500 mt-1">
                     {formatRoleLabel(row.role)} · {membershipLabel(row.membership_tier)} ·{" "}
-                    {row.is_approved ? "Approved" : "Pending"}
+                    {accountStatusLabel(parseAccountStatus(row.account_status, row.is_approved))}
                   </p>
                 </Link>
               </li>

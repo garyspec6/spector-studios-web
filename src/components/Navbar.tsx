@@ -8,6 +8,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { isAccountBlocked } from "@/lib/account-status";
 import Logo from "@/components/Logo";
 import { createClient } from "@/lib/supabase/client";
+import { ListenNavButton, useListen } from "@/components/listen/ListenControl";
 
 type NavLink = { href: string; label: string };
 
@@ -52,6 +53,7 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const { user, isAdmin, accountStatus } = useAuth();
+  const { setOpen: setListenOpen } = useListen();
   const blocked = isAccountBlocked(accountStatus, isAdmin);
   const accountHref = blocked ? "/account-status" : "/profile";
   const router = useRouter();
@@ -132,6 +134,7 @@ export default function Navbar() {
                 Log in
               </Link>
             )}
+              <ListenNavButton />
               <Link
                 href="/donate"
                 className="px-3 py-1.5 rounded-full bg-gradient-to-r from-gold-500 to-gold-600 text-white text-xs font-semibold hover:from-gold-600 hover:to-gold-700 transition-all shadow-sm shadow-gold-900/10 whitespace-nowrap"
@@ -252,6 +255,16 @@ export default function Navbar() {
                   Log in
                 </Link>
               )}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setListenOpen(true);
+                }}
+                className="px-3 py-2.5 text-slate-700 font-medium text-sm text-left"
+              >
+                Listen
+              </button>
               <Link
                 href="/donate"
                 onClick={() => setMobileOpen(false)}

@@ -72,3 +72,9 @@ body {
     @apply rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur-sm;
   }
 }
+
+/* Current spoken sentence (CSS Highlight API; ignored if unsupported) */
+::highlight(listen-current) {
+  background-color: rgba(201, 162, 39, 0.38);
+  color: inherit;
+}

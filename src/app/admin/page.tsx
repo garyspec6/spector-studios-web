@@ -178,6 +178,64 @@ export default function AdminPage() {
           </Link>
         </p>
 
+        {loadingData ? (
+          <p className="text-slate-600 mb-8">Loading review queues...</p>
+        ) : (
+          <div className="space-y-8 mb-8">
+            <AdminPendingProfiles
+              profiles={profiles}
+              approving={approving}
+              onApprove={approveProfile}
+              onReject={rejectProfile}
+            />
+
+            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                <Clock className="w-5 h-5" />
+                Pending verified hours
+              </h2>
+              {hours.length === 0 ? (
+                <p className="text-slate-500">No pending verifications.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {hours.map((h) => (
+                    <li
+                      key={h.id}
+                      className="flex justify-between items-center py-3 border-b border-slate-100 last:border-0"
+                    >
+                      <div>
+                        <p className="font-medium">{h.full_name || "No name"}</p>
+                        <p className="text-sm text-slate-600">
+                          {h.worked_on ? `${h.worked_on} · ` : ""}
+                          {h.production_name || "Untitled"} ·{" "}
+                          {h.role ? formatRoleLabel(h.role) : h.department || "Not listed"} · {h.hours_worked}h
+                        </p>
+                        {(h.document_path || h.document_url) && (
+                          <button
+                            type="button"
+                            onClick={() => void openHourDocument(h)}
+                            className="text-xs text-gold-600 hover:text-gold-700 flex items-center gap-1 mt-1"
+                          >
+                            <FileUp className="w-3 h-3" />
+                            View call sheet
+                          </button>
+                        )}
+                      </div>
+                      <button
+                        onClick={() => approveHours(h.id)}
+                        disabled={!!approving}
+                        className="px-4 py-2 rounded-lg bg-gold-600 text-white font-medium hover:bg-gold-700 disabled:opacity-60"
+                      >
+                        {approving === `hours-${h.id}` ? "..." : "Approve"}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        )}
+
         <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm mb-8">
           <h2 className="text-lg font-semibold text-slate-800 mb-4">Administrator capabilities</h2>
           <p className="text-sm text-slate-600 mb-5 max-w-3xl">
@@ -192,7 +250,7 @@ export default function AdminPage() {
               title="Approve or decline new members"
               desc="Review signups. Approve them into the directory, or decline with an optional reason."
               status="live"
-              statusNote="Pending queue below. Remove or reinstate existing members on /admin/members."
+              statusNote="Pending queue at the top of this page. Remove or reinstate existing members on /admin/members."
             />
             <CapabilityCard
               icon={GraduationCap}
@@ -206,7 +264,7 @@ export default function AdminPage() {
               title="Approve profiles before publishing"
               desc="Directory and public-facing bios only go live after your OK."
               status="live"
-              statusNote="Pending signups below. Headshots and company logos have their own approve queue."
+              statusNote="Pending signups at the top of this page. Headshots and company logos have their own approve queue."
             />
             <CapabilityCard
               icon={FileSignature}
@@ -263,10 +321,8 @@ export default function AdminPage() {
           <AdminFunding />
           <AdminPlatformSettings />
 
-        {loadingData ? (
-          <p className="text-slate-600">Loading...</p>
-        ) : (
-          <>
+          {!loadingData && (
+            <>
             <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
                 <Mail className="w-5 h-5 text-gold-600" />
@@ -328,60 +384,8 @@ export default function AdminPage() {
                 </ul>
               )}
             </section>
-
-            <AdminPendingProfiles
-              profiles={profiles}
-              approving={approving}
-              onApprove={approveProfile}
-              onReject={rejectProfile}
-            />
-
-            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
-                <Clock className="w-5 h-5" />
-                Pending verified hours
-              </h2>
-              {hours.length === 0 ? (
-                <p className="text-slate-500">No pending verifications.</p>
-              ) : (
-                <ul className="space-y-3">
-                  {hours.map((h) => (
-                    <li
-                      key={h.id}
-                      className="flex justify-between items-center py-3 border-b border-slate-100 last:border-0"
-                    >
-                      <div>
-                        <p className="font-medium">{h.full_name || "No name"}</p>
-                        <p className="text-sm text-slate-600">
-                          {h.worked_on ? `${h.worked_on} · ` : ""}
-                          {h.production_name || "Untitled"} ·{" "}
-                          {h.role ? formatRoleLabel(h.role) : h.department || "Not listed"} · {h.hours_worked}h
-                        </p>
-                        {(h.document_path || h.document_url) && (
-                          <button
-                            type="button"
-                            onClick={() => void openHourDocument(h)}
-                            className="text-xs text-gold-600 hover:text-gold-700 flex items-center gap-1 mt-1"
-                          >
-                            <FileUp className="w-3 h-3" />
-                            View call sheet
-                          </button>
-                        )}
-                      </div>
-                      <button
-                        onClick={() => approveHours(h.id)}
-                        disabled={!!approving}
-                        className="px-4 py-2 rounded-lg bg-gold-600 text-white font-medium hover:bg-gold-700 disabled:opacity-60"
-                      >
-                        {approving === `hours-${h.id}` ? "..." : "Approve"}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          </>
-        )}
+            </>
+          )}
         </div>
       </div>
     </main>

@@ -362,9 +362,9 @@ export default function AdminPage() {
               </p>
               {heldPosts.length === 0 ? (
                 <p className="text-slate-500">
-                  No held posts. Run{" "}
-                  <code className="text-xs bg-gold-50 px-1 rounded">supabase/community-posts-setup.sql</code>{" "}
-                  if posting fails.
+                  No held posts. If members cannot post, run{" "}
+                  <code className="text-xs bg-gold-50 px-1 rounded">docs/community-posts-setup.sql</code>{" "}
+                  (setup order step 5).
                 </p>
               ) : (
                 <ul className="space-y-4">

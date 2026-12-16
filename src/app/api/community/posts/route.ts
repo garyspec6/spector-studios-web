@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { moderateCommunityPost } from "@/lib/moderation";
 import { sendModerationAlert } from "@/lib/moderation-email";
+import { isSetupGap } from "@/lib/supabase/missing";
 
 const MAX_LEN = 2000;
 
@@ -75,10 +76,12 @@ export async function POST(request: Request) {
           createdAt,
         });
       }
+      console.warn("[community] insert", error.message);
       return NextResponse.json(
         {
-          error:
-            "Could not save the post. Run supabase/community-posts-setup.sql in the SQL editor.",
+          error: isSetupGap(error)
+            ? "Discussions are setting up. Try again soon."
+            : "Could not save the post. Check that your account is approved, then try again.",
         },
         { status: 500 }
       );

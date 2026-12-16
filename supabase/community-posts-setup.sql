@@ -1,5 +1,6 @@
 -- Community discussions + silent moderation holds
--- Run in Supabase SQL Editor
+-- Setup order step 5: docs/community-posts-setup.sql
+-- Run in the Supabase SQL Editor after admin-setup.
 
 create extension if not exists "uuid-ossp";
 

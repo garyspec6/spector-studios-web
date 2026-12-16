@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "@/types/database";
 import { isSetupGap } from "@/lib/supabase/missing";
+import { stripHiddenPhone } from "@/lib/profile-visibility";
 
 export async function loadPublicProfiles(supabase: SupabaseClient): Promise<{
   data: Profile[];
@@ -8,7 +9,10 @@ export async function loadPublicProfiles(supabase: SupabaseClient): Promise<{
 }> {
   const rpc = await supabase.rpc("get_public_profiles");
   if (!rpc.error) {
-    return { data: (rpc.data || []) as Profile[], error: null };
+    return {
+      data: ((rpc.data || []) as Profile[]).map((row) => stripHiddenPhone(row)),
+      error: null,
+    };
   }
   if (!isSetupGap(rpc.error)) {
     return { data: [], error: rpc.error.message };
@@ -19,7 +23,10 @@ export async function loadPublicProfiles(supabase: SupabaseClient): Promise<{
     .eq("is_approved", true)
     .order("points", { ascending: false });
   if (fallback.error) return { data: [], error: fallback.error.message };
-  return { data: (fallback.data || []) as Profile[], error: null };
+  return {
+    data: ((fallback.data || []) as Profile[]).map((row) => stripHiddenPhone(row)),
+    error: null,
+  };
 }
 
 export async function loadPublicProfile(
@@ -29,7 +36,7 @@ export async function loadPublicProfile(
   const rpc = await supabase.rpc("get_public_profile", { p_id: id });
   if (!rpc.error) {
     const row = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data;
-    return { data: (row as Profile) || null, error: null };
+    return { data: row ? stripHiddenPhone(row as Profile) : null, error: null };
   }
   if (!isSetupGap(rpc.error)) {
     return { data: null, error: rpc.error.message };
@@ -41,5 +48,5 @@ export async function loadPublicProfile(
     .eq("is_approved", true)
     .maybeSingle();
   if (fallback.error) return { data: null, error: fallback.error.message };
-  return { data: (fallback.data as Profile) || null, error: null };
+  return { data: fallback.data ? stripHiddenPhone(fallback.data as Profile) : null, error: null };
 }

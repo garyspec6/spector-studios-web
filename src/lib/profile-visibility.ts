@@ -45,6 +45,21 @@ export const VISIBILITY_SAVE_KEYS = [
   "availability",
 ] as const;
 
+export function directoryPhone(profile: {
+  phone?: string | null;
+  show_phone?: boolean;
+}): string | null {
+  if (!profile.phone) return null;
+  if (profile.show_phone === false) return null;
+  return profile.phone;
+}
+
+export function stripHiddenPhone<T extends { phone?: string | null; show_phone?: boolean }>(row: T): T {
+  if (row.show_phone === true) return row;
+  if (typeof row.show_phone === "boolean") return { ...row, phone: null };
+  return row;
+}
+
 export function visibilityFromUnknown(row: Record<string, unknown> | null | undefined): ProfileVisibility {
   const bool = (key: keyof ProfileVisibility, fallback: boolean) => {
     const value = row?.[key];

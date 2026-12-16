@@ -3,6 +3,26 @@
 import type { ProfileVisibility, VisibilityKey } from "@/lib/profile-visibility";
 import { VISIBILITY_FIELDS } from "@/lib/profile-visibility";
 
+export function ShowOnProfileToggle({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-600 mt-2">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="rounded border-slate-300 text-gold-600 focus:ring-gold-500"
+      />
+      Show on my profile
+    </label>
+  );
+}
+
 export default function VisibilityToggles({
   value,
   onChange,

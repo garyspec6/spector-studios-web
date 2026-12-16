@@ -15,6 +15,7 @@ import {
 } from "@/lib/disability-access";
 import PublicProfilePhotos from "@/components/profile/PublicProfilePhotos";
 import type { ProfileImageRow } from "@/lib/profile-photos";
+import { directoryPhone } from "@/lib/profile-visibility";
 
 export default function PublicProfileDetails({
   profile,
@@ -39,6 +40,7 @@ export default function PublicProfileDetails({
   const showPoints = Boolean(viewerId) || viewerIsAdmin;
   const showContacts =
     canAccess("talent_contacts", parseMembershipTier(viewerTier), viewerIsAdmin) || viewerId === profile.id;
+  const phone = directoryPhone(profile);
 
   const ethnicity = labelsForEthnicity(profile.ethnicity_backgrounds, profile.ethnicity_other);
   const ageLabel = labelForAge(profile.age_band);
@@ -83,7 +85,7 @@ export default function PublicProfileDetails({
         <p className="text-slate-500 text-sm mt-1">Availability: {profile.availability}</p>
       )}
       {showContacts && profile.email && <p className="text-slate-500 text-sm mt-1">{profile.email}</p>}
-      {showContacts && profile.phone && <p className="text-slate-500 text-sm mt-1">{profile.phone}</p>}
+      {showContacts && phone && <p className="text-slate-500 text-sm mt-1">{phone}</p>}
       {rich && profile.bio && (
         <p className={`text-slate-600 text-sm mt-2 ${compact ? "line-clamp-2" : ""}`}>{profile.bio}</p>
       )}

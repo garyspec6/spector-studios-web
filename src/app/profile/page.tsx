@@ -10,7 +10,7 @@ import { MEMBER_ROLE_OPTIONS, PRODUCTIONHUB_DIRECTORY_URL } from "@/lib/member-r
 import WorkshopBadges from "@/components/WorkshopBadges";
 import { uniqueWorkshopNames } from "@/lib/workshop-attendance";
 import { isMissingColumn, isSetupGap } from "@/lib/supabase/missing";
-import VisibilityToggles from "@/components/profile/VisibilityToggles";
+import VisibilityToggles, { ShowOnProfileToggle } from "@/components/profile/VisibilityToggles";
 import DemographicsFields from "@/components/profile/DemographicsFields";
 import DisabilityAccessFields from "@/components/profile/DisabilityAccessFields";
 import ProfilePhotoFields from "@/components/profile/ProfilePhotoFields";
@@ -236,7 +236,14 @@ export default function ProfilePage() {
                   placeholder="e.g. +1 416-555-0100"
                   autoComplete="tel"
                 />
-                <p className="text-xs text-slate-500 mt-1">Shown only after you are approved for the directory, if you choose to display it later.</p>
+                <ShowOnProfileToggle
+                  checked={visibility.show_phone}
+                  onChange={(next) => setVisibility({ ...visibility, show_phone: next })}
+                />
+                <p className="text-xs text-slate-500 mt-1">
+                  Off by default. Your phone stays off the public directory unless you turn this on.
+                  Industry members can see it then, after you are approved for the directory.
+                </p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Cast or crew role</label>

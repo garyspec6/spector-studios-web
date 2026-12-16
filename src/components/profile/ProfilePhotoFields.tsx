@@ -115,7 +115,7 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
     try {
       const ext = await assertProfilePhoto(file);
       const supabase = createClient();
-      const path = `${userId}/${kind}/${crypto.randomUUID()}.${ext}`;
+      const path = `${userId}/${kind}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
       const { error: uploadError } = await supabase.storage.from(PROFILE_PHOTO_BUCKET).upload(path, file, {
         contentType: file.type || undefined,
         cacheControl: "0",

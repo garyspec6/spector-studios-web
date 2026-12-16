@@ -2,7 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { PROFILE_PHOTO_BUCKET, withCacheBust } from "@/lib/profile-photos";
+import { PROFILE_PHOTO_BUCKET } from "@/lib/profile-photos";
+
+async function objectUrlForPath(path: string): Promise<string | null> {
+  const supabase = createClient();
+  const downloaded = await supabase.storage.from(PROFILE_PHOTO_BUCKET).download(path);
+  if (downloaded.data) return URL.createObjectURL(downloaded.data);
+
+  const signed = await supabase.storage.from(PROFILE_PHOTO_BUCKET).createSignedUrl(path, 3600);
+  if (!signed.data?.signedUrl) return null;
+  const res = await fetch(signed.data.signedUrl, { cache: "no-store" });
+  if (!res.ok) return null;
+  return URL.createObjectURL(await res.blob());
+}
 
 export default function StoragePhoto({
   path,
@@ -20,16 +32,19 @@ export default function StoragePhoto({
 
   useEffect(() => {
     let gone = false;
+    let objectUrl: string | null = null;
     setSrc(null);
-    const supabase = createClient();
-    supabase.storage
-      .from(PROFILE_PHOTO_BUCKET)
-      .createSignedUrl(path, 3600)
-      .then(({ data }) => {
-        if (!gone && data?.signedUrl) setSrc(withCacheBust(data.signedUrl, bust));
-      });
+    void objectUrlForPath(path).then((url) => {
+      if (gone || !url) {
+        if (url) URL.revokeObjectURL(url);
+        return;
+      }
+      objectUrl = url;
+      setSrc(url);
+    });
     return () => {
       gone = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [path, bust]);
 
@@ -40,7 +55,7 @@ export default function StoragePhoto({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      key={src}
+      key={`${bust}:${src}`}
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"

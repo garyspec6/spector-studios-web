@@ -23,6 +23,8 @@ export interface Profile {
   total_verified_hours: number;
   points: number;
   avatar_url: string | null;
+  headshot_path?: string | null;
+  company_logo_path?: string | null;
   location: string | null;
   phone: string | null;
   is_partner: boolean;

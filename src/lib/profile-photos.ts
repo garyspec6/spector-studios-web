@@ -1,3 +1,7 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { isSetupGap } from "@/lib/supabase/missing";
+import { supabaseAnonKey, supabaseUrl } from "@/lib/supabase/env";
+
 export const PROFILE_PHOTO_BUCKET = "profile-photos";
 export const PROFILE_PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 export const PROFILE_PHOTO_MAX_EDGE = 4096;
@@ -15,6 +19,7 @@ export type ProfileImageRow = {
   status: ProfilePhotoStatus;
   rejection_reason?: string | null;
   created_at: string;
+  reviewed_at?: string | null;
 };
 
 export const PROFILE_PHOTO_KINDS: { value: ProfilePhotoKind; label: string; hint: string }[] = [
@@ -147,8 +152,12 @@ export async function assertProfilePhoto(file: File): Promise<string> {
   return ext;
 }
 
+function photoRecency(row: { reviewed_at?: string | null; created_at?: string | null; id?: string | null }): string {
+  return `${row.reviewed_at || ""}\t${row.created_at || ""}\t${row.id || ""}`;
+}
+
 export function latestByKind(rows: ProfileImageRow[]): Record<ProfilePhotoKind, ProfileImageRow | undefined> {
-  const sorted = [...rows].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const sorted = [...rows].sort((a, b) => photoRecency(b).localeCompare(photoRecency(a)));
   return {
     headshot: sorted.find((row) => row.kind === "headshot" && row.status !== "replaced"),
     company_logo: sorted.find((row) => row.kind === "company_logo" && row.status !== "replaced"),
@@ -156,7 +165,7 @@ export function latestByKind(rows: ProfileImageRow[]): Record<ProfilePhotoKind, 
 }
 
 export function approvedByKind(rows: ProfileImageRow[]): Record<ProfilePhotoKind, ProfileImageRow | undefined> {
-  const sorted = [...rows].sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const sorted = [...rows].sort((a, b) => photoRecency(b).localeCompare(photoRecency(a)));
   return {
     headshot: sorted.find((row) => row.kind === "headshot" && row.status === "approved"),
     company_logo: sorted.find((row) => row.kind === "company_logo" && row.status === "approved"),
@@ -166,32 +175,32 @@ export function approvedByKind(rows: ProfileImageRow[]): Record<ProfilePhotoKind
 export type PublicPhoto = Pick<ProfileImageRow, "kind" | "storage_path"> & {
   id?: string;
   created_at?: string;
+  reviewed_at?: string | null;
   profile_id?: string;
 };
 
 export function photoCacheKey(row: {
   id?: string | null;
   created_at?: string | null;
+  reviewed_at?: string | null;
   storage_path: string;
 }): string {
-  return [row.id, row.created_at, row.storage_path].filter(Boolean).join(":");
-}
-
-export function withCacheBust(url: string, version: string): string {
-  try {
-    const parsed = new URL(url);
-    parsed.searchParams.set("v", version);
-    return parsed.toString();
-  } catch {
-    return `${url}${url.includes("?") ? "&" : "?"}v=${encodeURIComponent(version)}`;
-  }
+  return [row.id, row.reviewed_at, row.created_at, row.storage_path].filter(Boolean).join(":");
 }
 
 export function latestPublicPhotos(
-  rows: Array<Pick<ProfileImageRow, "kind" | "storage_path"> & { id?: string; created_at?: string; status?: string }>
+  rows: Array<
+    Pick<ProfileImageRow, "kind" | "storage_path"> & {
+      id?: string;
+      created_at?: string;
+      reviewed_at?: string | null;
+      status?: string;
+      profile_id?: string;
+    }
+  >
 ): PublicPhoto[] {
   const approved = rows.filter((row) => !row.status || row.status === "approved");
-  const sorted = [...approved].sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
+  const sorted = [...approved].sort((a, b) => photoRecency(b).localeCompare(photoRecency(a)));
   const picked: Partial<Record<ProfilePhotoKind, PublicPhoto>> = {};
   for (const row of sorted) {
     if (row.kind !== "headshot" && row.kind !== "company_logo") continue;
@@ -201,6 +210,8 @@ export function latestPublicPhotos(
       kind: row.kind,
       storage_path: row.storage_path,
       created_at: row.created_at,
+      reviewed_at: row.reviewed_at,
+      profile_id: row.profile_id,
     };
   }
   return [picked.headshot, picked.company_logo].filter((row): row is PublicPhoto => Boolean(row));
@@ -218,4 +229,75 @@ export function groupLatestPublicPhotos(
     latest[id] = latestPublicPhotos(list);
   }
   return latest;
+}
+
+type DirectoryPhotoRow = PublicPhoto & { profile_id: string };
+
+function asDirectoryRows(rows: unknown): DirectoryPhotoRow[] {
+  if (!Array.isArray(rows)) return [];
+  return (rows as DirectoryPhotoRow[]).filter(
+    (row) =>
+      Boolean(row?.profile_id) &&
+      Boolean(row?.storage_path) &&
+      (row.kind === "headshot" || row.kind === "company_logo")
+  );
+}
+
+async function fetchApprovedPhotosNoStore(profileId?: string): Promise<DirectoryPhotoRow[]> {
+  const base = supabaseUrl();
+  const key = supabaseAnonKey();
+  if (!base || !key) return [];
+  const params = new URLSearchParams();
+  params.set("select", "id,profile_id,kind,storage_path,created_at,reviewed_at");
+  params.set("status", "eq.approved");
+  params.set("order", "created_at.desc");
+  if (profileId) params.set("profile_id", `eq.${profileId}`);
+  const headers = {
+    apikey: key,
+    Authorization: `Bearer ${key}`,
+    Accept: "application/json",
+    "Cache-Control": "no-cache",
+    Pragma: "no-cache",
+  };
+  let res = await fetch(`${base}/rest/v1/profile_images?${params.toString()}`, {
+    method: "GET",
+    cache: "no-store",
+    headers,
+  });
+  if (!res.ok) {
+    params.set("select", "id,profile_id,kind,storage_path,created_at");
+    res = await fetch(`${base}/rest/v1/profile_images?${params.toString()}`, {
+      method: "GET",
+      cache: "no-store",
+      headers,
+    });
+  }
+  if (!res.ok) return [];
+  return asDirectoryRows(await res.json());
+}
+
+export async function loadDirectoryPhotoRows(
+  supabase: SupabaseClient,
+  profileId?: string
+): Promise<DirectoryPhotoRow[]> {
+  const rpc = await supabase.rpc("get_directory_photos", { p_profile_id: profileId ?? null });
+  if (!rpc.error) return asDirectoryRows(rpc.data);
+  if (!isSetupGap(rpc.error)) {
+    console.warn("[directory] profile photos", rpc.error.message);
+    return [];
+  }
+  return fetchApprovedPhotosNoStore(profileId);
+}
+
+export async function loadDirectoryPhotosByProfile(
+  supabase: SupabaseClient
+): Promise<Record<string, PublicPhoto[]>> {
+  return groupLatestPublicPhotos(await loadDirectoryPhotoRows(supabase));
+}
+
+export async function loadDirectoryPhotosForProfile(
+  supabase: SupabaseClient,
+  profileId: string
+): Promise<PublicPhoto[]> {
+  return latestPublicPhotos(await loadDirectoryPhotoRows(supabase, profileId));
 }

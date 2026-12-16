@@ -11,7 +11,7 @@ import { isSetupGap } from "@/lib/supabase/missing";
 import { loadPublicProfiles } from "@/lib/public-profiles";
 import PublicProfileDetails from "@/components/profile/PublicProfileDetails";
 import { useAuth } from "@/components/AuthProvider";
-import { groupLatestPublicPhotos, type PublicPhoto } from "@/lib/profile-photos";
+import { loadDirectoryPhotosByProfile, type PublicPhoto } from "@/lib/profile-photos";
 
 type RoleFilter = "all" | MemberRole;
 
@@ -54,37 +54,12 @@ export default function DirectoryPage() {
       } else if (attErr && !isSetupGap(attErr)) {
         console.warn("[directory] workshop attendance", attErr.message);
       }
-      const { data: photos, error: photoErr } = await supabase
-        .from("profile_images")
-        .select("id, profile_id, kind, storage_path, created_at")
-        .eq("status", "approved")
-        .order("created_at", { ascending: false });
-      if (!photoErr && photos) {
-        setPhotosByProfile(
-          groupLatestPublicPhotos(
-            photos as Array<PublicPhoto & { profile_id: string }>
-          )
-        );
-      } else if (photoErr && !isSetupGap(photoErr)) {
-        console.warn("[directory] profile photos", photoErr.message);
-      }
+      setPhotosByProfile(await loadDirectoryPhotosByProfile(supabase));
       setLoading(false);
     })();
 
     async function refreshPhotos() {
-      const client = createClient();
-      const { data: photos, error: photoErr } = await client
-        .from("profile_images")
-        .select("id, profile_id, kind, storage_path, created_at")
-        .eq("status", "approved")
-        .order("created_at", { ascending: false });
-      if (!photoErr && photos) {
-        setPhotosByProfile(
-          groupLatestPublicPhotos(
-            photos as Array<PublicPhoto & { profile_id: string }>
-          )
-        );
-      }
+      setPhotosByProfile(await loadDirectoryPhotosByProfile(createClient()));
     }
 
     const onVisible = () => {

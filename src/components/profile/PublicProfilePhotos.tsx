@@ -22,7 +22,9 @@ export default function PublicProfilePhotos({
           key={`${row.kind}-${row.storage_path}`}
           path={row.storage_path}
           alt={`${name || "Member"} ${photoKindLabel(row.kind as ProfilePhotoKind).toLowerCase()}`}
-          className={`${size} rounded-lg object-cover border border-slate-200 bg-slate-50`}
+          className={`${size} rounded-lg border border-slate-200 bg-slate-50 ${
+            row.kind === "company_logo" ? "object-contain" : "object-cover"
+          }`}
         />
       ))}
     </div>

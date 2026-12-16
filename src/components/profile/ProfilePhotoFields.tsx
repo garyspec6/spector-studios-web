@@ -14,6 +14,7 @@ import {
   type ProfilePhotoKind,
 } from "@/lib/profile-photos";
 import StoragePhoto from "@/components/profile/StoragePhoto";
+import PhotoCropDialog from "@/components/profile/PhotoCropDialog";
 
 export default function ProfilePhotoFields({ userId }: { userId: string }) {
   const [rows, setRows] = useState<ProfileImageRow[]>([]);
@@ -22,6 +23,7 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
   const [message, setMessage] = useState<string | null>(null);
   const [busyKind, setBusyKind] = useState<ProfilePhotoKind | null>(null);
   const [previews, setPreviews] = useState<Partial<Record<ProfilePhotoKind, string>>>({});
+  const [crop, setCrop] = useState<{ kind: ProfilePhotoKind; url: string } | null>(null);
   const objectUrls = useRef<string[]>([]);
 
   async function load() {
@@ -55,7 +57,21 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
     if (!file) return;
     setError(null);
     setMessage(null);
+    try {
+      await assertProfilePhoto(file);
+      const url = URL.createObjectURL(file);
+      objectUrls.current.push(url);
+      setCrop({ kind, url });
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not read that photo.");
+    }
+  }
+
+  async function uploadCropped(kind: ProfilePhotoKind, file: File) {
+    setCrop(null);
     setBusyKind(kind);
+    setError(null);
+    setMessage(null);
     const local = URL.createObjectURL(file);
     objectUrls.current.push(local);
     setPreviews((current) => ({ ...current, [kind]: local }));
@@ -104,8 +120,10 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
     <fieldset className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 space-y-4">
       <legend className="text-sm font-medium text-slate-800 px-1">Profile photos</legend>
       <p className="text-xs text-slate-500 leading-relaxed">
-        Upload a headshot, a company logo, or both. JPG, PNG, or WebP. 5 MB or smaller, and no more
-        than 4096 pixels on a side. Admin approval is required before either appears in the directory.
+        Upload a headshot, a company logo, or both. After you choose a file, zoom, pan, and crop it
+        before it is sent. Headshots use a square crop. Logos can use original, square, or wide.
+        JPG, PNG, or WebP. 5 MB or smaller, and no more than 4096 pixels on a side. Admin approval is
+        required before either appears in the directory.
       </p>
       {setupRequired ? (
         <p className="text-sm text-slate-600">
@@ -116,6 +134,7 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
           {PROFILE_PHOTO_KINDS.map((slot) => {
             const current = latest[slot.value];
             const preview = previews[slot.value];
+            const contain = slot.value === "company_logo";
             return (
               <div key={slot.value} className="rounded-lg border border-slate-200 bg-white p-3">
                 <p className="text-sm font-medium text-slate-800">{slot.label}</p>
@@ -126,24 +145,30 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
                     <img
                       src={preview}
                       alt=""
-                      className="h-20 w-20 rounded-lg object-cover border border-slate-200"
+                      className={`h-20 w-20 rounded-lg border border-slate-200 bg-slate-50 ${
+                        contain ? "object-contain" : "object-cover"
+                      }`}
                     />
                   ) : current ? (
                     <StoragePhoto
                       path={current.storage_path}
                       alt=""
-                      className="h-20 w-20 rounded-lg object-cover border border-slate-200"
+                      className={`h-20 w-20 rounded-lg border border-slate-200 bg-slate-50 ${
+                        contain ? "object-contain" : "object-cover"
+                      }`}
                     />
                   ) : (
                     <div className="h-20 w-20 rounded-lg bg-slate-100 border border-slate-200" aria-hidden />
                   )}
                   <label className="text-sm font-medium text-gold-800 cursor-pointer">
-                    <span className="underline">{busyKind === slot.value ? "Uploading..." : "Choose file"}</span>
+                    <span className="underline">
+                      {busyKind === slot.value ? "Uploading..." : "Choose file"}
+                    </span>
                     <input
                       type="file"
                       accept={PROFILE_PHOTO_ACCEPT}
                       className="sr-only"
-                      disabled={!!busyKind}
+                      disabled={!!busyKind || !!crop}
                       onChange={(event) => {
                         const file = event.target.files?.[0] || null;
                         event.target.value = "";
@@ -164,6 +189,15 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
       )}
       {error && <p className="text-sm text-red-600">{error}</p>}
       {message && <p className="text-sm text-gold-800">{message}</p>}
+      {crop && (
+        <PhotoCropDialog
+          kind={crop.kind}
+          imageUrl={crop.url}
+          busy={!!busyKind}
+          onCancel={() => setCrop(null)}
+          onConfirm={(file) => void uploadCropped(crop.kind, file)}
+        />
+      )}
     </fieldset>
   );
 }

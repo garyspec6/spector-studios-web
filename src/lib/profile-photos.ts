@@ -76,6 +76,64 @@ export async function readImageSize(file: File): Promise<{ width: number; height
   }
 }
 
+export type PixelCrop = { x: number; y: number; width: number; height: number };
+
+export const PROFILE_PHOTO_OUTPUT_EDGE: Record<ProfilePhotoKind, number> = {
+  headshot: 1200,
+  company_logo: 1600,
+};
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Could not read that image."));
+    image.src = src;
+  });
+}
+
+export async function cropProfilePhotoFile(
+  sourceUrl: string,
+  crop: PixelCrop,
+  kind: ProfilePhotoKind
+): Promise<File> {
+  const image = await loadImage(sourceUrl);
+  const srcW = Math.max(1, Math.round(crop.width));
+  const srcH = Math.max(1, Math.round(crop.height));
+  const srcX = Math.min(Math.max(0, Math.round(crop.x)), Math.max(0, image.naturalWidth - 1));
+  const srcY = Math.min(Math.max(0, Math.round(crop.y)), Math.max(0, image.naturalHeight - 1));
+  const drawW = Math.min(srcW, image.naturalWidth - srcX);
+  const drawH = Math.min(srcH, image.naturalHeight - srcY);
+  const maxEdge = PROFILE_PHOTO_OUTPUT_EDGE[kind];
+  const scale = Math.min(1, maxEdge / Math.max(drawW, drawH));
+  const outW = Math.max(32, Math.round(drawW * scale));
+  const outH = Math.max(32, Math.round(drawH * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = outW;
+  canvas.height = outH;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Could not crop that image.");
+  if (kind === "headshot") {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, outW, outH);
+  } else {
+    ctx.clearRect(0, 0, outW, outH);
+  }
+  ctx.drawImage(image, srcX, srcY, drawW, drawH, 0, 0, outW, outH);
+  const mime = kind === "company_logo" ? "image/png" : "image/jpeg";
+  const ext = kind === "company_logo" ? "png" : "jpg";
+  const blob = await new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((result) => {
+      if (!result) reject(new Error("Could not crop that image."));
+      else resolve(result);
+    }, mime, 0.92);
+  });
+  if (blob.size > PROFILE_PHOTO_MAX_BYTES) {
+    throw new Error("That crop is still too large. Zoom in a bit and try again.");
+  }
+  return new File([blob], `profile-${kind}.${ext}`, { type: mime });
+}
+
 export async function assertProfilePhoto(file: File): Promise<string> {
   const typeError = validateProfilePhoto(file);
   if (typeError) throw new Error(typeError);

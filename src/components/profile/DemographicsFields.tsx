@@ -33,9 +33,11 @@ function ShowToggle({
 export default function DemographicsFields({
   value,
   onChange,
+  required = false,
 }: {
   value: DemographicsAnswers;
   onChange: (next: DemographicsAnswers) => void;
+  required?: boolean;
 }) {
   function toggleEthnicity(option: EthnicityOption) {
     if (option === "prefer_not") {
@@ -57,6 +59,12 @@ export default function DemographicsFields({
     <fieldset className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-5">
       <legend className="text-sm font-semibold text-cloud-dusk px-1">Impact Reporting</legend>
       <p className="text-xs text-slate-500 leading-relaxed">{DEMOGRAPHICS_CONSENT}</p>
+      {required ? (
+        <p className="text-xs text-slate-600">
+          Every question here is required. Prefer not to specify counts. If you choose Other, add the
+          short description.
+        </p>
+      ) : null}
 
       <div>
         <p className="text-sm font-medium text-slate-700 mb-2">Age</p>
@@ -69,6 +77,7 @@ export default function DemographicsFields({
                 value={option.value}
                 checked={value.age_band === option.value}
                 onChange={() => onChange({ ...value, age_band: option.value })}
+                required={required}
                 className="border-slate-300 text-gold-600 focus:ring-gold-500"
               />
               {option.label}
@@ -83,7 +92,7 @@ export default function DemographicsFields({
 
       <div>
         <p className="text-sm font-medium text-slate-700 mb-2">Ethnicity or Background (choose all that apply)</p>
-        <div className="grid sm:grid-cols-2 gap-2">
+        <div className="grid sm:grid-cols-2 gap-2" role="group" aria-required={required || undefined}>
           {ETHNICITY_OPTIONS.map((option) => (
             <label key={option.value} className="flex items-center gap-2 cursor-pointer text-sm text-slate-700">
               <input
@@ -101,6 +110,7 @@ export default function DemographicsFields({
             type="text"
             value={value.ethnicity_other}
             onChange={(e) => onChange({ ...value, ethnicity_other: e.target.value })}
+            required={required}
             className="mt-2 w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500"
             placeholder="Describe other ethnicity or background"
           />
@@ -122,6 +132,7 @@ export default function DemographicsFields({
                 value={option.value}
                 checked={value.gender_identity === option.value}
                 onChange={() => onChange({ ...value, gender_identity: option.value })}
+                required={required}
                 className="border-slate-300 text-gold-600 focus:ring-gold-500"
               />
               {option.label}
@@ -133,6 +144,7 @@ export default function DemographicsFields({
             type="text"
             value={value.gender_other}
             onChange={(e) => onChange({ ...value, gender_other: e.target.value })}
+            required={required}
             className="mt-2 w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500"
             placeholder="Describe other gender"
           />
@@ -154,6 +166,7 @@ export default function DemographicsFields({
                 value={option.value}
                 checked={value.newcomer_status === option.value}
                 onChange={() => onChange({ ...value, newcomer_status: option.value })}
+                required={required}
                 className="border-slate-300 text-gold-600 focus:ring-gold-500"
               />
               {option.label}
@@ -179,6 +192,7 @@ export default function DemographicsFields({
                 value={option.value}
                 checked={value.business_owner_status === option.value}
                 onChange={() => onChange({ ...value, business_owner_status: option.value })}
+                required={required}
                 className="border-slate-300 text-gold-600 focus:ring-gold-500"
               />
               {option.label}

@@ -31,6 +31,7 @@ export default function TierPicker({
               name="membershipTier"
               value={key}
               checked={selected}
+              required
               onChange={() => onChange(key)}
               className="mt-1 border-slate-300 text-gold-600 focus:ring-gold-500"
             />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -34,6 +34,7 @@ import {
 } from "@/lib/membership-plans";
 import { startMembershipCheckout } from "@/lib/membership-checkout";
 import { isMissingColumn } from "@/lib/supabase/missing";
+import { applySignupCode, lookupSignupCode, type SignupCodeKind } from "@/lib/signup-codes";
 
 type MemberKind = "film" | "partner" | "donor" | "sponsor";
 
@@ -42,11 +43,28 @@ function initialTier(): MembershipTier {
   return parseMembershipTier(new URLSearchParams(window.location.search).get("tier"));
 }
 
+function portfolioUrlError(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return "Add a portfolio link.";
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return "Enter a full portfolio URL, including https://.";
+    }
+  } catch {
+    return "Enter a full portfolio URL, including https://.";
+  }
+  return null;
+}
+
 export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [memberKind, setMemberKind] = useState<MemberKind>("film");
+  const [signupCode, setSignupCode] = useState("");
+  const [codeKind, setCodeKind] = useState<SignupCodeKind | null>(null);
+  const [codeHint, setCodeHint] = useState<string | null>(null);
   const [role, setRole] = useState<MemberRole | "">("");
   const [portfolioUrl, setPortfolioUrl] = useState("");
   const [chosenTier, setChosenTier] = useState<MembershipTier>(initialTier);
@@ -63,15 +81,77 @@ export default function SignupPage() {
 
   const needsCrewRole = memberKind === "film";
 
+  const kindOptions = useMemo(() => {
+    const options: { value: MemberKind; label: string }[] = [
+      { value: "film", label: "Film member (crew or cast)" },
+    ];
+    if (codeKind === "partner") options.push({ value: "partner", label: "Partner organization" });
+    if (codeKind === "donor") options.push({ value: "donor", label: "Donor" });
+    options.push({ value: "sponsor", label: "Sponsor" });
+    return options;
+  }, [codeKind]);
+
+  useEffect(() => {
+    const trimmed = signupCode.trim();
+    if (!trimmed) {
+      setCodeKind(null);
+      setCodeHint(null);
+      setMemberKind((current) => (current === "donor" || current === "partner" ? "film" : current));
+      return;
+    }
+    if (!isSupabaseConfigured()) return;
+    const timer = window.setTimeout(() => {
+      void lookupSignupCode(createClient(), trimmed).then((result) => {
+        if (result.setupRequired) {
+          setCodeKind(null);
+          setCodeHint("Donor and Partner codes are setting up. Film member signup still works.");
+          setMemberKind((current) => (current === "donor" || current === "partner" ? "film" : current));
+          return;
+        }
+        if (result.kind) {
+          setCodeKind(result.kind);
+          setCodeHint(result.kind === "donor" ? "Donor code accepted." : "Partner code accepted.");
+          setMemberKind(result.kind);
+          setRole("");
+          return;
+        }
+        setCodeKind(null);
+        setCodeHint("That code is not valid.");
+        setMemberKind((current) => (current === "donor" || current === "partner" ? "film" : current));
+      });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [signupCode]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
+    if (!fullName.trim()) {
+      setError("Enter your full name.");
+      return;
+    }
+    if (!memberKind) {
+      setError("Choose whether you are signing up as a film member, partner, donor, or sponsor.");
+      return;
+    }
+    if ((memberKind === "donor" || memberKind === "partner") && codeKind !== memberKind) {
+      setError("Enter a valid Donor or Partner code to use that option.");
+      return;
+    }
     if (needsCrewRole && !role) {
       setError("Choose a cast or crew role for your film member profile.");
       return;
     }
-
+    const portfolioError = portfolioUrlError(portfolioUrl);
+    if (portfolioError) {
+      setError(portfolioError);
+      return;
+    }
+    if (!chosenTier) {
+      setError("Choose a membership Tier.");
+      return;
+    }
     const demoError = validateDemographics(demographics);
     if (demoError) {
       setError(demoError);
@@ -82,7 +162,14 @@ export default function SignupPage() {
       setError(accessError);
       return;
     }
-
+    if (!email.trim()) {
+      setError("Enter your email.");
+      return;
+    }
+    if (password.length < 6) {
+      setError("Choose a password with at least 6 characters.");
+      return;
+    }
     if (!agreedLegal) {
       setError("Please agree to the Privacy Policy and Terms and Conditions before you create an account.");
       return;
@@ -98,18 +185,21 @@ export default function SignupPage() {
       const supabase = createClient();
       const demoPayload = demographicsPayload(demographics);
       const accessPayload = disabilityAccessPayload(disabilityAccess);
+      const trimmedName = fullName.trim();
+      const trimmedPortfolio = portfolioUrl.trim();
       const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
-        email,
+        email: email.trim(),
         password,
         options: {
           data: {
-            full_name: fullName,
+            full_name: trimmedName,
             role: role || "other",
-            demo_reel_url: portfolioUrl.trim() || null,
+            demo_reel_url: trimmedPortfolio,
             accepted_legal: true,
             accepted_legal_at: new Date().toISOString(),
-            is_partner: memberKind === "partner",
-            is_donor: memberKind === "donor",
+            signup_code: signupCode.trim() || null,
+            is_partner: false,
+            is_donor: false,
             is_sponsor: memberKind === "sponsor",
             intended_membership_tier: chosenTier,
             ...visibility,
@@ -120,14 +210,14 @@ export default function SignupPage() {
       });
       if (signUpError) throw signUpError;
       if (signUpData.session && signUpData.user) {
+        if (signupCode.trim()) await applySignupCode(supabase, signupCode);
         const extras: Record<string, unknown> = {
           ...visibility,
           ...demoPayload,
           ...accessPayload,
           accepted_legal_at: new Date().toISOString(),
+          demo_reel_url: trimmedPortfolio,
         };
-        const trimmedPortfolio = portfolioUrl.trim();
-        if (trimmedPortfolio) extras.demo_reel_url = trimmedPortfolio;
         const { error: updateError } = await supabase.from("profiles").update(extras).eq("id", signUpData.user.id);
         if (updateError && !isMissingColumn(updateError)) {
           console.warn("[signup] profile extras", updateError.message);
@@ -184,7 +274,11 @@ export default function SignupPage() {
           <Logo size={112} alt="" className="h-24 w-24 sm:h-28 sm:w-28" />
         </Link>
         <h1 className="gold-3d-solid text-3xl font-bold mb-2 text-center">Sign up</h1>
-        <p className="text-slate-600 text-center mb-8">Create your SpectorStudios account</p>
+        <p className="text-slate-600 text-center mb-2">Create your SpectorStudios account</p>
+        <p className="text-sm text-slate-500 text-center mb-8">
+          Every field is required except the Donor or Partner code. Prefer not to answer still
+          counts, and Other counts once you add the short description.
+        </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="fullName" className="block text-sm font-medium text-slate-700 mb-1">
@@ -195,33 +289,49 @@ export default function SignupPage() {
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
+              required
               className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
               placeholder="Jane Doe"
             />
           </div>
+          <div>
+            <label htmlFor="signupCode" className="block text-sm font-medium text-slate-700 mb-1">
+              Donor or Partner code
+            </label>
+            <input
+              id="signupCode"
+              type="text"
+              value={signupCode}
+              onChange={(e) => setSignupCode(e.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
+              placeholder="Optional"
+            />
+            <p className="text-xs text-slate-500 mt-1">
+              Donor and Partner options appear only after you enter a valid code from SpectorStudios.
+            </p>
+            {codeHint && (
+              <p className={`text-xs mt-1 ${codeKind ? "text-gold-800" : "text-slate-600"}`}>{codeHint}</p>
+            )}
+          </div>
           <fieldset className="space-y-2">
             <legend className="block text-sm font-medium text-slate-700 mb-1">I am signing up as</legend>
-            {(
-              [
-                ["film", "Film member (crew or cast)"],
-                ["partner", "Partner organization"],
-                ["donor", "Donor"],
-                ["sponsor", "Sponsor"],
-              ] as const
-            ).map(([value, label]) => (
-              <label key={value} className="flex items-center gap-2 cursor-pointer text-sm text-slate-700">
+            {kindOptions.map((option) => (
+              <label key={option.value} className="flex items-center gap-2 cursor-pointer text-sm text-slate-700">
                 <input
                   type="radio"
                   name="memberKind"
-                  value={value}
-                  checked={memberKind === value}
+                  value={option.value}
+                  checked={memberKind === option.value}
+                  required
                   onChange={() => {
-                    setMemberKind(value);
-                    if (value !== "film") setRole("");
+                    setMemberKind(option.value);
+                    if (option.value !== "film") setRole("");
                   }}
                   className="border-slate-300 text-gold-600 focus:ring-gold-500"
                 />
-                {label}
+                {option.label}
               </label>
             ))}
           </fieldset>
@@ -270,14 +380,15 @@ export default function SignupPage() {
               type="url"
               value={portfolioUrl}
               onChange={(e) => setPortfolioUrl(e.target.value)}
+              required
               className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
               placeholder="https://"
             />
-            <p className="text-xs text-slate-500 mt-1">Link to your portfolio. You can add this later.</p>
+            <p className="text-xs text-slate-500 mt-1">Link to your work. Use a full URL, including https://.</p>
           </div>
           <TierPicker value={chosenTier} onChange={setChosenTier} />
-          <DemographicsFields value={demographics} onChange={setDemographics} />
-          <DisabilityAccessFields value={disabilityAccess} onChange={setDisabilityAccess} />
+          <DemographicsFields value={demographics} onChange={setDemographics} required />
+          <DisabilityAccessFields value={disabilityAccess} onChange={setDisabilityAccess} required />
           <VisibilityToggles value={visibility} onChange={setVisibility} />
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">
@@ -313,6 +424,7 @@ export default function SignupPage() {
               type="checkbox"
               checked={agreedLegal}
               onChange={(e) => setAgreedLegal(e.target.checked)}
+              required
               className="mt-0.5 border-slate-300 text-gold-600 focus:ring-gold-500"
             />
             <span>

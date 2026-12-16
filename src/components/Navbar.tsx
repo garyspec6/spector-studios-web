@@ -9,6 +9,7 @@ import { isAccountBlocked } from "@/lib/account-status";
 import Logo from "@/components/Logo";
 import { createClient } from "@/lib/supabase/client";
 import { ListenNavButton, useListen } from "@/components/listen/ListenControl";
+import SiteSearch from "@/components/search/SiteSearch";
 
 type NavLink = { href: string; label: string };
 
@@ -74,7 +75,9 @@ export default function Navbar() {
       <div className="max-w-6xl mx-auto px-3 sm:px-4">
         {/* Row 1: true center logo; actions in right third */}
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2.5 sm:py-3">
-          <div className="min-w-0" aria-hidden="true" />
+          <div className="min-w-0 hidden md:flex justify-start items-center">
+            <SiteSearch variant="desktop" />
+          </div>
 
           <Link
             href="/"
@@ -152,6 +155,10 @@ export default function Navbar() {
               {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
             </button>
           </div>
+        </div>
+
+        <div className="md:hidden pb-3">
+          <SiteSearch variant="mobile" />
         </div>
 
         {/* Row 2: Phase 1 primary nav (~7 tabs) plus More */}

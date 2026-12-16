@@ -11,6 +11,7 @@ import { isSetupGap } from "@/lib/supabase/missing";
 import { loadPublicProfiles } from "@/lib/public-profiles";
 import PublicProfileDetails from "@/components/profile/PublicProfileDetails";
 import { useAuth } from "@/components/AuthProvider";
+import type { ProfileImageRow } from "@/lib/profile-photos";
 
 type RoleFilter = "all" | MemberRole;
 
@@ -21,6 +22,7 @@ export default function DirectoryPage() {
   const [error, setError] = useState<string | null>(null);
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
   const [workshopsByProfile, setWorkshopsByProfile] = useState<Record<string, string[]>>({});
+  const [photosByProfile, setPhotosByProfile] = useState<Record<string, Pick<ProfileImageRow, "kind" | "storage_path">[]>>({});
 
   useEffect(() => {
     if (!isSupabaseConfigured()) {
@@ -52,6 +54,19 @@ export default function DirectoryPage() {
       } else if (attErr && !isSetupGap(attErr)) {
         console.warn("[directory] workshop attendance", attErr.message);
       }
+      const { data: photos, error: photoErr } = await supabase
+        .from("profile_images")
+        .select("profile_id, kind, storage_path")
+        .eq("status", "approved");
+      if (!photoErr && photos) {
+        const grouped: Record<string, Pick<ProfileImageRow, "kind" | "storage_path">[]> = {};
+        for (const row of photos as { profile_id: string; kind: ProfileImageRow["kind"]; storage_path: string }[]) {
+          (grouped[row.profile_id] ||= []).push({ kind: row.kind, storage_path: row.storage_path });
+        }
+        setPhotosByProfile(grouped);
+      } else if (photoErr && !isSetupGap(photoErr)) {
+        console.warn("[directory] profile photos", photoErr.message);
+      }
       setLoading(false);
     })();
   }, []);
@@ -82,6 +97,9 @@ export default function DirectoryPage() {
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Member Directory</h1>
         <p className="text-slate-600 mb-4">
           Searchable crew directory, sorted by points. Filter by the same roles used at signup.
+          {user
+            ? " Each listing shows that member's points."
+            : " Sign in to see each member's points."}
         </p>
 
         <div className="flex flex-wrap gap-2 mb-8 items-center">
@@ -121,6 +139,7 @@ export default function DirectoryPage() {
                 <PublicProfileDetails
                   profile={p}
                   workshopNames={workshopsByProfile[p.id] || []}
+                  photos={photosByProfile[p.id] || []}
                   compact
                   viewerTier={membershipTier}
                   viewerIsAdmin={isAdmin}

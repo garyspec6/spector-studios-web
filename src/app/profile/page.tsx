@@ -13,6 +13,7 @@ import { isMissingColumn, isSetupGap } from "@/lib/supabase/missing";
 import VisibilityToggles from "@/components/profile/VisibilityToggles";
 import DemographicsFields from "@/components/profile/DemographicsFields";
 import DisabilityAccessFields from "@/components/profile/DisabilityAccessFields";
+import ProfilePhotoFields from "@/components/profile/ProfilePhotoFields";
 import MembershipStatus from "@/components/membership/MembershipStatus";
 import {
   DEFAULT_VISIBILITY,
@@ -224,6 +225,7 @@ export default function ProfilePage() {
                 <p className="text-slate-600 py-2">{profile.email || "Not listed"}</p>
                 <p className="text-xs text-slate-500">Email is managed by your account.</p>
               </div>
+              <ProfilePhotoFields userId={user.id} />
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Phone (optional)</label>
                 <input

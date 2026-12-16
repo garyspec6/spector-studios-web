@@ -11,6 +11,7 @@ import { isSetupGap } from "@/lib/supabase/missing";
 import { loadPublicProfile } from "@/lib/public-profiles";
 import PublicProfileDetails from "@/components/profile/PublicProfileDetails";
 import { useAuth } from "@/components/AuthProvider";
+import type { ProfileImageRow } from "@/lib/profile-photos";
 
 export default function PublicMemberPage() {
   const { user, isAdmin, membershipTier } = useAuth();
@@ -18,6 +19,7 @@ export default function PublicMemberPage() {
   const id = params?.id;
   const [profile, setProfile] = useState<Profile | null>(null);
   const [workshopNames, setWorkshopNames] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<Pick<ProfileImageRow, "kind" | "storage_path">[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,6 +45,16 @@ export default function PublicMemberPage() {
         else if (attErr && !isSetupGap(attErr)) {
           console.warn("[directory] workshop attendance", attErr.message);
         }
+        const { data: photoRows, error: photoErr } = await supabase
+          .from("profile_images")
+          .select("kind, storage_path")
+          .eq("profile_id", id)
+          .eq("status", "approved");
+        if (!photoErr && photoRows) {
+          setPhotos(photoRows as Pick<ProfileImageRow, "kind" | "storage_path">[]);
+        } else if (photoErr && !isSetupGap(photoErr)) {
+          console.warn("[directory] profile photos", photoErr.message);
+        }
       }
       setLoading(false);
     })();
@@ -66,6 +78,7 @@ export default function PublicMemberPage() {
             <PublicProfileDetails
               profile={profile}
               workshopNames={workshopNames}
+              photos={photos}
               viewerTier={membershipTier}
               viewerIsAdmin={isAdmin}
               viewerId={user?.id || null}

@@ -1,6 +1,7 @@
 -- Disability identity, kinds of disability, and accessibility needs on profiles.
 -- Idempotent. Safe on the live project. Does not drop tables or delete rows.
 -- Hidden values stay in profiles; public RPCs only return a field when show_* is true.
+-- Signed in directory viewers receive each member's points; anonymous callers get 0.
 -- Run after demographics-setup.sql and member-moderation-setup.sql.
 -- Re-run this file to add impact metric totals for disability and accessibility.
 -- The live site works before this file is run.
@@ -107,7 +108,10 @@ as $$
       when coalesce(p.membership_tier, 'free') in ('creator', 'industry') and p.show_availability then p.availability
       else null
     end,
-    case when coalesce(p.membership_tier, 'free') in ('creator', 'industry') then p.points else 0 end,
+    case
+      when auth.uid() is not null then coalesce(p.points, 0)
+      else 0
+    end,
     case when coalesce(p.membership_tier, 'free') in ('creator', 'industry') then p.total_verified_hours else 0 end,
     p.is_partner,
     p.is_donor,
@@ -205,7 +209,10 @@ as $$
       when coalesce(p.membership_tier, 'free') in ('creator', 'industry') and p.show_availability then p.availability
       else null
     end,
-    case when coalesce(p.membership_tier, 'free') in ('creator', 'industry') then p.points else 0 end,
+    case
+      when auth.uid() is not null then coalesce(p.points, 0)
+      else 0
+    end,
     case when coalesce(p.membership_tier, 'free') in ('creator', 'industry') then p.total_verified_hours else 0 end,
     p.is_partner,
     p.is_donor,

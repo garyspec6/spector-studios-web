@@ -26,6 +26,7 @@ import AdminEquipmentListings from "@/components/admin/AdminEquipmentListings";
 import AdminIndustryListings from "@/components/admin/AdminIndustryListings";
 import AdminImpactMetrics from "@/components/admin/AdminImpactMetrics";
 import AdminPendingProfiles from "@/components/admin/AdminPendingProfiles";
+import AdminProfilePhotos from "@/components/admin/AdminProfilePhotos";
 import AdminFunding from "@/components/admin/AdminFunding";
 import { formatRoleLabel } from "@/lib/member-roles";
 import { isSetupGap } from "@/lib/supabase/missing";
@@ -205,7 +206,7 @@ export default function AdminPage() {
               title="Approve profiles before publishing"
               desc="Directory and public-facing bios only go live after your OK."
               status="live"
-              statusNote="Same as pending profile approvals."
+              statusNote="Pending signups below. Headshots and company logos have their own approve queue."
             />
             <CapabilityCard
               icon={FileSignature}
@@ -257,6 +258,7 @@ export default function AdminPage() {
           <AdminImpactMetrics />
           <AdminWorkshopAttendance />
           <AdminEquipmentListings />
+          <AdminProfilePhotos />
           <AdminIndustryListings />
           <AdminFunding />
           <AdminPlatformSettings />

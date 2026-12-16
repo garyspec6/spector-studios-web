@@ -13,10 +13,13 @@ import {
   labelsForAccessibilityNeeds,
   labelsForDisabilityKinds,
 } from "@/lib/disability-access";
+import PublicProfilePhotos from "@/components/profile/PublicProfilePhotos";
+import type { ProfileImageRow } from "@/lib/profile-photos";
 
 export default function PublicProfileDetails({
   profile,
   workshopNames = [],
+  photos = [],
   compact = false,
   viewerTier = "free",
   viewerIsAdmin = false,
@@ -24,6 +27,7 @@ export default function PublicProfileDetails({
 }: {
   profile: Profile;
   workshopNames?: string[];
+  photos?: Pick<ProfileImageRow, "kind" | "storage_path">[];
   compact?: boolean;
   viewerTier?: string;
   viewerIsAdmin?: boolean;
@@ -32,6 +36,7 @@ export default function PublicProfileDetails({
   const listeeTier = profile.membership_tier;
   const rich = !listeeTier || listeeTier === "creator" || listeeTier === "industry";
   const featured = listeeTier === "industry";
+  const showPoints = Boolean(viewerId) || viewerIsAdmin;
   const showContacts =
     canAccess("talent_contacts", parseMembershipTier(viewerTier), viewerIsAdmin) || viewerId === profile.id;
 
@@ -46,6 +51,7 @@ export default function PublicProfileDetails({
 
   return (
     <>
+      <PublicProfilePhotos photos={photos} compact={compact} name={profile.full_name} />
       <div className="text-lg font-semibold text-slate-800">{profile.full_name || "Unnamed"}</div>
       <p className="text-slate-600 text-sm">{formatRoleLabel(profile.role)}</p>
       <WorkshopBadges names={workshopNames} />
@@ -66,7 +72,9 @@ export default function PublicProfileDetails({
           </span>
         )}
       </div>
-      {rich && <p className="text-gold-600 font-medium mt-2">{profile.points} pts</p>}
+      {showPoints && (
+        <p className="text-gold-600 font-medium mt-2">{Number(profile.points) || 0} pts</p>
+      )}
       {rich && (
         <p className="text-slate-500 text-sm mt-1">{profile.total_verified_hours}h verified</p>
       )}

@@ -5,6 +5,8 @@
 -- signup does not need a code. handle_new_user no longer trusts client
 -- is_donor / is_partner flags.
 -- Also clears the Donor badge on Scott Smith.
+-- Admins can set or clear Donor and Partner on /admin/members
+-- (admin_set_member_identity).
 -- Run after platform-settings-setup.sql and disability-access-setup.sql.
 -- Safe to run again. The live site works before this file is run (Donor and
 -- Partner stay unavailable until the RPC exists).
@@ -233,6 +235,51 @@ revoke all on function public.lookup_signup_code(text) from public;
 revoke all on function public.apply_signup_code(text) from public;
 grant execute on function public.lookup_signup_code(text) to anon, authenticated;
 grant execute on function public.apply_signup_code(text) to authenticated;
+
+create or replace function public.admin_set_member_identity(
+  p_profile_id uuid,
+  p_is_donor boolean default null,
+  p_is_partner boolean default null
+)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_donor boolean;
+  v_partner boolean;
+begin
+  if not public.current_user_is_admin() then
+    return json_build_object('success', false, 'error', 'Admin only');
+  end if;
+  if p_profile_id is null then
+    return json_build_object('success', false, 'error', 'Member not found');
+  end if;
+  if p_is_donor is null and p_is_partner is null then
+    return json_build_object('success', false, 'error', 'Choose Donor or Partner to update');
+  end if;
+  perform set_config('spector.allow_badge_update', '1', true);
+  update public.profiles
+    set
+      is_donor = case when p_is_donor is null then is_donor else p_is_donor end,
+      is_partner = case when p_is_partner is null then is_partner else p_is_partner end,
+      updated_at = now()
+    where id = p_profile_id
+    returning is_donor, is_partner into v_donor, v_partner;
+  if not found then
+    return json_build_object('success', false, 'error', 'Member not found');
+  end if;
+  return json_build_object(
+    'success', true,
+    'is_donor', v_donor,
+    'is_partner', v_partner
+  );
+end;
+$$;
+
+revoke all on function public.admin_set_member_identity(uuid, boolean, boolean) from public;
+grant execute on function public.admin_set_member_identity(uuid, boolean, boolean) to authenticated;
 
 update public.profiles
 set is_donor = false, updated_at = now()

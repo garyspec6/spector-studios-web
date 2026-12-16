@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
 import { isSetupGap } from "@/lib/supabase/missing";
 import AdminMemberDetail from "@/components/admin/AdminMemberDetail";
+import AdminMemberIdentity from "@/components/admin/AdminMemberIdentity";
 import AdminMemberActions from "@/components/admin/AdminMemberActions";
 import type { AdminMemberRecord } from "@/lib/admin-members";
 
@@ -69,6 +70,7 @@ export default function AdminMemberPage() {
         {member && (
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-6">
             <AdminMemberDetail member={member} />
+            <AdminMemberIdentity member={member} />
             <AdminMemberActions
               member={member}
               currentUserId={user.id}

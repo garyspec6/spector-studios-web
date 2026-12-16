@@ -94,6 +94,7 @@ export default function AdminProfilePhotos() {
             >
               <StoragePhoto
                 path={row.storage_path}
+                version={row.id}
                 alt=""
                 className="w-full sm:w-40 h-40 object-contain rounded-lg bg-slate-50 border border-slate-200 shrink-0"
               />

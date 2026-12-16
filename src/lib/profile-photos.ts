@@ -162,3 +162,60 @@ export function approvedByKind(rows: ProfileImageRow[]): Record<ProfilePhotoKind
     company_logo: sorted.find((row) => row.kind === "company_logo" && row.status === "approved"),
   };
 }
+
+export type PublicPhoto = Pick<ProfileImageRow, "kind" | "storage_path"> & {
+  id?: string;
+  created_at?: string;
+  profile_id?: string;
+};
+
+export function photoCacheKey(row: {
+  id?: string | null;
+  created_at?: string | null;
+  storage_path: string;
+}): string {
+  return [row.id, row.created_at, row.storage_path].filter(Boolean).join(":");
+}
+
+export function withCacheBust(url: string, version: string): string {
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.set("v", version);
+    return parsed.toString();
+  } catch {
+    return `${url}${url.includes("?") ? "&" : "?"}v=${encodeURIComponent(version)}`;
+  }
+}
+
+export function latestPublicPhotos(
+  rows: Array<Pick<ProfileImageRow, "kind" | "storage_path"> & { id?: string; created_at?: string; status?: string }>
+): PublicPhoto[] {
+  const approved = rows.filter((row) => !row.status || row.status === "approved");
+  const sorted = [...approved].sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
+  const picked: Partial<Record<ProfilePhotoKind, PublicPhoto>> = {};
+  for (const row of sorted) {
+    if (row.kind !== "headshot" && row.kind !== "company_logo") continue;
+    if (!row.storage_path || picked[row.kind]) continue;
+    picked[row.kind] = {
+      id: row.id,
+      kind: row.kind,
+      storage_path: row.storage_path,
+      created_at: row.created_at,
+    };
+  }
+  return [picked.headshot, picked.company_logo].filter((row): row is PublicPhoto => Boolean(row));
+}
+
+export function groupLatestPublicPhotos(
+  rows: Array<PublicPhoto & { profile_id: string }>
+): Record<string, PublicPhoto[]> {
+  const grouped: Record<string, PublicPhoto[]> = {};
+  for (const row of rows) {
+    (grouped[row.profile_id] ||= []).push(row);
+  }
+  const latest: Record<string, PublicPhoto[]> = {};
+  for (const [id, list] of Object.entries(grouped)) {
+    latest[id] = latestPublicPhotos(list);
+  }
+  return latest;
+}

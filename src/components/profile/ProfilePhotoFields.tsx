@@ -118,6 +118,7 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
       const path = `${userId}/${kind}/${crypto.randomUUID()}.${ext}`;
       const { error: uploadError } = await supabase.storage.from(PROFILE_PHOTO_BUCKET).upload(path, file, {
         contentType: file.type || undefined,
+        cacheControl: "0",
         upsert: false,
       });
       if (uploadError) {
@@ -194,6 +195,7 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
                   ) : current ? (
                     <StoragePhoto
                       path={current.storage_path}
+                      version={`${current.id}:${current.created_at}`}
                       alt=""
                       className={`h-20 w-20 rounded-lg border border-slate-200 bg-slate-50 ${
                         contain ? "object-contain" : "object-cover"

@@ -11,7 +11,7 @@ import { isSetupGap } from "@/lib/supabase/missing";
 import { loadPublicProfile } from "@/lib/public-profiles";
 import PublicProfileDetails from "@/components/profile/PublicProfileDetails";
 import { useAuth } from "@/components/AuthProvider";
-import type { ProfileImageRow } from "@/lib/profile-photos";
+import { latestPublicPhotos, type PublicPhoto } from "@/lib/profile-photos";
 
 export default function PublicMemberPage() {
   const { user, isAdmin, membershipTier } = useAuth();
@@ -19,7 +19,7 @@ export default function PublicMemberPage() {
   const id = params?.id;
   const [profile, setProfile] = useState<Profile | null>(null);
   const [workshopNames, setWorkshopNames] = useState<string[]>([]);
-  const [photos, setPhotos] = useState<Pick<ProfileImageRow, "kind" | "storage_path">[]>([]);
+  const [photos, setPhotos] = useState<PublicPhoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,17 +47,47 @@ export default function PublicMemberPage() {
         }
         const { data: photoRows, error: photoErr } = await supabase
           .from("profile_images")
-          .select("kind, storage_path")
+          .select("id, kind, storage_path, created_at")
           .eq("profile_id", id)
-          .eq("status", "approved");
+          .eq("status", "approved")
+          .order("created_at", { ascending: false });
         if (!photoErr && photoRows) {
-          setPhotos(photoRows as Pick<ProfileImageRow, "kind" | "storage_path">[]);
+          setPhotos(latestPublicPhotos(photoRows as PublicPhoto[]));
         } else if (photoErr && !isSetupGap(photoErr)) {
           console.warn("[directory] profile photos", photoErr.message);
         }
       }
       setLoading(false);
     })();
+
+    async function refreshPhotos() {
+      if (!id) return;
+      const client = createClient();
+      const { data: photoRows, error: photoErr } = await client
+        .from("profile_images")
+        .select("id, kind, storage_path, created_at")
+        .eq("profile_id", id)
+        .eq("status", "approved")
+        .order("created_at", { ascending: false });
+      if (!photoErr && photoRows) {
+        setPhotos(latestPublicPhotos(photoRows as PublicPhoto[]));
+      }
+    }
+
+    const onVisible = () => {
+      void refreshPhotos();
+    };
+    window.addEventListener("focus", onVisible);
+    window.addEventListener("pageshow", onVisible);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") onVisible();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("focus", onVisible);
+      window.removeEventListener("pageshow", onVisible);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, [id]);
 
   return (

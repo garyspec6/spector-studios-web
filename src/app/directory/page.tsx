@@ -11,7 +11,7 @@ import { isSetupGap } from "@/lib/supabase/missing";
 import { loadPublicProfiles } from "@/lib/public-profiles";
 import PublicProfileDetails from "@/components/profile/PublicProfileDetails";
 import { useAuth } from "@/components/AuthProvider";
-import type { ProfileImageRow } from "@/lib/profile-photos";
+import { groupLatestPublicPhotos, type PublicPhoto } from "@/lib/profile-photos";
 
 type RoleFilter = "all" | MemberRole;
 
@@ -22,7 +22,7 @@ export default function DirectoryPage() {
   const [error, setError] = useState<string | null>(null);
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
   const [workshopsByProfile, setWorkshopsByProfile] = useState<Record<string, string[]>>({});
-  const [photosByProfile, setPhotosByProfile] = useState<Record<string, Pick<ProfileImageRow, "kind" | "storage_path">[]>>({});
+  const [photosByProfile, setPhotosByProfile] = useState<Record<string, PublicPhoto[]>>({});
 
   useEffect(() => {
     if (!isSupabaseConfigured()) {
@@ -56,19 +56,51 @@ export default function DirectoryPage() {
       }
       const { data: photos, error: photoErr } = await supabase
         .from("profile_images")
-        .select("profile_id, kind, storage_path")
-        .eq("status", "approved");
+        .select("id, profile_id, kind, storage_path, created_at")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false });
       if (!photoErr && photos) {
-        const grouped: Record<string, Pick<ProfileImageRow, "kind" | "storage_path">[]> = {};
-        for (const row of photos as { profile_id: string; kind: ProfileImageRow["kind"]; storage_path: string }[]) {
-          (grouped[row.profile_id] ||= []).push({ kind: row.kind, storage_path: row.storage_path });
-        }
-        setPhotosByProfile(grouped);
+        setPhotosByProfile(
+          groupLatestPublicPhotos(
+            photos as Array<PublicPhoto & { profile_id: string }>
+          )
+        );
       } else if (photoErr && !isSetupGap(photoErr)) {
         console.warn("[directory] profile photos", photoErr.message);
       }
       setLoading(false);
     })();
+
+    async function refreshPhotos() {
+      const client = createClient();
+      const { data: photos, error: photoErr } = await client
+        .from("profile_images")
+        .select("id, profile_id, kind, storage_path, created_at")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false });
+      if (!photoErr && photos) {
+        setPhotosByProfile(
+          groupLatestPublicPhotos(
+            photos as Array<PublicPhoto & { profile_id: string }>
+          )
+        );
+      }
+    }
+
+    const onVisible = () => {
+      void refreshPhotos();
+    };
+    window.addEventListener("focus", onVisible);
+    window.addEventListener("pageshow", onVisible);
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") onVisible();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("focus", onVisible);
+      window.removeEventListener("pageshow", onVisible);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
   }, []);
 
   const filtered = useMemo(() => {

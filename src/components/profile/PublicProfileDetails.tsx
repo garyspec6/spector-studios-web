@@ -14,7 +14,7 @@ import {
   labelsForDisabilityKinds,
 } from "@/lib/disability-access";
 import PublicProfilePhotos from "@/components/profile/PublicProfilePhotos";
-import type { ProfileImageRow } from "@/lib/profile-photos";
+import type { PublicPhoto } from "@/lib/profile-photos";
 import { directoryPhone } from "@/lib/profile-visibility";
 
 export default function PublicProfileDetails({
@@ -28,7 +28,7 @@ export default function PublicProfileDetails({
 }: {
   profile: Profile;
   workshopNames?: string[];
-  photos?: Pick<ProfileImageRow, "kind" | "storage_path">[];
+  photos?: PublicPhoto[];
   compact?: boolean;
   viewerTier?: string;
   viewerIsAdmin?: boolean;

@@ -2,6 +2,7 @@
 -- Idempotent. Safe on the live project. Does not drop tables or delete rows.
 -- Hidden values stay in profiles; public RPCs only return a field when show_* is true.
 -- Run after demographics-setup.sql and member-moderation-setup.sql.
+-- Re-run this file to add impact metric totals for disability and accessibility.
 -- The live site works before this file is run.
 
 create extension if not exists "uuid-ossp";
@@ -508,3 +509,111 @@ revoke all on function public.get_admin_members(text) from public;
 revoke all on function public.get_admin_member(uuid) from public;
 grant execute on function public.get_admin_members(text) to authenticated;
 grant execute on function public.get_admin_member(uuid) to authenticated;
+
+create or replace function public.get_impact_metrics()
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_total integer;
+begin
+  if not public.current_user_is_admin() then
+    return json_build_object('error', 'Not authorized');
+  end if;
+
+  select count(*)::integer into v_total from public.profiles;
+
+  return json_build_object(
+    'total_members', v_total,
+    'age', json_build_object(
+      'under_18', (select count(*) from profiles where age_band = 'under_18'),
+      '18_24', (select count(*) from profiles where age_band = '18_24'),
+      '25_30', (select count(*) from profiles where age_band = '25_30'),
+      '31_40', (select count(*) from profiles where age_band = '31_40'),
+      '41_50', (select count(*) from profiles where age_band = '41_50'),
+      '51_plus', (select count(*) from profiles where age_band = '51_plus'),
+      'prefer_not', (select count(*) from profiles where age_band = 'prefer_not'),
+      'unanswered', (select count(*) from profiles where age_band is null)
+    ),
+    'ethnicity', json_build_object(
+      'indigenous', (select count(*) from profiles where ethnicity_backgrounds @> array['indigenous']::text[]),
+      'black', (select count(*) from profiles where ethnicity_backgrounds @> array['black']::text[]),
+      'east_asian', (select count(*) from profiles where ethnicity_backgrounds @> array['east_asian']::text[]),
+      'south_asian', (select count(*) from profiles where ethnicity_backgrounds @> array['south_asian']::text[]),
+      'southeast_asian', (select count(*) from profiles where ethnicity_backgrounds @> array['southeast_asian']::text[]),
+      'mena', (select count(*) from profiles where ethnicity_backgrounds @> array['mena']::text[]),
+      'latin_american', (select count(*) from profiles where ethnicity_backgrounds @> array['latin_american']::text[]),
+      'white', (select count(*) from profiles where ethnicity_backgrounds @> array['white']::text[]),
+      'other', (select count(*) from profiles where ethnicity_backgrounds @> array['other']::text[]),
+      'prefer_not', (select count(*) from profiles where ethnicity_backgrounds @> array['prefer_not']::text[]),
+      'unanswered', (select count(*) from profiles where ethnicity_backgrounds is null or cardinality(ethnicity_backgrounds) = 0)
+    ),
+    'gender', json_build_object(
+      'woman', (select count(*) from profiles where gender_identity = 'woman'),
+      'man', (select count(*) from profiles where gender_identity = 'man'),
+      'non_binary', (select count(*) from profiles where gender_identity = 'non_binary'),
+      'other', (select count(*) from profiles where gender_identity = 'other'),
+      'prefer_not', (select count(*) from profiles where gender_identity = 'prefer_not'),
+      'unanswered', (select count(*) from profiles where gender_identity is null)
+    ),
+    'newcomer', json_build_object(
+      'yes', (select count(*) from profiles where newcomer_status = 'yes'),
+      'no', (select count(*) from profiles where newcomer_status = 'no'),
+      'prefer_not', (select count(*) from profiles where newcomer_status = 'prefer_not'),
+      'unanswered', (select count(*) from profiles where newcomer_status is null)
+    ),
+    'business_owner', json_build_object(
+      'yes', (select count(*) from profiles where business_owner_status = 'yes'),
+      'no', (select count(*) from profiles where business_owner_status = 'no'),
+      'prefer_not', (select count(*) from profiles where business_owner_status = 'prefer_not'),
+      'unanswered', (select count(*) from profiles where business_owner_status is null)
+    ),
+    'identifies_as_disabled', json_build_object(
+      'yes', (select count(*) from profiles where identifies_as_disabled = 'yes'),
+      'no', (select count(*) from profiles where identifies_as_disabled = 'no'),
+      'prefer_not', (select count(*) from profiles where identifies_as_disabled = 'prefer_not'),
+      'unanswered', (select count(*) from profiles where identifies_as_disabled is null)
+    ),
+    'disability_kinds', json_build_object(
+      'mobility', (select count(*) from profiles where disability_kinds @> array['mobility']::text[]),
+      'vision', (select count(*) from profiles where disability_kinds @> array['vision']::text[]),
+      'hearing', (select count(*) from profiles where disability_kinds @> array['hearing']::text[]),
+      'speech', (select count(*) from profiles where disability_kinds @> array['speech']::text[]),
+      'cognitive', (select count(*) from profiles where disability_kinds @> array['cognitive']::text[]),
+      'mental_health', (select count(*) from profiles where disability_kinds @> array['mental_health']::text[]),
+      'chronic_illness', (select count(*) from profiles where disability_kinds @> array['chronic_illness']::text[]),
+      'neurodivergent', (select count(*) from profiles where disability_kinds @> array['neurodivergent']::text[]),
+      'other', (select count(*) from profiles where disability_kinds @> array['other']::text[]),
+      'prefer_not', (select count(*) from profiles where disability_kinds @> array['prefer_not']::text[]),
+      'unanswered', (
+        select count(*) from profiles
+        where identifies_as_disabled = 'yes'
+          and (disability_kinds is null or cardinality(disability_kinds) = 0)
+      )
+    ),
+    'accessibility_needs', json_build_object(
+      'captions', (select count(*) from profiles where accessibility_needs @> array['captions']::text[]),
+      'sign_language', (select count(*) from profiles where accessibility_needs @> array['sign_language']::text[]),
+      'audio_description', (select count(*) from profiles where accessibility_needs @> array['audio_description']::text[]),
+      'step_free', (select count(*) from profiles where accessibility_needs @> array['step_free']::text[]),
+      'rest_breaks', (select count(*) from profiles where accessibility_needs @> array['rest_breaks']::text[]),
+      'quiet_space', (select count(*) from profiles where accessibility_needs @> array['quiet_space']::text[]),
+      'large_print', (select count(*) from profiles where accessibility_needs @> array['large_print']::text[]),
+      'flexible_schedule', (select count(*) from profiles where accessibility_needs @> array['flexible_schedule']::text[]),
+      'support_person', (select count(*) from profiles where accessibility_needs @> array['support_person']::text[]),
+      'none', (select count(*) from profiles where accessibility_needs @> array['none']::text[]),
+      'other', (select count(*) from profiles where accessibility_needs @> array['other']::text[]),
+      'prefer_not', (select count(*) from profiles where accessibility_needs @> array['prefer_not']::text[]),
+      'unanswered', (
+        select count(*) from profiles
+        where accessibility_needs is null or cardinality(accessibility_needs) = 0
+      )
+    )
+  );
+end;
+$$;
+
+revoke all on function public.get_impact_metrics() from public;
+grant execute on function public.get_impact_metrics() to authenticated;

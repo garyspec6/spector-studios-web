@@ -210,4 +210,7 @@ export type ImpactMetrics = {
   gender: Record<string, number>;
   newcomer: Record<string, number>;
   business_owner: Record<string, number>;
+  identifies_as_disabled?: Record<string, number>;
+  disability_kinds?: Record<string, number>;
+  accessibility_needs?: Record<string, number>;
 };

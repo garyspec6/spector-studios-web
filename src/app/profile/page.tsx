@@ -137,6 +137,7 @@ export default function ProfilePage() {
     setSaving(true);
     try {
       const supabase = createClient();
+      const accessPayload = disabilityAccessPayload(disabilityAccess);
       const payload: Record<string, unknown> = {
         full_name: fullName || null,
         role,
@@ -150,7 +151,7 @@ export default function ProfilePage() {
         is_donor: isDonor,
         ...visibility,
         ...(demoStarted ? demographicsPayload(demographics) : {}),
-        ...(accessStarted ? disabilityAccessPayload(disabilityAccess) : {}),
+        ...(accessStarted ? accessPayload : {}),
         updated_at: new Date().toISOString(),
       };
       let { error } = await supabase.from("profiles").update(payload).eq("id", user.id);
@@ -158,9 +159,17 @@ export default function ProfilePage() {
         const fallback = { ...payload };
         for (const key of VISIBILITY_SAVE_KEYS) delete fallback[key];
         for (const key of Object.keys(demographicsPayload(demographics))) delete fallback[key];
-        for (const key of Object.keys(disabilityAccessPayload(disabilityAccess))) delete fallback[key];
+        for (const key of Object.keys(accessPayload)) delete fallback[key];
         const retry = await supabase.from("profiles").update(fallback).eq("id", user.id);
         error = retry.error;
+        if (!retry.error && accessStarted) {
+          const extra = await supabase.from("profiles").update(accessPayload).eq("id", user.id);
+          if (extra.error) {
+            if (!isMissingColumn(extra.error)) error = extra.error;
+          } else {
+            Object.assign(payload, accessPayload);
+          }
+        }
       }
       if (error) throw error;
       setProfile((p) =>

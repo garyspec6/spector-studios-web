@@ -11,6 +11,11 @@ import {
   YES_NO_PREFER,
   type ImpactMetrics,
 } from "@/lib/demographics";
+import {
+  ACCESSIBILITY_NEEDS,
+  DISABLED_IDENTITY,
+  DISABILITY_KINDS,
+} from "@/lib/disability-access";
 
 function countMap(values: { value: string; label: string }[], data: Record<string, number> | undefined) {
   const rows = values.map((item) => ({
@@ -35,6 +40,9 @@ function downloadCsv(metrics: ImpactMetrics) {
     ["gender", countMap([...GENDER_OPTIONS], metrics.gender)],
     ["newcomer", countMap([...YES_NO_PREFER], metrics.newcomer)],
     ["business_owner", countMap([...YES_NO_PREFER], metrics.business_owner)],
+    ["identifies_as_disabled", countMap([...DISABLED_IDENTITY], metrics.identifies_as_disabled)],
+    ["disability_kinds", countMap([...DISABILITY_KINDS], metrics.disability_kinds)],
+    ["accessibility_needs", countMap([...ACCESSIBILITY_NEEDS], metrics.accessibility_needs)],
   ];
   for (const [metric, rows] of blocks) {
     for (const row of rows) {
@@ -137,7 +145,25 @@ export default function AdminImpactMetrics() {
               title="Small business owner or freelancer owner"
               rows={countMap([...YES_NO_PREFER], metrics.business_owner)}
             />
+            <Counts
+              title="Identifies as disabled"
+              rows={countMap([...DISABLED_IDENTITY], metrics.identifies_as_disabled)}
+            />
+            <Counts
+              title="Kind of disability"
+              rows={countMap([...DISABILITY_KINDS], metrics.disability_kinds)}
+            />
+            <Counts
+              title="Accessibility needs"
+              rows={countMap([...ACCESSIBILITY_NEEDS], metrics.accessibility_needs)}
+            />
           </div>
+          {!metrics.identifies_as_disabled ? (
+            <p className="text-slate-600 text-sm mt-4">
+              Re-run disability-access-setup.sql in the Supabase SQL Editor to load disability and
+              accessibility totals.
+            </p>
+          ) : null}
           <button
             type="button"
             onClick={() => downloadCsv(metrics)}

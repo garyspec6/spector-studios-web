@@ -28,7 +28,7 @@ export default function PhotoCropDialog({
   const [zoom, setZoom] = useState(1);
   const [pixels, setPixels] = useState<PixelCrop | null>(null);
   const [naturalAspect, setNaturalAspect] = useState(1);
-  const [logoFrame, setLogoFrame] = useState<LogoFrame>("original");
+  const [logoFrame, setLogoFrame] = useState<LogoFrame>("square");
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -98,7 +98,7 @@ export default function PhotoCropDialog({
           <p className="text-sm text-slate-600 mt-1 leading-relaxed">
             {kind === "headshot"
               ? "Drag to pan. Use the slider or pinch to zoom. The crop is square so it fits the directory."
-              : "Pick a frame, then drag to pan and zoom. Use a shape that fits your logo."}
+              : "Square is the default so it fits the directory. You can also pick original or wide, then drag to pan and zoom."}
           </p>
         </div>
 
@@ -123,8 +123,8 @@ export default function PhotoCropDialog({
             <div className="flex flex-wrap gap-2">
               {(
                 [
-                  { id: "original", label: "Original" },
                   { id: "square", label: "Square" },
+                  { id: "original", label: "Original" },
                   { id: "wide", label: "Wide" },
                 ] as const
               ).map((frame) => (

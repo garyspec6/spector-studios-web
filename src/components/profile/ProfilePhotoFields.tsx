@@ -24,6 +24,7 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
   const [busyKind, setBusyKind] = useState<ProfilePhotoKind | null>(null);
   const [previews, setPreviews] = useState<Partial<Record<ProfilePhotoKind, string>>>({});
   const [crop, setCrop] = useState<{ kind: ProfilePhotoKind; url: string } | null>(null);
+  const [openingKind, setOpeningKind] = useState<ProfilePhotoKind | null>(null);
   const objectUrls = useRef<string[]>([]);
 
   async function load() {
@@ -53,6 +54,10 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
+  function openCrop(kind: ProfilePhotoKind, url: string) {
+    setCrop({ kind, url });
+  }
+
   async function onFile(kind: ProfilePhotoKind, file: File | null) {
     if (!file) return;
     setError(null);
@@ -61,9 +66,41 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
       await assertProfilePhoto(file);
       const url = URL.createObjectURL(file);
       objectUrls.current.push(url);
-      setCrop({ kind, url });
+      openCrop(kind, url);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not read that photo.");
+    }
+  }
+
+  async function adjustExisting(kind: ProfilePhotoKind, path: string | null, previewUrl?: string) {
+    if (!path && previewUrl) {
+      setError(null);
+      setMessage(null);
+      openCrop(kind, previewUrl);
+      return;
+    }
+    if (!path) return;
+    setError(null);
+    setMessage(null);
+    setOpeningKind(kind);
+    try {
+      const supabase = createClient();
+      const { data, error: downloadError } = await supabase.storage.from(PROFILE_PHOTO_BUCKET).download(path);
+      if (downloadError) {
+        if (isSetupGap(downloadError) || /bucket|not found/i.test(downloadError.message)) {
+          throw new Error(
+            "Profile photos are setting up. Run profile-photos-setup.sql in the Supabase SQL Editor, then refresh."
+          );
+        }
+        throw new Error(downloadError.message);
+      }
+      const url = URL.createObjectURL(data);
+      objectUrls.current.push(url);
+      openCrop(kind, url);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not open that photo.");
+    } finally {
+      setOpeningKind(null);
     }
   }
 
@@ -105,7 +142,7 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
       }
       const result = data as { success?: boolean; error?: string };
       if (!result?.success) throw new Error(result?.error || "Could not save that photo.");
-      setMessage("Uploaded. An admin will review it before it appears on your public profile.");
+      setMessage("Sent for review. It will replace the live photo after an admin approves it.");
       await load();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not upload that photo.");
@@ -120,10 +157,10 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
     <fieldset className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 space-y-4">
       <legend className="text-sm font-medium text-slate-800 px-1">Profile photos</legend>
       <p className="text-xs text-slate-500 leading-relaxed">
-        Upload a headshot, a company logo, or both. After you choose a file, zoom, pan, and crop it
-        before it is sent. Headshots use a square crop. Logos can use original, square, or wide.
-        JPG, PNG, or WebP. 5 MB or smaller, and no more than 4096 pixels on a side. Admin approval is
-        required before either appears in the directory.
+        Upload a headshot, a company logo, or both. Crop to a square before the first upload, and use
+        Adjust crop later to reframe a photo that is already on your profile. Logos can also use
+        original or wide. JPG, PNG, or WebP. 5 MB or smaller, and no more than 4096 pixels on a side.
+        A new crop is sent for admin review before it appears in the directory.
       </p>
       {setupRequired ? (
         <p className="text-sm text-slate-600">
@@ -160,22 +197,36 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
                   ) : (
                     <div className="h-20 w-20 rounded-lg bg-slate-100 border border-slate-200" aria-hidden />
                   )}
-                  <label className="text-sm font-medium text-gold-800 cursor-pointer">
-                    <span className="underline">
-                      {busyKind === slot.value ? "Uploading..." : "Choose file"}
-                    </span>
-                    <input
-                      type="file"
-                      accept={PROFILE_PHOTO_ACCEPT}
-                      className="sr-only"
-                      disabled={!!busyKind || !!crop}
-                      onChange={(event) => {
-                        const file = event.target.files?.[0] || null;
-                        event.target.value = "";
-                        void onFile(slot.value, file);
-                      }}
-                    />
-                  </label>
+                  <div className="flex flex-col items-start gap-2">
+                    <label className="text-sm font-medium text-gold-800 cursor-pointer">
+                      <span className="underline">
+                        {busyKind === slot.value ? "Uploading..." : current || preview ? "Replace file" : "Choose file"}
+                      </span>
+                      <input
+                        type="file"
+                        accept={PROFILE_PHOTO_ACCEPT}
+                        className="sr-only"
+                        disabled={!!busyKind || !!crop || !!openingKind}
+                        onChange={(event) => {
+                          const file = event.target.files?.[0] || null;
+                          event.target.value = "";
+                          void onFile(slot.value, file);
+                        }}
+                      />
+                    </label>
+                    {(preview || current) && (
+                      <button
+                        type="button"
+                        disabled={!!busyKind || !!crop || !!openingKind}
+                        onClick={() =>
+                          void adjustExisting(slot.value, current?.storage_path || null, preview)
+                        }
+                        className="text-sm font-medium text-gold-800 underline disabled:opacity-60"
+                      >
+                        {openingKind === slot.value ? "Opening..." : "Adjust crop"}
+                      </button>
+                    )}
+                  </div>
                 </div>
                 {current && (
                   <p className="text-xs text-slate-600 mt-2 leading-relaxed">

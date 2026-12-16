@@ -49,6 +49,13 @@ export default function PrivacyPage() {
             other members.
           </li>
           <li>
+            <strong>Disability and accessibility:</strong> whether you identify as a person with a
+            disability, what kind, and accessibility needs for training or production. Prefer not to
+            answer is a valid answer. These stay off your public profile unless you turn on Show on
+            my profile for that section. Hidden answers are not shown to other members. Admins can
+            see them to plan access.
+          </li>
+          <li>
             <strong>Payments (when enabled):</strong> billing details processed by our payment
             provider; we do not store full card numbers on our servers.
           </li>

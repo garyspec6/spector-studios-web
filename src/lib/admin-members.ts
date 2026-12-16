@@ -7,6 +7,11 @@ import {
   labelForYesNoPrefer,
   labelsForEthnicity,
 } from "@/lib/demographics";
+import {
+  labelForDisabledIdentity,
+  labelsForAccessibilityNeeds,
+  labelsForDisabilityKinds,
+} from "@/lib/disability-access";
 
 export type AdminMemberRecord = {
   id: string;
@@ -33,6 +38,11 @@ export type AdminMemberRecord = {
   gender_other: string | null;
   newcomer_status: string | null;
   business_owner_status: string | null;
+  identifies_as_disabled?: string | null;
+  disability_kinds?: string[] | null;
+  disability_other?: string | null;
+  accessibility_needs?: string[] | null;
+  accessibility_other?: string | null;
 };
 
 export function formatWhen(value: string | null | undefined): string {
@@ -75,6 +85,24 @@ export function adminMemberRows(member: AdminMemberRecord): { label: string; val
     {
       label: "Small business owner or freelancer owner",
       value: labelForYesNoPrefer(member.business_owner_status) || "Not answered yet",
+    },
+    {
+      label: "Identifies as disabled",
+      value: labelForDisabledIdentity(member.identifies_as_disabled) || "Not answered yet",
+    },
+    {
+      label: "Kind of disability",
+      value: (() => {
+        const kinds = labelsForDisabilityKinds(member.disability_kinds, member.disability_other);
+        return kinds.length ? kinds.join(", ") : "Not answered yet";
+      })(),
+    },
+    {
+      label: "Accessibility needs",
+      value: (() => {
+        const needs = labelsForAccessibilityNeeds(member.accessibility_needs, member.accessibility_other);
+        return needs.length ? needs.join(", ") : "Not answered yet";
+      })(),
     },
   ];
 }

@@ -11,6 +11,7 @@ import { MEMBER_ROLE_GROUPS, PRODUCTIONHUB_DIRECTORY_URL } from "@/lib/member-ro
 import Logo from "@/components/Logo";
 import VisibilityToggles from "@/components/profile/VisibilityToggles";
 import DemographicsFields from "@/components/profile/DemographicsFields";
+import DisabilityAccessFields from "@/components/profile/DisabilityAccessFields";
 import TierPicker from "@/components/membership/TierPicker";
 import { DEFAULT_VISIBILITY, type ProfileVisibility } from "@/lib/profile-visibility";
 import {
@@ -19,6 +20,12 @@ import {
   validateDemographics,
   type DemographicsAnswers,
 } from "@/lib/demographics";
+import {
+  DEFAULT_DISABILITY_ACCESS,
+  disabilityAccessPayload,
+  validateDisabilityAccess,
+  type DisabilityAccessAnswers,
+} from "@/lib/disability-access";
 import {
   isPaidMembershipTier,
   parseMembershipTier,
@@ -46,6 +53,9 @@ export default function SignupPage() {
   const [agreedLegal, setAgreedLegal] = useState(false);
   const [visibility, setVisibility] = useState<ProfileVisibility>({ ...DEFAULT_VISIBILITY });
   const [demographics, setDemographics] = useState<DemographicsAnswers>({ ...DEFAULT_DEMOGRAPHICS });
+  const [disabilityAccess, setDisabilityAccess] = useState<DisabilityAccessAnswers>({
+    ...DEFAULT_DISABILITY_ACCESS,
+  });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [checkEmail, setCheckEmail] = useState(false);
@@ -67,6 +77,11 @@ export default function SignupPage() {
       setError(demoError);
       return;
     }
+    const accessError = validateDisabilityAccess(disabilityAccess);
+    if (accessError) {
+      setError(accessError);
+      return;
+    }
 
     if (!agreedLegal) {
       setError("Please agree to the Privacy Policy and Terms and Conditions before you create an account.");
@@ -82,6 +97,7 @@ export default function SignupPage() {
     try {
       const supabase = createClient();
       const demoPayload = demographicsPayload(demographics);
+      const accessPayload = disabilityAccessPayload(disabilityAccess);
       const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email,
         password,
@@ -98,6 +114,7 @@ export default function SignupPage() {
             intended_membership_tier: chosenTier,
             ...visibility,
             ...demoPayload,
+            ...accessPayload,
           },
         },
       });
@@ -106,6 +123,7 @@ export default function SignupPage() {
         const extras: Record<string, unknown> = {
           ...visibility,
           ...demoPayload,
+          ...accessPayload,
           accepted_legal_at: new Date().toISOString(),
         };
         const trimmedPortfolio = portfolioUrl.trim();
@@ -259,6 +277,7 @@ export default function SignupPage() {
           </div>
           <TierPicker value={chosenTier} onChange={setChosenTier} />
           <DemographicsFields value={demographics} onChange={setDemographics} />
+          <DisabilityAccessFields value={disabilityAccess} onChange={setDisabilityAccess} />
           <VisibilityToggles value={visibility} onChange={setVisibility} />
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">

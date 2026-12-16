@@ -12,6 +12,7 @@ import { uniqueWorkshopNames } from "@/lib/workshop-attendance";
 import { isMissingColumn, isSetupGap } from "@/lib/supabase/missing";
 import VisibilityToggles from "@/components/profile/VisibilityToggles";
 import DemographicsFields from "@/components/profile/DemographicsFields";
+import DisabilityAccessFields from "@/components/profile/DisabilityAccessFields";
 import MembershipStatus from "@/components/membership/MembershipStatus";
 import {
   DEFAULT_VISIBILITY,
@@ -27,6 +28,14 @@ import {
   validateDemographics,
   type DemographicsAnswers,
 } from "@/lib/demographics";
+import {
+  DEFAULT_DISABILITY_ACCESS,
+  disabilityAccessComplete,
+  disabilityAccessFromUnknown,
+  disabilityAccessPayload,
+  validateDisabilityAccess,
+  type DisabilityAccessAnswers,
+} from "@/lib/disability-access";
 
 export default function ProfilePage() {
   const { user, loading } = useAuth();
@@ -43,6 +52,9 @@ export default function ProfilePage() {
   const [availability, setAvailability] = useState("");
   const [visibility, setVisibility] = useState<ProfileVisibility>({ ...DEFAULT_VISIBILITY });
   const [demographics, setDemographics] = useState<DemographicsAnswers>({ ...DEFAULT_DEMOGRAPHICS });
+  const [disabilityAccess, setDisabilityAccess] = useState<DisabilityAccessAnswers>({
+    ...DEFAULT_DISABILITY_ACCESS,
+  });
   const [demoPrompt, setDemoPrompt] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -76,8 +88,10 @@ export default function ProfilePage() {
             setAvailability((data as Profile).availability || "");
             setVisibility(visibilityFromUnknown(data as Record<string, unknown>));
             const demo = demographicsFromUnknown(data as Record<string, unknown>);
+            const access = disabilityAccessFromUnknown(data as Record<string, unknown>);
             setDemographics(demo);
-            setDemoPrompt(!demographicsComplete(demo));
+            setDisabilityAccess(access);
+            setDemoPrompt(!demographicsComplete(demo) || !disabilityAccessComplete(access));
           }
         });
       supabase
@@ -102,10 +116,21 @@ export default function ProfilePage() {
       !!demographics.gender_identity ||
       !!demographics.newcomer_status ||
       !!demographics.business_owner_status;
+    const accessStarted =
+      !!disabilityAccess.identifies_as_disabled ||
+      disabilityAccess.disability_kinds.length > 0 ||
+      disabilityAccess.accessibility_needs.length > 0;
     if (demoStarted) {
       const demoError = validateDemographics(demographics);
       if (demoError) {
         setMessage({ type: "error", text: demoError });
+        return;
+      }
+    }
+    if (accessStarted) {
+      const accessError = validateDisabilityAccess(disabilityAccess);
+      if (accessError) {
+        setMessage({ type: "error", text: accessError });
         return;
       }
     }
@@ -125,6 +150,7 @@ export default function ProfilePage() {
         is_donor: isDonor,
         ...visibility,
         ...(demoStarted ? demographicsPayload(demographics) : {}),
+        ...(accessStarted ? disabilityAccessPayload(disabilityAccess) : {}),
         updated_at: new Date().toISOString(),
       };
       let { error } = await supabase.from("profiles").update(payload).eq("id", user.id);
@@ -132,6 +158,7 @@ export default function ProfilePage() {
         const fallback = { ...payload };
         for (const key of VISIBILITY_SAVE_KEYS) delete fallback[key];
         for (const key of Object.keys(demographicsPayload(demographics))) delete fallback[key];
+        for (const key of Object.keys(disabilityAccessPayload(disabilityAccess))) delete fallback[key];
         const retry = await supabase.from("profiles").update(fallback).eq("id", user.id);
         error = retry.error;
       }
@@ -145,7 +172,7 @@ export default function ProfilePage() {
             }
           : null
       );
-      setDemoPrompt(!demographicsComplete(demographics));
+      setDemoPrompt(!demographicsComplete(demographics) || !disabilityAccessComplete(disabilityAccess));
       setMessage({ type: "success", text: "Profile saved." });
     } catch (err: unknown) {
       setMessage({ type: "error", text: err instanceof Error ? err.message : "Failed to save" });
@@ -167,9 +194,8 @@ export default function ProfilePage() {
               <div className="rounded-xl border border-gold-200 bg-gold-50 p-5">
                 <p className="text-cloud-dusk font-semibold">One more step</p>
                 <p className="text-slate-600 text-sm mt-1 leading-relaxed">
-                  Add age, ethnicity or background, gender, newcomer status, and whether you run your
-                  own business. Prefer not to specify is a full answer. Used for anonymous program
-                  reporting.
+                  Add impact reporting, disability, and accessibility needs. Prefer not to answer is a
+                  full answer. Showing any of it on your public profile is optional.
                 </p>
               </div>
             )}
@@ -310,6 +336,7 @@ export default function ProfilePage() {
               </div>
               <VisibilityToggles value={visibility} onChange={setVisibility} />
               <DemographicsFields value={demographics} onChange={setDemographics} />
+              <DisabilityAccessFields value={disabilityAccess} onChange={setDisabilityAccess} />
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-6">

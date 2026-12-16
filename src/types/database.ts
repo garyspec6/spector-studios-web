@@ -44,6 +44,13 @@ export interface Profile {
   show_gender?: boolean;
   show_newcomer?: boolean;
   show_business_owner?: boolean;
+  identifies_as_disabled?: string | null;
+  disability_kinds?: string[] | null;
+  disability_other?: string | null;
+  show_disability?: boolean;
+  accessibility_needs?: string[] | null;
+  accessibility_other?: string | null;
+  show_accessibility_needs?: boolean;
   accepted_legal_at?: string | null;
   is_approved: boolean;
   account_status?: "pending" | "approved" | "rejected" | "suspended" | null;

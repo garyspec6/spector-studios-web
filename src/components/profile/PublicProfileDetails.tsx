@@ -8,6 +8,11 @@ import {
   labelForYesNoPrefer,
   labelsForEthnicity,
 } from "@/lib/demographics";
+import {
+  labelForDisabledIdentity,
+  labelsForAccessibilityNeeds,
+  labelsForDisabilityKinds,
+} from "@/lib/disability-access";
 
 export default function PublicProfileDetails({
   profile,
@@ -35,6 +40,9 @@ export default function PublicProfileDetails({
   const genderLabel = labelForGender(profile.gender_identity, profile.gender_other);
   const newcomerLabel = labelForYesNoPrefer(profile.newcomer_status);
   const ownerLabel = labelForYesNoPrefer(profile.business_owner_status);
+  const disabledLabel = labelForDisabledIdentity(profile.identifies_as_disabled);
+  const disabilityKinds = labelsForDisabilityKinds(profile.disability_kinds, profile.disability_other);
+  const accessNeeds = labelsForAccessibilityNeeds(profile.accessibility_needs, profile.accessibility_other);
 
   return (
     <>
@@ -91,13 +99,23 @@ export default function PublicProfileDetails({
           Social link
         </a>
       )}
-      {(ageLabel || ethnicity.length > 0 || genderLabel || newcomerLabel || ownerLabel) && (
+      {(ageLabel ||
+        ethnicity.length > 0 ||
+        genderLabel ||
+        newcomerLabel ||
+        ownerLabel ||
+        disabledLabel ||
+        disabilityKinds.length > 0 ||
+        accessNeeds.length > 0) && (
         <div className="mt-3 text-xs text-slate-500 space-y-1">
           {ageLabel && <p>Age: {ageLabel}</p>}
           {ethnicity.length > 0 && <p>Background: {ethnicity.join(", ")}</p>}
           {genderLabel && <p>Gender: {genderLabel}</p>}
           {newcomerLabel && <p>Newcomer to Canada: {newcomerLabel}</p>}
           {ownerLabel && <p>Small business owner: {ownerLabel}</p>}
+          {disabledLabel && <p>Disability: {disabledLabel}</p>}
+          {disabilityKinds.length > 0 && <p>Kind of disability: {disabilityKinds.join(", ")}</p>}
+          {accessNeeds.length > 0 && <p>Accessibility needs: {accessNeeds.join(", ")}</p>}
         </div>
       )}
     </>

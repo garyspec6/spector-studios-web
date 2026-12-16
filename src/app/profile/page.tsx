@@ -246,7 +246,7 @@ export default function ProfilePage() {
                 </p>
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Cast or crew role</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1">Cast or Crew Role</label>
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value as MemberRole)}
@@ -328,7 +328,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <label htmlFor="socialUrl" className="block text-sm font-medium text-slate-700 mb-1">
-                  Social link
+                  Social Link
                 </label>
                 <input
                   id="socialUrl"

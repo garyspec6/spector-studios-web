@@ -186,31 +186,31 @@ export default function FundingBoard() {
           label="Region"
           value={region}
           onChange={setRegion}
-          options={[{ value: "all", label: "All regions" }, ...FUNDING_REGIONS]}
+          options={[{ value: "all", label: "All Regions" }, ...FUNDING_REGIONS]}
         />
         <Select
           label="Funder"
           value={funder}
           onChange={setFunder}
-          options={[{ value: "all", label: "All funders" }, ...funders.map((f) => ({ value: f, label: f }))]}
+          options={[{ value: "all", label: "All Funders" }, ...funders.map((f) => ({ value: f, label: f }))]}
         />
         <Select
           label="Type"
           value={type}
           onChange={setType}
-          options={[{ value: "all", label: "All types" }, ...FUNDING_TYPES]}
+          options={[{ value: "all", label: "All Types" }, ...FUNDING_TYPES]}
         />
         <Select
           label="Eligibility"
           value={stage}
           onChange={setStage}
-          options={[{ value: "all", label: "All stages" }, ...CAREER_STAGES.filter((s) => s.value !== "all")]}
+          options={[{ value: "all", label: "All Stages" }, ...CAREER_STAGES.filter((s) => s.value !== "all")]}
         />
         <Select
           label="Status"
           value={status}
           onChange={setStatus}
-          options={[{ value: "all", label: "All statuses" }, ...FUNDING_STATUSES]}
+          options={[{ value: "all", label: "All Statuses" }, ...FUNDING_STATUSES]}
         />
         <Select
           label="Sort"
@@ -218,7 +218,7 @@ export default function FundingBoard() {
           onChange={(v) => setSort(v as SortKey)}
           options={[
             { value: "deadline", label: "Deadline" },
-            { value: "opening", label: "Opening date" },
+            { value: "opening", label: "Opening Date" },
             { value: "amount", label: "Amount" },
             { value: "title", label: "Title" },
           ]}

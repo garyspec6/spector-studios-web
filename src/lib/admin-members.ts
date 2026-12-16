@@ -62,43 +62,43 @@ export function adminMemberRows(member: AdminMemberRecord): { label: string; val
     { label: "Role", value: formatRoleLabel(member.role) },
     { label: "Bio", value: member.bio || "Not listed" },
     { label: "Portfolio", value: member.demo_reel_url || "Not listed" },
-    { label: "Social link", value: member.social_url || "Not listed" },
+    { label: "Social Link", value: member.social_url || "Not listed" },
     { label: "Availability", value: member.availability || "Not listed" },
     { label: "Tier", value: membershipLabel(member.membership_tier) },
-    { label: "Signup date", value: formatWhen(member.created_at) },
-    { label: "Consent timestamp", value: formatWhen(member.accepted_legal_at) },
+    { label: "Signup Date", value: formatWhen(member.created_at) },
+    { label: "Consent Timestamp", value: formatWhen(member.accepted_legal_at) },
     {
-      label: "Account status",
+      label: "Account Status",
       value: accountStatusLabel(parseAccountStatus(member.account_status, member.is_approved)),
     },
     {
-      label: "Status note",
+      label: "Status Note",
       value: member.account_status_reason || "None",
     },
-    { label: "Age band", value: labelForAge(member.age_band) || "Not answered yet" },
-    { label: "Ethnicity or background", value: ethnicity.length ? ethnicity.join(", ") : "Not answered yet" },
+    { label: "Age Band", value: labelForAge(member.age_band) || "Not answered yet" },
+    { label: "Ethnicity or Background", value: ethnicity.length ? ethnicity.join(", ") : "Not answered yet" },
     { label: "Gender", value: labelForGender(member.gender_identity, member.gender_other) || "Not answered yet" },
     {
       label: "Newcomer to Canada",
       value: labelForYesNoPrefer(member.newcomer_status) || "Not answered yet",
     },
     {
-      label: "Small business owner or freelancer owner",
+      label: "Small Business Owner or Freelancer Owner",
       value: labelForYesNoPrefer(member.business_owner_status) || "Not answered yet",
     },
     {
-      label: "Identifies as disabled",
+      label: "Identifies as Disabled",
       value: labelForDisabledIdentity(member.identifies_as_disabled) || "Not answered yet",
     },
     {
-      label: "Kind of disability",
+      label: "Kind of Disability",
       value: (() => {
         const kinds = labelsForDisabilityKinds(member.disability_kinds, member.disability_other);
         return kinds.length ? kinds.join(", ") : "Not answered yet";
       })(),
     },
     {
-      label: "Accessibility needs",
+      label: "Accessibility Needs",
       value: (() => {
         const needs = labelsForAccessibilityNeeds(member.accessibility_needs, member.accessibility_other);
         return needs.length ? needs.join(", ") : "Not answered yet";

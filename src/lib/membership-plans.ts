@@ -117,7 +117,7 @@ export const TIER_DETAILS: Record<
       "Post jobs",
       "Access talent contacts in the directory",
       "Post equipment vendor listings",
-      "Featured company listing",
+      "Featured Company Listing",
     ],
   },
 };

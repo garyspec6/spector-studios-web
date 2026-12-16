@@ -23,8 +23,8 @@ type TabId =
 
 const tabs: { id: TabId; label: string; icon: typeof BookOpen }[] = [
   { id: "blog", label: "Blog", icon: BookOpen },
-  { id: "facebook", label: "Facebook group", icon: Facebook },
-  { id: "video-hub", label: "Video hub", icon: Video },
+  { id: "facebook", label: "Facebook Group", icon: Facebook },
+  { id: "video-hub", label: "Video Hub", icon: Video },
   { id: "discussions", label: "Discussions", icon: MessageCircle },
   { id: "aoda", label: "AODA Training", icon: Accessibility },
   { id: "actsafe", label: "Motion Picture Safety (Actsafe)", icon: HardHat },
@@ -104,7 +104,7 @@ export default function CommunityPage() {
 
           {active === "facebook" && (
             <section>
-              <h2 className="text-xl font-semibold text-slate-800 mb-3">Facebook group</h2>
+              <h2 className="text-xl font-semibold text-slate-800 mb-3">Facebook Group</h2>
               <p className="text-slate-600 mb-4">
                 Connect with other members, ask quick questions, and share opportunities.
               </p>
@@ -115,7 +115,7 @@ export default function CommunityPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 text-gold-600 font-medium hover:text-gold-700"
                 >
-                  Open Facebook group
+                  Open Facebook Group
                   <ExternalLink className="w-4 h-4" />
                 </a>
               ) : (
@@ -133,7 +133,7 @@ export default function CommunityPage() {
 
           {active === "video-hub" && (
             <section>
-              <h2 className="text-xl font-semibold text-slate-800 mb-3">Video hub</h2>
+              <h2 className="text-xl font-semibold text-slate-800 mb-3">Video Hub</h2>
               <p className="text-slate-600 mb-4">
                 Curated training clips, guest talks, and set etiquette refreshes in one place.
               </p>

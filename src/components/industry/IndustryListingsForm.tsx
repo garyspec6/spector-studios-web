@@ -134,7 +134,7 @@ export default function IndustryListingsForm() {
               {approved.map((item) => (
                 <li key={item.id} className="rounded-xl border border-slate-200 bg-white p-4">
                   <p className="text-xs uppercase tracking-wide text-gold-800">
-                    {item.kind === "company" ? "Featured company" : "Vendor"}
+                    {item.kind === "company" ? "Featured Company" : "Vendor"}
                   </p>
                   <p className="font-semibold text-cloud-dusk mt-1">{item.name}</p>
                   {item.detail && <p className="text-sm text-slate-600 mt-1">{item.detail}</p>}
@@ -173,7 +173,7 @@ export default function IndustryListingsForm() {
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-gold-500"
                 >
                   <option value="vendor">Equipment vendor</option>
-                  <option value="company">Featured company</option>
+                  <option value="company">Featured Company</option>
                 </select>
               </div>
               <div>

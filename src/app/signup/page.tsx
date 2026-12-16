@@ -228,7 +228,7 @@ export default function SignupPage() {
           {needsCrewRole ? (
             <div>
               <label htmlFor="role" className="block text-sm font-medium text-slate-700 mb-1">
-                Cast or crew role
+                Cast or Crew Role
               </label>
               <select
                 id="role"

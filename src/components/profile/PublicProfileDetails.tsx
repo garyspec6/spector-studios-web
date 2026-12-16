@@ -3,13 +3,12 @@ import type { Profile } from "@/types/database";
 import WorkshopBadges from "@/components/WorkshopBadges";
 import { canAccess, parseMembershipTier } from "@/lib/membership-plans";
 import {
+  isPublicYesFlag,
   labelForAge,
   labelForGender,
-  labelForYesNoPrefer,
   labelsForEthnicity,
 } from "@/lib/demographics";
 import {
-  labelForDisabledIdentity,
   labelsForAccessibilityNeeds,
   labelsForDisabilityKinds,
 } from "@/lib/disability-access";
@@ -45,9 +44,9 @@ export default function PublicProfileDetails({
   const ethnicity = labelsForEthnicity(profile.ethnicity_backgrounds, profile.ethnicity_other);
   const ageLabel = labelForAge(profile.age_band);
   const genderLabel = labelForGender(profile.gender_identity, profile.gender_other);
-  const newcomerLabel = labelForYesNoPrefer(profile.newcomer_status);
-  const ownerLabel = labelForYesNoPrefer(profile.business_owner_status);
-  const disabledLabel = labelForDisabledIdentity(profile.identifies_as_disabled);
+  const showNewcomer = isPublicYesFlag(profile.newcomer_status);
+  const showOwner = isPublicYesFlag(profile.business_owner_status);
+  const showDisability = isPublicYesFlag(profile.identifies_as_disabled);
   const disabilityKinds = labelsForDisabilityKinds(profile.disability_kinds, profile.disability_other);
   const accessNeeds = labelsForAccessibilityNeeds(profile.accessibility_needs, profile.accessibility_other);
 
@@ -60,7 +59,7 @@ export default function PublicProfileDetails({
       <div className="flex flex-wrap gap-1.5 mt-2">
         {featured && (
           <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-gold-500 text-white">
-            Featured company
+            Featured Company
           </span>
         )}
         {profile.is_partner && (
@@ -106,26 +105,26 @@ export default function PublicProfileDetails({
           rel="noopener noreferrer"
           className="text-gold-600 hover:text-gold-700 text-sm mt-2 ml-3 inline-block"
         >
-          Social link
+          Social Link
         </a>
       )}
       {(ageLabel ||
         ethnicity.length > 0 ||
         genderLabel ||
-        newcomerLabel ||
-        ownerLabel ||
-        disabledLabel ||
+        showNewcomer ||
+        showOwner ||
+        showDisability ||
         disabilityKinds.length > 0 ||
         accessNeeds.length > 0) && (
         <div className="mt-3 text-xs text-slate-500 space-y-1">
           {ageLabel && <p>Age: {ageLabel}</p>}
           {ethnicity.length > 0 && <p>Background: {ethnicity.join(", ")}</p>}
           {genderLabel && <p>Gender: {genderLabel}</p>}
-          {newcomerLabel && <p>Newcomer to Canada: {newcomerLabel}</p>}
-          {ownerLabel && <p>Small business owner: {ownerLabel}</p>}
-          {disabledLabel && <p>Disability: {disabledLabel}</p>}
-          {disabilityKinds.length > 0 && <p>Kind of disability: {disabilityKinds.join(", ")}</p>}
-          {accessNeeds.length > 0 && <p>Accessibility needs: {accessNeeds.join(", ")}</p>}
+          {showNewcomer && <p>Newcomer to Canada</p>}
+          {showOwner && <p>Small Business Owner</p>}
+          {showDisability && <p>Disability</p>}
+          {disabilityKinds.length > 0 && <p>Kind of Disability: {disabilityKinds.join(", ")}</p>}
+          {accessNeeds.length > 0 && <p>Accessibility Needs: {accessNeeds.join(", ")}</p>}
         </div>
       )}
     </>

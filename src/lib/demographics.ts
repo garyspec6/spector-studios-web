@@ -202,6 +202,10 @@ export function labelForYesNoPrefer(value: string | null | undefined): string | 
   return YES_NO_PREFER.find((o) => o.value === value)?.label ?? null;
 }
 
+export function isPublicYesFlag(value: string | null | undefined): boolean {
+  return value === "yes";
+}
+
 export type ImpactMetrics = {
   total_members: number;
   unanswered: number;

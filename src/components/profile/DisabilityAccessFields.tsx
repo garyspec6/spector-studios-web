@@ -71,7 +71,7 @@ export default function DisabilityAccessFields({
 
   return (
     <fieldset className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-5">
-      <legend className="text-sm font-semibold text-cloud-dusk px-1">Disability and accessibility</legend>
+      <legend className="text-sm font-semibold text-cloud-dusk px-1">Disability and Accessibility</legend>
       <p className="text-xs text-slate-500 leading-relaxed">{DISABILITY_ACCESS_CONSENT}</p>
 
       <div>
@@ -102,7 +102,7 @@ export default function DisabilityAccessFields({
 
       {showKinds && (
         <div>
-          <p className="text-sm font-medium text-slate-700 mb-2">What kind of disability? (choose all that apply)</p>
+          <p className="text-sm font-medium text-slate-700 mb-2">What Kind of Disability? (choose all that apply)</p>
           <div className="grid sm:grid-cols-2 gap-2">
             {DISABILITY_KINDS.map((option) => (
               <label key={option.value} className="flex items-center gap-2 cursor-pointer text-sm text-slate-700">
@@ -134,7 +134,7 @@ export default function DisabilityAccessFields({
       />
 
       <div>
-        <p className="text-sm font-medium text-slate-700 mb-2">Accessibility needs (choose all that apply)</p>
+        <p className="text-sm font-medium text-slate-700 mb-2">Accessibility Needs (choose all that apply)</p>
         <div className="grid sm:grid-cols-2 gap-2">
           {ACCESSIBILITY_NEEDS.map((option) => (
             <label key={option.value} className="flex items-center gap-2 cursor-pointer text-sm text-slate-700">

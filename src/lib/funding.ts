@@ -1,7 +1,7 @@
 export const FUNDING_TYPES = [
   { value: "grant", label: "Grant" },
   { value: "fund", label: "Fund" },
-  { value: "tax_credit", label: "Tax credit" },
+  { value: "tax_credit", label: "Tax Credit" },
   { value: "lab", label: "Lab" },
   { value: "residency", label: "Residency" },
 ] as const;
@@ -24,23 +24,23 @@ export const FUNDING_REGIONS = [
 ] as const;
 
 export const CAREER_STAGES = [
-  { value: "all", label: "All stages" },
+  { value: "all", label: "All Stages" },
   { value: "emerging", label: "Emerging" },
-  { value: "mid", label: "Mid career" },
+  { value: "mid", label: "Mid Career" },
   { value: "established", label: "Established" },
   { value: "student", label: "Student" },
 ] as const;
 
 export const FUNDING_STATUSES = [
   { value: "open", label: "Open" },
-  { value: "closing_soon", label: "Closing soon" },
+  { value: "closing_soon", label: "Closing Soon" },
   { value: "upcoming", label: "Upcoming" },
   { value: "closed", label: "Closed" },
   { value: "rolling", label: "Rolling" },
 ] as const;
 
 export const AMOUNT_BUCKETS = [
-  { value: "any", label: "Any amount", min: null, max: null },
+  { value: "any", label: "Any Amount", min: null, max: null },
   { value: "under_25k", label: "Under 25,000 CAD", min: 0, max: 24999 },
   { value: "25k_100k", label: "25,000 to 100,000 CAD", min: 25000, max: 100000 },
   { value: "100k_250k", label: "100,000 to 250,000 CAD", min: 100000, max: 250000 },

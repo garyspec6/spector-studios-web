@@ -25,7 +25,7 @@ export const PROFILE_PHOTO_KINDS: { value: ProfilePhotoKind; label: string; hint
   },
   {
     value: "company_logo",
-    label: "Company logo",
+    label: "Company Logo",
     hint: "Your company or brand mark. It stays hidden until an admin approves it.",
   },
 ];

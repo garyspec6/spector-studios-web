@@ -27,7 +27,7 @@ export const VISIBILITY_FIELDS: { key: VisibilityKey; label: string }[] = [
   { key: "show_phone", label: "Phone" },
   { key: "show_location", label: "City" },
   { key: "show_portfolio", label: "Portfolio" },
-  { key: "show_social", label: "Social link" },
+  { key: "show_social", label: "Social Link" },
   { key: "show_bio", label: "Bio" },
   { key: "show_availability", label: "Availability" },
 ];

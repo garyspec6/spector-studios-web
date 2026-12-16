@@ -137,24 +137,24 @@ export default function AdminImpactMetrics() {
             <span className="text-base font-medium text-slate-600">members</span>
           </p>
           <div className="grid sm:grid-cols-2 gap-6">
-            <Counts title="Age band" rows={countMap([...AGE_BANDS], metrics.age)} />
-            <Counts title="Ethnicity or background" rows={countMap([...ETHNICITY_OPTIONS], metrics.ethnicity)} />
+            <Counts title="Age Band" rows={countMap([...AGE_BANDS], metrics.age)} />
+            <Counts title="Ethnicity or Background" rows={countMap([...ETHNICITY_OPTIONS], metrics.ethnicity)} />
             <Counts title="Gender" rows={countMap([...GENDER_OPTIONS], metrics.gender)} />
-            <Counts title="Newcomer (under 5 years in Canada)" rows={countMap([...YES_NO_PREFER], metrics.newcomer)} />
+            <Counts title="Newcomer (Under 5 Years in Canada)" rows={countMap([...YES_NO_PREFER], metrics.newcomer)} />
             <Counts
-              title="Small business owner or freelancer owner"
+              title="Small Business Owner or Freelancer Owner"
               rows={countMap([...YES_NO_PREFER], metrics.business_owner)}
             />
             <Counts
-              title="Identifies as disabled"
+              title="Identifies as Disabled"
               rows={countMap([...DISABLED_IDENTITY], metrics.identifies_as_disabled)}
             />
             <Counts
-              title="Kind of disability"
+              title="Kind of Disability"
               rows={countMap([...DISABILITY_KINDS], metrics.disability_kinds)}
             />
             <Counts
-              title="Accessibility needs"
+              title="Accessibility Needs"
               rows={countMap([...ACCESSIBILITY_NEEDS], metrics.accessibility_needs)}
             />
           </div>

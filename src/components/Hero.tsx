@@ -37,9 +37,9 @@ export default function Hero() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
-                { label: "Camera & lensing", name: "Spotlight opening soon" },
-                { label: "Production design", name: "Spotlight opening soon" },
-                { label: "Sound department", name: "Spotlight opening soon" },
+                { label: "Camera & Lensing", name: "Spotlight opening soon" },
+                { label: "Production Design", name: "Spotlight opening soon" },
+                { label: "Sound Department", name: "Spotlight opening soon" },
               ].map((slot) => (
                 <div
                   key={slot.label}

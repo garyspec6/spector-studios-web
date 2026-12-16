@@ -55,7 +55,7 @@ export default function DemographicsFields({
 
   return (
     <fieldset className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5 space-y-5">
-      <legend className="text-sm font-semibold text-cloud-dusk px-1">Impact reporting</legend>
+      <legend className="text-sm font-semibold text-cloud-dusk px-1">Impact Reporting</legend>
       <p className="text-xs text-slate-500 leading-relaxed">{DEMOGRAPHICS_CONSENT}</p>
 
       <div>
@@ -82,7 +82,7 @@ export default function DemographicsFields({
       </div>
 
       <div>
-        <p className="text-sm font-medium text-slate-700 mb-2">Ethnicity or background (choose all that apply)</p>
+        <p className="text-sm font-medium text-slate-700 mb-2">Ethnicity or Background (choose all that apply)</p>
         <div className="grid sm:grid-cols-2 gap-2">
           {ETHNICITY_OPTIONS.map((option) => (
             <label key={option.value} className="flex items-center gap-2 cursor-pointer text-sm text-slate-700">
@@ -168,7 +168,7 @@ export default function DemographicsFields({
 
       <div>
         <p className="text-sm font-medium text-slate-700 mb-2">
-          Small business owner or freelancer who runs their own business
+          Small Business Owner or Freelancer Who Runs Their Own Business
         </p>
         <div className="grid sm:grid-cols-2 gap-2">
           {YES_NO_PREFER.map((option) => (

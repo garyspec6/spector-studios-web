@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { PlatformSettings } from "@/types/database";
 import { FileText, Settings, CreditCard, CalendarDays } from "lucide-react";
+import { isMissingColumn } from "@/lib/supabase/missing";
 
 const STORAGE_KEY = "ss_platform_settings";
 
@@ -53,6 +54,10 @@ export default function AdminPlatformSettings() {
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const [usingLocalFallback, setUsingLocalFallback] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
+  const [partnerCode, setPartnerCode] = useState("");
+  const [donorCode, setDonorCode] = useState("");
+  const [savingCodes, setSavingCodes] = useState(false);
+  const [codesSetup, setCodesSetup] = useState(false);
 
   const readLocal = useCallback(() => {
     if (typeof window === "undefined") return defaultSettings;
@@ -103,6 +108,9 @@ export default function AdminPlatformSettings() {
             track_payments: row.track_payments,
             manage_workshops: row.manage_workshops,
           });
+          setPartnerCode(row.partner_signup_code || "");
+          setDonorCode(row.donor_signup_code || "");
+          setCodesSetup(true);
           setUsingLocalFallback(false);
         } else {
           setUsingLocalFallback(true);
@@ -155,6 +163,31 @@ export default function AdminPlatformSettings() {
     setSavingKey(null);
   }
 
+  async function saveCodes() {
+    setSavingCodes(true);
+    const supabase = createClient();
+    const { error } = await supabase
+      .from("platform_settings")
+      .update({
+        partner_signup_code: partnerCode.trim() || null,
+        donor_signup_code: donorCode.trim() || null,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", 1);
+    if (error) {
+      if (isMissingColumn(error)) {
+        setHint("Run signup-codes-setup.sql in the Supabase SQL Editor to store Donor and Partner codes.");
+        setCodesSetup(false);
+      } else {
+        setHint(error.message);
+      }
+    } else {
+      setCodesSetup(true);
+      setHint(null);
+    }
+    setSavingCodes(false);
+  }
+
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="text-xl font-semibold text-slate-800 mb-2 flex items-center gap-2">
@@ -205,6 +238,51 @@ export default function AdminPlatformSettings() {
           ))}
         </ul>
       )}
+
+      <div className="mt-6 pt-4 border-t border-slate-100 space-y-3">
+        <p className="font-medium text-slate-800">Donor and Partner signup codes</p>
+        <p className="text-sm text-slate-600">
+          People can choose Donor or Partner at signup only with the matching code. Film member
+          signup does not need a code. Change these anytime.
+        </p>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <label className="block text-sm text-slate-700">
+            Partner code
+            <input
+              type="text"
+              value={partnerCode}
+              onChange={(e) => setPartnerCode(e.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+              className="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500"
+            />
+          </label>
+          <label className="block text-sm text-slate-700">
+            Donor code
+            <input
+              type="text"
+              value={donorCode}
+              onChange={(e) => setDonorCode(e.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+              className="mt-1 w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500"
+            />
+          </label>
+        </div>
+        <button
+          type="button"
+          onClick={() => void saveCodes()}
+          disabled={savingCodes || loading}
+          className="px-4 py-2 rounded-lg bg-gold-600 text-white text-sm font-medium hover:bg-gold-700 disabled:opacity-60"
+        >
+          {savingCodes ? "Saving..." : "Save codes"}
+        </button>
+        {!codesSetup && !loading && (
+          <p className="text-xs text-slate-500">
+            Run signup-codes-setup.sql in the SQL Editor if save fails.
+          </p>
+        )}
+      </div>
     </section>
   );
 }

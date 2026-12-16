@@ -6,8 +6,13 @@ create table if not exists public.platform_settings (
   send_contracts_automatically boolean default false not null,
   track_payments boolean default false not null,
   manage_workshops boolean default false not null,
+  partner_signup_code text,
+  donor_signup_code text,
   updated_at timestamptz default now() not null
 );
+
+alter table public.platform_settings add column if not exists partner_signup_code text;
+alter table public.platform_settings add column if not exists donor_signup_code text;
 
 insert into public.platform_settings (id)
 values (1)

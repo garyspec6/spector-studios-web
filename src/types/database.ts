@@ -195,5 +195,7 @@ export interface PlatformSettings {
   send_contracts_automatically: boolean;
   track_payments: boolean;
   manage_workshops: boolean;
+  partner_signup_code?: string | null;
+  donor_signup_code?: string | null;
   updated_at: string;
 }

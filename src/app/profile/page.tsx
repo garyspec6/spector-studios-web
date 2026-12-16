@@ -148,8 +148,6 @@ export default function ProfilePage() {
         phone: phone || null,
         social_url: socialUrl.trim() || null,
         availability: availability.trim() || null,
-        is_partner: isPartner,
-        is_donor: isDonor,
         ...visibility,
         ...(demoStarted ? demographicsPayload(demographics) : {}),
         ...(accessStarted ? accessPayload : {}),
@@ -271,27 +269,19 @@ export default function ProfilePage() {
                   for a full industry reference. Your directory tab matches this selection.
                 </p>
               </div>
-              <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 space-y-3">
-                <p className="text-sm font-medium text-slate-800">Engagement</p>
-                <label className="flex items-center gap-2 cursor-pointer text-sm text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={isPartner}
-                    onChange={(e) => setIsPartner(e.target.checked)}
-                    className="rounded border-slate-300 text-gold-600 focus:ring-gold-500"
-                  />
-                  Partner organization
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer text-sm text-slate-700">
-                  <input
-                    type="checkbox"
-                    checked={isDonor}
-                    onChange={(e) => setIsDonor(e.target.checked)}
-                    className="rounded border-slate-300 text-gold-600 focus:ring-gold-500"
-                  />
-                  Donor / supporter
-                </label>
-              </div>
+              {(isPartner || isDonor) && (
+                <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 space-y-1">
+                  <p className="text-sm font-medium text-slate-800">Engagement</p>
+                  <p className="text-sm text-slate-600">
+                    {isPartner ? "Partner organization" : null}
+                    {isPartner && isDonor ? " · " : null}
+                    {isDonor ? "Donor" : null}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Donor and Partner badges come from a signup code. They cannot be changed here.
+                  </p>
+                </div>
+              )}
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Location</label>
                 <input

@@ -13,11 +13,11 @@ export default function MembershipCheckout({
   ready: boolean;
   tier: PaidMembershipTier;
 }) {
-  const { user, loading, membershipTier } = useAuth();
+  const { user, loading, storedMembershipTier } = useAuth();
   const [busy, setBusy] = useState<"checkout" | "portal" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const plan = MEMBERSHIP_PLANS[tier];
-  const current = membershipTier === tier;
+  const current = storedMembershipTier === tier;
 
   async function startCheckout() {
     setError(null);
@@ -106,9 +106,9 @@ export default function MembershipCheckout({
         </button>
       )}
       {error && <p className="text-red-600 text-sm">{error}</p>}
-      {user && membershipTier !== "free" && membershipTier !== tier && (
+      {user && storedMembershipTier !== "free" && storedMembershipTier !== tier && (
         <p className="text-xs text-slate-500">
-          Your account is on {membershipLabel(membershipTier)}. Subscribe below only if you are
+          Your account is on {membershipLabel(storedMembershipTier)}. Subscribe below only if you are
           changing plans.
         </p>
       )}

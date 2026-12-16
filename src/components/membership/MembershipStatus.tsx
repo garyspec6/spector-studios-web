@@ -12,12 +12,13 @@ import {
 import { openMembershipPortal, startMembershipCheckout } from "@/lib/membership-checkout";
 
 export default function MembershipStatus() {
-  const { membershipTier, loading } = useAuth();
+  const { membershipTier, storedMembershipTier, openHighestTier, loading } = useAuth();
   const [busy, setBusy] = useState<"upgrade" | "portal" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const details = TIER_DETAILS[membershipTier];
-  const canUpgrade = membershipTier !== "industry";
-  const nextTier = membershipTier === "free" ? "creator" : "industry";
+  const details = TIER_DETAILS[storedMembershipTier];
+  const canUpgrade = storedMembershipTier !== "industry";
+  const nextTier = storedMembershipTier === "free" ? "creator" : "industry";
+  const tempHighest = openHighestTier && membershipTier === "industry" && storedMembershipTier !== "industry";
 
   async function handleUpgrade() {
     setError(null);
@@ -61,7 +62,13 @@ export default function MembershipStatus() {
   return (
     <div className="rounded-xl border border-gold-200 bg-gold-50/70 p-6 shadow-sm space-y-3">
       <p className="text-xs font-semibold uppercase tracking-wide text-gold-800">Your Tier</p>
-      <p className="text-xl font-bold text-cloud-dusk">{membershipLabel(membershipTier)}</p>
+      <p className="text-xl font-bold text-cloud-dusk">{membershipLabel(storedMembershipTier)}</p>
+      {tempHighest && (
+        <p className="text-sm text-slate-600">
+          Approved members currently have access to all Tier 3 resources until Stripe is connected.
+          Your saved plan is unchanged.
+        </p>
+      )}
       {details.monthlyCad > 0 ? (
         <p className="text-sm text-slate-600">
           {details.monthlyCad} CAD per month

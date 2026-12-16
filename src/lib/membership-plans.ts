@@ -252,6 +252,24 @@ export function canAccess(
   return meetsMinTier(tier, FEATURE_MIN_TIER[feature], isAdmin);
 }
 
+/**
+ * Client fallback if open_highest_tier() SQL is not run yet.
+ * After Stripe is connected, turn the flag off in /admin or SQL, then set this to false
+ * only if that SQL was never run.
+ */
+export const OPEN_HIGHEST_TIER_FALLBACK = true;
+
+export function effectiveMembershipTier(options: {
+  stored: MembershipTier | string | null | undefined;
+  isAdmin?: boolean;
+  approved?: boolean;
+  openHighestTier?: boolean;
+}): MembershipTier {
+  if (options.isAdmin) return "industry";
+  if (options.openHighestTier && options.approved) return "industry";
+  return parseMembershipTier(options.stored);
+}
+
 export function canLogHours(
   tier: MembershipTier | string | null | undefined,
   isAdmin: boolean

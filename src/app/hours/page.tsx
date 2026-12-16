@@ -7,7 +7,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { FileUp } from "lucide-react";
 import type { MemberRole } from "@/types/database";
 import { MEMBER_ROLE_OPTIONS, formatRoleLabel } from "@/lib/member-roles";
-import { canLogHours, parseMembershipTier } from "@/lib/membership";
+import { canLogHours } from "@/lib/membership";
 import UpgradePrompt from "@/components/membership/UpgradePrompt";
 import { isMissingColumn, isMissingRelation } from "@/lib/supabase/missing";
 
@@ -28,7 +28,7 @@ const ACCEPT = ".pdf,.jpg,.jpeg,.png,.webp";
 const MAX_BYTES = 10 * 1024 * 1024;
 
 export default function HoursPage() {
-  const { user, loading, isAdmin } = useAuth();
+  const { user, loading, isAdmin, membershipTier } = useAuth();
   const [setupRequired, setSetupRequired] = useState(false);
   const [paid, setPaid] = useState(false);
   const [accessKnown, setAccessKnown] = useState(false);
@@ -66,44 +66,15 @@ export default function HoursPage() {
     }
 
     let cancelled = false;
-    async function load() {
-      try {
-        const supabase = createClient();
-        const { data, error: profileError } = await supabase
-          .from("profiles")
-          .select("is_admin, membership_tier")
-          .eq("id", user!.id)
-          .maybeSingle();
-
-        if (profileError && isMissingColumn(profileError)) {
-          const fallback = await supabase.from("profiles").select("is_admin").eq("id", user!.id).maybeSingle();
-          if (!cancelled) {
-            setPaid(!!fallback.data?.is_admin || isAdmin);
-            setAccessKnown(true);
-          }
-        } else if (profileError && isMissingRelation(profileError)) {
-          if (!cancelled) {
-            setSetupRequired(true);
-            setAccessKnown(true);
-          }
-          return;
-        } else if (!cancelled) {
-          const tier = parseMembershipTier(data?.membership_tier);
-          setPaid(canLogHours(tier, !!(data?.is_admin || isAdmin)));
-          setAccessKnown(true);
-        }
-
-        await loadEntries(user!.id);
-      } catch (err) {
-        if (!cancelled && isMissingRelation(err)) setSetupRequired(true);
-        if (!cancelled) setAccessKnown(true);
-      }
-    }
-    void load();
+    setPaid(canLogHours(membershipTier, isAdmin));
+    setAccessKnown(true);
+    void loadEntries(user.id).catch((err) => {
+      if (!cancelled && isMissingRelation(err)) setSetupRequired(true);
+    });
     return () => {
       cancelled = true;
     };
-  }, [user?.id, loading, isAdmin, loadEntries, user]);
+  }, [user?.id, loading, isAdmin, membershipTier, loadEntries, user]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

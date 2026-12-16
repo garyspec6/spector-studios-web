@@ -3,20 +3,21 @@
 import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { PlatformSettings } from "@/types/database";
-import { FileText, Settings, CreditCard, CalendarDays } from "lucide-react";
+import { FileText, Settings, CreditCard, CalendarDays, Unlock } from "lucide-react";
 import { isMissingColumn } from "@/lib/supabase/missing";
 
 const STORAGE_KEY = "ss_platform_settings";
 
 type SettingsState = Pick<
   PlatformSettings,
-  "send_contracts_automatically" | "track_payments" | "manage_workshops"
+  "send_contracts_automatically" | "track_payments" | "manage_workshops" | "open_highest_tier"
 >;
 
 const defaultSettings: SettingsState = {
   send_contracts_automatically: false,
   track_payments: false,
   manage_workshops: false,
+  open_highest_tier: true,
 };
 
 const toggles: {
@@ -45,6 +46,13 @@ const toggles: {
     description:
       "Schedule sessions, cap attendance, and sync with your workshop page and notifications.",
     icon: CalendarDays,
+  },
+  {
+    key: "open_highest_tier",
+    label: "Open highest Tier for approved members",
+    description:
+      "Temporary until Stripe is connected. Approved members can use all Tier 3 resources. Turn this off to go back to each member's saved plan. Saved plans are not changed.",
+    icon: Unlock,
   },
 ];
 
@@ -107,6 +115,7 @@ export default function AdminPlatformSettings() {
             send_contracts_automatically: row.send_contracts_automatically,
             track_payments: row.track_payments,
             manage_workshops: row.manage_workshops,
+            open_highest_tier: row.open_highest_tier !== false,
           });
           setPartnerCode(row.partner_signup_code || "");
           setDonorCode(row.donor_signup_code || "");

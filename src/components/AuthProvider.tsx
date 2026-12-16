@@ -3,15 +3,22 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/client";
-import { parseMembershipTier, type MembershipTier } from "@/lib/membership";
+import {
+  effectiveMembershipTier,
+  OPEN_HIGHEST_TIER_FALLBACK,
+  parseMembershipTier,
+  type MembershipTier,
+} from "@/lib/membership";
 import { parseAccountStatus, type AccountStatus } from "@/lib/account-status";
-import { isMissingColumn } from "@/lib/supabase/missing";
+import { isMissingColumn, isSetupGap } from "@/lib/supabase/missing";
 
 type AuthContextType = {
   user: User | null;
   loading: boolean;
   isAdmin: boolean;
   membershipTier: MembershipTier;
+  storedMembershipTier: MembershipTier;
+  openHighestTier: boolean;
   accountStatus: AccountStatus;
   accountStatusReason: string | null;
 };
@@ -21,6 +28,8 @@ const AuthContext = createContext<AuthContextType>({
   loading: true,
   isAdmin: false,
   membershipTier: "free",
+  storedMembershipTier: "free",
+  openHighestTier: OPEN_HIGHEST_TIER_FALLBACK,
   accountStatus: "pending",
   accountStatusReason: null,
 });
@@ -30,6 +39,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [membershipTier, setMembershipTier] = useState<MembershipTier>("free");
+  const [storedMembershipTier, setStoredMembershipTier] = useState<MembershipTier>("free");
+  const [openHighestTier, setOpenHighestTier] = useState(OPEN_HIGHEST_TIER_FALLBACK);
   const [accountStatus, setAccountStatus] = useState<AccountStatus>("pending");
   const [accountStatusReason, setAccountStatusReason] = useState<string | null>(null);
 
@@ -50,6 +61,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       async function syncFromUser(u: User | null) {
         if (cancelled) return;
         setUser(u);
+        const flagRes = await supabase.rpc("open_highest_tier");
+        let openTier = OPEN_HIGHEST_TIER_FALLBACK;
+        if (!flagRes.error) openTier = flagRes.data === true;
+        else if (!isSetupGap(flagRes.error)) openTier = OPEN_HIGHEST_TIER_FALLBACK;
+        if (!cancelled) setOpenHighestTier(openTier);
+
         if (u) {
           const { data, error } = await supabase
             .from("profiles")
@@ -63,9 +80,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               .eq("id", u.id)
               .maybeSingle();
             if (!cancelled) {
-              setIsAdmin(!!fallback.data?.is_admin);
-              setMembershipTier("free");
-              setAccountStatus(parseAccountStatus(null, !!fallback.data?.is_approved));
+              const admin = !!fallback.data?.is_admin;
+              const status = parseAccountStatus(null, !!fallback.data?.is_approved);
+              setIsAdmin(admin);
+              setStoredMembershipTier("free");
+              setMembershipTier(
+                effectiveMembershipTier({
+                  stored: "free",
+                  isAdmin: admin,
+                  approved: status === "approved",
+                  openHighestTier: openTier,
+                })
+              );
+              setAccountStatus(status);
               setAccountStatusReason(null);
             }
           } else if (!cancelled) {
@@ -76,13 +103,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               account_status_reason?: string | null;
               is_approved?: boolean;
             } | null;
-            setIsAdmin(!!row?.is_admin);
-            setMembershipTier(parseMembershipTier(row?.membership_tier));
-            setAccountStatus(parseAccountStatus(row?.account_status, !!row?.is_approved));
+            const admin = !!row?.is_admin;
+            const stored = parseMembershipTier(row?.membership_tier);
+            const status = parseAccountStatus(row?.account_status, !!row?.is_approved);
+            setIsAdmin(admin);
+            setStoredMembershipTier(stored);
+            setMembershipTier(
+              effectiveMembershipTier({
+                stored,
+                isAdmin: admin,
+                approved: status === "approved",
+                openHighestTier: openTier,
+              })
+            );
+            setAccountStatus(status);
             setAccountStatusReason(row?.account_status_reason || null);
           }
         } else {
           setIsAdmin(false);
+          setStoredMembershipTier("free");
           setMembershipTier("free");
           setAccountStatus("pending");
           setAccountStatusReason(null);
@@ -113,7 +152,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, isAdmin, membershipTier, accountStatus, accountStatusReason }}
+      value={{
+        user,
+        loading,
+        isAdmin,
+        membershipTier,
+        storedMembershipTier,
+        openHighestTier,
+        accountStatus,
+        accountStatusReason,
+      }}
     >
       {children}
     </AuthContext.Provider>

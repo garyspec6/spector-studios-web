@@ -167,13 +167,18 @@ export default function ProfilePhotoFields({ userId }: { userId: string }) {
           Setting up. Run profile-photos-setup.sql in the Supabase SQL Editor, then refresh.
         </p>
       ) : (
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           {PROFILE_PHOTO_KINDS.map((slot) => {
             const current = latest[slot.value];
             const preview = previews[slot.value];
             const contain = slot.value === "company_logo";
             return (
-              <div key={slot.value} className="rounded-lg border border-slate-200 bg-white p-3">
+              <div
+                key={slot.value}
+                className={`rounded-lg border border-slate-200 bg-white p-3 sm:max-w-sm sm:w-full ${
+                  slot.value === "company_logo" ? "sm:ml-auto" : ""
+                }`}
+              >
                 <p className="text-sm font-medium text-slate-800">{slot.label}</p>
                 <p className="text-xs text-slate-500 mt-1">{slot.hint}</p>
                 <div className="mt-3 flex items-center gap-3">

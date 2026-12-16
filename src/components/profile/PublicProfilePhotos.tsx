@@ -12,21 +12,27 @@ export default function PublicProfilePhotos({
   compact?: boolean;
   name?: string | null;
 }) {
-  const approved = photos.filter((row) => row.storage_path);
-  if (!approved.length) return null;
-  const size = compact ? "h-16 w-16" : "h-24 w-24";
+  const headshot = photos.find((row) => row.kind === "headshot" && row.storage_path);
+  const logo = photos.find((row) => row.kind === "company_logo" && row.storage_path);
+  if (!headshot && !logo) return null;
+  const headSize = compact ? "h-16 w-16" : "h-24 w-24";
+  const logoSize = compact ? "h-12 w-12" : "h-16 w-16";
   return (
-    <div className={`flex gap-3 ${compact ? "mb-3" : "mb-4"}`}>
-      {approved.map((row) => (
+    <div className={`flex items-start gap-3 w-full ${compact ? "mb-3" : "mb-4"}`}>
+      {headshot && (
         <StoragePhoto
-          key={`${row.kind}-${row.storage_path}`}
-          path={row.storage_path}
-          alt={`${name || "Member"} ${photoKindLabel(row.kind as ProfilePhotoKind).toLowerCase()}`}
-          className={`${size} rounded-lg border border-slate-200 bg-slate-50 ${
-            row.kind === "company_logo" ? "object-contain" : "object-cover"
-          }`}
+          path={headshot.storage_path}
+          alt={`${name || "Member"} ${photoKindLabel(headshot.kind as ProfilePhotoKind).toLowerCase()}`}
+          className={`${headSize} rounded-lg border border-slate-200 bg-slate-50 object-cover shrink-0`}
         />
-      ))}
+      )}
+      {logo && (
+        <StoragePhoto
+          path={logo.storage_path}
+          alt={`${name || "Member"} ${photoKindLabel(logo.kind as ProfilePhotoKind).toLowerCase()}`}
+          className={`${logoSize} rounded-lg border border-slate-200 bg-slate-50 object-contain shrink-0 ml-auto`}
+        />
+      )}
     </div>
   );
 }

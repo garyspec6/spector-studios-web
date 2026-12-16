@@ -70,7 +70,7 @@ export default function AdminProfilePhotos() {
     <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 className="text-xl font-semibold text-slate-800 mb-2 flex items-center gap-2">
         <ImageIcon className="w-5 h-5 text-gold-600" />
-        Profile photos
+        Pending profile photos
       </h2>
       <p className="text-sm text-slate-600 mb-4">
         Approve a headshot or company logo before it appears on a public profile. Rejected uploads stay

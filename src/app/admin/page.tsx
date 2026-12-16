@@ -233,6 +233,8 @@ export default function AdminPage() {
                 </ul>
               )}
             </section>
+
+            <AdminProfilePhotos />
           </div>
         )}
 
@@ -264,7 +266,7 @@ export default function AdminPage() {
               title="Approve profiles before publishing"
               desc="Directory and public-facing bios only go live after your OK."
               status="live"
-              statusNote="Pending signups at the top of this page. Headshots and company logos have their own approve queue."
+              statusNote="Pending signups, headshots, and company logos are in the queues at the top of this page."
             />
             <CapabilityCard
               icon={FileSignature}
@@ -316,7 +318,6 @@ export default function AdminPage() {
           <AdminImpactMetrics />
           <AdminWorkshopAttendance />
           <AdminEquipmentListings />
-          <AdminProfilePhotos />
           <AdminIndustryListings />
           <AdminFunding />
           <AdminPlatformSettings />

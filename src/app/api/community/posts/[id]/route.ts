@@ -25,19 +25,23 @@ export async function DELETE(
       .select("is_admin")
       .eq("id", user.id)
       .maybeSingle();
-    if (!me?.is_admin) {
-      return NextResponse.json({ success: false, error: "Admin only" }, { status: 403 });
-    }
 
-    const { data, error } = await supabase.rpc("admin_delete_community_post", { p_id: id });
+    let { data, error } = await supabase.rpc("delete_community_post", { p_id: id });
+    if (error && isSetupGap(error) && me?.is_admin) {
+      const fallback = await supabase.rpc("admin_delete_community_post", { p_id: id });
+      data = fallback.data;
+      error = fallback.error;
+    }
     if (error) {
       console.warn("[community] delete", error.message);
       return NextResponse.json(
         {
           success: false,
           error: isSetupGap(error)
-            ? "Run docs/community-posts-admin-delete-setup.sql (setup order step 26) in the SQL Editor, then try again."
-            : "Could not delete that post.",
+            ? me?.is_admin
+              ? "Run docs/community-posts-author-delete-setup.sql (setup order step 35) in the SQL Editor, then try again."
+              : "Could not delete this post. Please try again shortly."
+            : "Could not delete this post.",
         },
         { status: 400 }
       );

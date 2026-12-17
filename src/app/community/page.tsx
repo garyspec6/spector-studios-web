@@ -2,31 +2,15 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  BookOpen,
-  Facebook,
-  Video,
-  MessageCircle,
-  Accessibility,
-  HardHat,
-  ExternalLink,
-} from "lucide-react";
+import { BookOpen, Facebook, Video, MessageCircle, ExternalLink } from "lucide-react";
 import CommunityDiscussions from "@/components/community/CommunityDiscussions";
 
-type TabId =
-  | "blog"
-  | "facebook"
-  | "video-hub"
-  | "discussions"
-  | "aoda"
-  | "actsafe";
+type TabId = "blog" | "facebook" | "video-hub" | "discussions";
 
 const tabs: { id: TabId; label: string; icon: typeof BookOpen }[] = [
-  { id: "aoda", label: "AODA Training", icon: Accessibility },
   { id: "blog", label: "Blog", icon: BookOpen },
   { id: "discussions", label: "Discussions", icon: MessageCircle },
   { id: "facebook", label: "Facebook Group", icon: Facebook },
-  { id: "actsafe", label: "Motion Picture Safety (Actsafe)", icon: HardHat },
   { id: "video-hub", label: "Video Hub", icon: Video },
 ];
 
@@ -40,7 +24,12 @@ export default function CommunityPage() {
       <div className="max-w-4xl mx-auto">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Community</h1>
         <p className="text-slate-600 mb-8">
-          News, conversation, training, and resources for the Spector Studios community.
+          News, conversation, and resources for the Spector Studios community. AODA and Actsafe
+          training live on{" "}
+          <Link href="/resources" className="text-gold-700 font-medium hover:underline">
+            Resources
+          </Link>
+          .
         </p>
 
         <div className="flex flex-wrap gap-2 mb-8">
@@ -142,81 +131,6 @@ export default function CommunityPage() {
           )}
 
           {active === "discussions" && <CommunityDiscussions />}
-
-          {active === "aoda" && (
-            <section>
-              <h2 className="text-xl font-semibold text-slate-800 mb-3">AODA Training</h2>
-              <p className="text-slate-600 mb-4">
-                Ontario&apos;s Accessibility for Ontarians with Disabilities Act (AODA) sets
-                expectations for accessible customer service and workplaces. Many productions and
-                employers require completion of accessibility training.
-              </p>
-              <ul className="space-y-2 text-slate-700 text-sm mb-4">
-                <li>
-                  <a
-                    href="https://www.accessforward.ca/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-gold-600 hover:text-gold-700"
-                  >
-                    AccessForward (Ontario training hub)
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://www.ontario.ca/document/accessibility-ontarians-disabilities-act-2005"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-gold-600 hover:text-gold-700"
-                  >
-                    AODA overview (Ontario.ca)
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </li>
-              </ul>
-              <p className="text-slate-500 text-sm">
-                Confirm with your employer or union which specific AODA module you must complete.
-              </p>
-            </section>
-          )}
-
-          {active === "actsafe" && (
-            <section>
-              <h2 className="text-xl font-semibold text-slate-800 mb-3">
-                Motion Picture Safety for Supervisors (Actsafe)
-              </h2>
-              <p className="text-slate-600 mb-4">
-                Actsafe is BC&apos;s health and safety association for motion picture and performing
-                arts. Their supervisor-oriented training is widely recognized; verify with your
-                jurisdiction and production which course satisfies your requirements.
-              </p>
-              <ul className="space-y-2 text-sm">
-                <li>
-                  <a
-                    href="https://www.actsafe.ca/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-gold-600 hover:text-gold-700"
-                  >
-                    Actsafe Safety Association
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="https://www.actsafe.ca/safety-courses/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-gold-600 hover:text-gold-700"
-                  >
-                    Actsafe course listings
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                </li>
-              </ul>
-            </section>
-          )}
         </div>
 
         <p className="text-center text-slate-500 text-sm mt-8">

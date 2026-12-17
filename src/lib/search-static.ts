@@ -113,7 +113,7 @@ const PAGE_DOCS: SearchDoc[] = [
     "/community",
     "Community",
     "Pages",
-    "News, conversation, training, and resources. Blog, Facebook group, video hub, discussions, AODA training, Actsafe Motion Picture Safety."
+    "News, conversation, and resources. Blog, Facebook group, video hub, and discussions. AODA and Actsafe training are on Resources."
   ),
   doc(
     "page-hours",

@@ -8,6 +8,7 @@ import ModerationWarning from "@/components/community/ModerationWarning";
 
 type Post = {
   id: string;
+  author_id: string | null;
   author_email: string | null;
   body: string;
   created_at: string;
@@ -108,9 +109,10 @@ export default function CommunityDiscussions() {
                 {post.author_email ? post.author_email.split("@")[0] : "Member"} ·{" "}
                 {new Date(post.created_at).toLocaleString()}
               </p>
-              {isAdmin && (
+              {(isAdmin || (user && post.author_id && post.author_id === user.id)) && (
                 <AdminDeletePostButton
                   postId={post.id}
+                  ownPost={!isAdmin}
                   onDeleted={() => setPosts((current) => current.filter((row) => row.id !== post.id))}
                 />
               )}

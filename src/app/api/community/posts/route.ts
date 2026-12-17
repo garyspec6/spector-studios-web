@@ -15,16 +15,20 @@ export async function GET() {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("community_posts")
-      .select("id,author_email,body,created_at")
+      .select("id,author_id,author_email,body,created_at")
       .eq("status", "published")
       .order("created_at", { ascending: false })
       .limit(50);
     if (error) {
       return NextResponse.json({ posts: [] });
     }
-    const posts = ((data || []) as { id: string; author_email: string | null; body: string; created_at: string }[]).filter(
-      (row) => !memberTextIsBlocked(row.body)
-    );
+    const posts = ((data || []) as {
+      id: string;
+      author_id: string | null;
+      author_email: string | null;
+      body: string;
+      created_at: string;
+    }[]).filter((row) => !memberTextIsBlocked(row.body));
     return NextResponse.json({ posts });
   } catch {
     return NextResponse.json({ posts: [] });

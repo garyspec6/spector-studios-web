@@ -7,9 +7,11 @@ import { adminDeleteCommunityPost } from "@/lib/community-admin";
 export default function AdminDeletePostButton({
   postId,
   onDeleted,
+  ownPost = false,
 }: {
   postId: string;
   onDeleted: () => void;
+  ownPost?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -27,12 +29,16 @@ export default function AdminDeletePostButton({
         }}
         className="px-3 py-1.5 rounded-lg border border-red-200 text-red-800 text-sm font-medium hover:bg-red-50 disabled:opacity-60"
       >
-        Delete post
+        {ownPost ? "Delete" : "Delete post"}
       </button>
       {open && (
         <ConfirmDialog
-          title="Delete this post?"
-          body="This removes the post from discussions. Any replies to it are also removed. It cannot be undone."
+          title={ownPost ? "Delete your post?" : "Delete this post?"}
+          body={
+            ownPost
+              ? "This removes your post from discussions. It cannot be undone."
+              : "This removes the post from discussions. Any replies to it are also removed. It cannot be undone."
+          }
           confirmLabel="Delete post"
           busy={busy}
           onClose={() => setOpen(false)}

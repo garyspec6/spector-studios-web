@@ -119,6 +119,8 @@ set search_path = public
 as $$
 declare
   v_kind text;
+  v_donor boolean;
+  v_partner boolean;
 begin
   if auth.uid() is null then
     return json_build_object('success', false, 'error', 'Not signed in');
@@ -130,11 +132,20 @@ begin
   perform set_config('spector.allow_badge_update', '1', true);
   update public.profiles
     set
-      is_partner = (v_kind = 'partner'),
-      is_donor = (v_kind = 'donor'),
+      is_partner = is_partner or (v_kind = 'partner'),
+      is_donor = is_donor or (v_kind = 'donor'),
       updated_at = now()
-    where id = auth.uid();
-  return json_build_object('success', true, 'kind', v_kind);
+    where id = auth.uid()
+    returning is_donor, is_partner into v_donor, v_partner;
+  if not found then
+    return json_build_object('success', false, 'error', 'Profile not found');
+  end if;
+  return json_build_object(
+    'success', true,
+    'kind', v_kind,
+    'is_donor', v_donor,
+    'is_partner', v_partner
+  );
 end;
 $$;
 

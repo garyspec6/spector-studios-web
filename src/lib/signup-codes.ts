@@ -42,16 +42,54 @@ export async function lookupSignupCode(
   return { kind: null, setupRequired: false };
 }
 
+export type ApplySignupCodeResult =
+  | { ok: true; kind: SignupCodeKind; isDonor: boolean; isPartner: boolean }
+  | { ok: false; setupRequired: boolean; invalid: boolean; error: string };
+
+const APPLY_SETUP_MESSAGE = "Donor and Partner codes are setting up. Try again shortly.";
+
 export async function applySignupCode(
   supabase: SupabaseClient,
   code: string
-): Promise<void> {
+): Promise<ApplySignupCodeResult> {
   const trimmed = code.trim();
-  if (!trimmed) return;
-  const { error } = await supabase.rpc("apply_signup_code", { p_code: trimmed });
-  if (error && !isSetupGap(error)) {
-    console.warn("[signup] apply code", error.message);
+  if (!trimmed) {
+    return { ok: false, setupRequired: false, invalid: true, error: "Enter a Donor or Partner code." };
   }
+  const { data, error } = await supabase.rpc("apply_signup_code", { p_code: trimmed });
+  if (error) {
+    if (isSetupGap(error)) {
+      return { ok: false, setupRequired: true, invalid: false, error: APPLY_SETUP_MESSAGE };
+    }
+    return {
+      ok: false,
+      setupRequired: false,
+      invalid: false,
+      error: "Could not add that listing. Confirm you are signed in.",
+    };
+  }
+  const result = data as {
+    success?: boolean;
+    kind?: unknown;
+    error?: string;
+    is_donor?: boolean;
+    is_partner?: boolean;
+  } | null;
+  if (result?.success && (result.kind === "donor" || result.kind === "partner")) {
+    return {
+      ok: true,
+      kind: result.kind,
+      isDonor: !!result.is_donor || result.kind === "donor",
+      isPartner: !!result.is_partner || result.kind === "partner",
+    };
+  }
+  const invalid = /not valid/i.test(result?.error || "");
+  return {
+    ok: false,
+    setupRequired: false,
+    invalid,
+    error: result?.error || "That code is not valid.",
+  };
 }
 
 export async function adminSaveSignupCodes(

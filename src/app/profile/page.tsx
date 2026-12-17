@@ -47,6 +47,7 @@ import {
   type DisabilityAccessAnswers,
 } from "@/lib/disability-access";
 import { optionalHttpUrlError } from "@/lib/optional-http-url";
+import ProfileSignupCode from "@/components/profile/ProfileSignupCode";
 
 export default function ProfilePage() {
   const { user, loading } = useAuth();
@@ -330,31 +331,16 @@ export default function ProfilePage() {
                   for a full industry reference. Your directory tab matches this selection.
                 </p>
               </div>
-              {(isPartner || isDonor) && (
-                <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 space-y-2">
-                  <p className="text-sm font-medium text-slate-800">Engagement</p>
-                  <p className="text-sm text-slate-600">
-                    {isPartner ? "Partner organization" : null}
-                    {isPartner && isDonor ? " · " : null}
-                    {isDonor ? "Donor" : null}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    Donor and Partner badges come from a signup code. They cannot be changed here.
-                  </p>
-                  {isPartner && (
-                    <ShowOnDirectoryToggle
-                      checked={visibility.show_partner}
-                      onChange={(show_partner) => setVisibility({ ...visibility, show_partner })}
-                    />
-                  )}
-                  {isDonor && (
-                    <ShowOnDirectoryToggle
-                      checked={visibility.show_donor}
-                      onChange={(show_donor) => setVisibility({ ...visibility, show_donor })}
-                    />
-                  )}
-                </div>
-              )}
+              <ProfileSignupCode
+                isDonor={isDonor}
+                isPartner={isPartner}
+                visibility={visibility}
+                onVisibility={setVisibility}
+                onApplied={({ isDonor: nextDonor, isPartner: nextPartner }) => {
+                  setIsDonor(nextDonor);
+                  setIsPartner(nextPartner);
+                }}
+              />
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Location</label>
                 <input

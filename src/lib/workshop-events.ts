@@ -44,7 +44,7 @@ export const WORKSHOP_EVENTS: WorkshopEvent[] = [
   {
     id: "winter-2026-week-2",
     week: 2,
-    title: "1. Get Paid Right: Rates, Invoices, Contracts & Taxes",
+    title: "Get Paid Right: Rates, Invoices, Contracts & Taxes",
     shortTitle: "W2 Get paid",
     date: "2026-01-16",
     description:
@@ -60,7 +60,7 @@ export const WORKSHOP_EVENTS: WorkshopEvent[] = [
   {
     id: "winter-2026-week-3",
     week: 3,
-    title: "2. Crew-Ready: Paid Set Work",
+    title: "Crew-Ready: Paid Set Work",
     shortTitle: "W3 Crew",
     date: "2026-01-23",
     description:
@@ -70,7 +70,7 @@ export const WORKSHOP_EVENTS: WorkshopEvent[] = [
   {
     id: "winter-2026-week-4",
     week: 4,
-    title: "3. Client Work: Branded, Commercial & Event Video",
+    title: "Client Work: Branded, Commercial & Event Video",
     shortTitle: "W4 Clients",
     date: "2026-01-30",
     description:
@@ -90,7 +90,7 @@ export const WORKSHOP_EVENTS: WorkshopEvent[] = [
   {
     id: "winter-2026-week-6",
     week: 6,
-    title: "4. Build an Audience: Creator Income",
+    title: "Build an Audience: Creator Income",
     shortTitle: "W6 Audience",
     date: "2026-02-13",
     description:
@@ -111,7 +111,7 @@ export const WORKSHOP_EVENTS: WorkshopEvent[] = [
   {
     id: "winter-2026-week-8",
     week: 8,
-    title: "5. Script to Budget: Making a Film on a Budget",
+    title: "Script to Budget: Making a Film on a Budget",
     shortTitle: "W8 Budget",
     date: "2026-02-27",
     description:
@@ -121,7 +121,7 @@ export const WORKSHOP_EVENTS: WorkshopEvent[] = [
   {
     id: "winter-2026-week-9",
     week: 9,
-    title: "6. Grants, Fellowships & Pitch Lab (Part 1: Funding & Budgets)",
+    title: "Grants, Fellowships & Pitch Lab (Part 1: Funding & Budgets)",
     shortTitle: "W9 Grants",
     date: "2026-03-06",
     description:
@@ -131,7 +131,7 @@ export const WORKSHOP_EVENTS: WorkshopEvent[] = [
   {
     id: "winter-2026-week-10",
     week: 10,
-    title: "6. Grants, Fellowships & Pitch Lab (Part 2: Capstone Pitch Day & Wrap-Up)",
+    title: "Grants, Fellowships & Pitch Lab (Part 2: Capstone Pitch Day & Wrap-Up)",
     shortTitle: "W10 Pitch day",
     date: "2026-03-13",
     description:
@@ -171,4 +171,13 @@ export function monthCursorFromYmd(ymd: string): { year: number; month: number }
   const [year, month] = ymd.split("-").map(Number);
   if (!year || !month) return null;
   return { year, month: month - 1 };
+}
+
+/** Drop curriculum numbers like "1. " from public titles. Keep Week N separately. */
+export function displayWorkshopTitle(title: string): string {
+  return title.replace(/^\s*\d+\.\s+/, "").trim();
+}
+
+export function workshopEventAnchorId(event: { id: string }): string {
+  return `workshop-${event.id}`;
 }

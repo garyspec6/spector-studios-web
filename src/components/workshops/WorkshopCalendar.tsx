@@ -7,10 +7,12 @@ import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import {
   WORKSHOP_EVENTS,
+  displayWorkshopTitle,
   eventsOnDay,
   formatWorkshopDate,
   monthCursorFromYmd,
   toYmd,
+  workshopEventAnchorId,
   type WorkshopEvent,
 } from "@/lib/workshop-events";
 
@@ -49,9 +51,13 @@ function initialCursor() {
 }
 
 function EventListItem({ event }: { event: WorkshopEvent }) {
-  const title = event.week ? `Week ${event.week}: ${event.title}` : event.title;
+  const name = displayWorkshopTitle(event.title);
+  const title = event.week ? `Week ${event.week}: ${name}` : name;
   return (
-    <li className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+    <li
+      id={workshopEventAnchorId(event)}
+      className="rounded-xl border border-slate-200 bg-white px-4 py-3 scroll-mt-32 target:ring-2 target:ring-gold-400 target:border-gold-300"
+    >
       {event.signupStatus ? (
         <p className="text-[11px] font-semibold uppercase tracking-wide text-gold-800 mb-1">
           {event.signupStatus}
@@ -220,48 +226,53 @@ export default function WorkshopCalendar() {
                   inMonth ? "" : "bg-slate-50/80"
                 } ${isToday ? "ring-2 ring-inset ring-gold-400 bg-gold-50/70" : ""}`}
               >
-                <p
-                  className={`text-xs sm:text-sm font-medium tabular-nums ${
+                {(() => {
+                  const dateClass = `text-xs sm:text-sm font-medium tabular-nums ${
                     isToday
                       ? "text-gold-800"
                       : inMonth
                         ? "text-cloud-dusk"
                         : "text-slate-400"
-                  }`}
-                >
-                  {day.getDate()}
-                </p>
+                  }`;
+                  if (dayEvents[0]) {
+                    return (
+                      <a
+                        href={`#${workshopEventAnchorId(dayEvents[0])}`}
+                        className={`${dateClass} hover:underline`}
+                      >
+                        {day.getDate()}
+                      </a>
+                    );
+                  }
+                  return <p className={dateClass}>{day.getDate()}</p>;
+                })()}
                 <ul className="mt-0.5 space-y-0.5 hidden sm:block">
                   {dayEvents.slice(0, 2).map((event) => {
-                    const label = event.shortTitle || event.title;
+                    const label = event.shortTitle || displayWorkshopTitle(event.title);
                     const className =
-                      "block truncate rounded bg-gold-100 px-1 py-0.5 text-[10px] font-medium text-gold-900";
+                      "block truncate rounded bg-gold-100 px-1 py-0.5 text-[10px] font-medium text-gold-900 hover:bg-gold-200";
+                    const name = displayWorkshopTitle(event.title);
                     return (
                       <li key={event.id}>
-                        {event.href ? (
-                          <Link
-                            href={event.href}
-                            className={`${className} hover:bg-gold-200`}
-                            title={event.signupStatus ? `${event.title}. ${event.signupStatus}` : event.title}
-                          >
-                            {label}
-                          </Link>
-                        ) : (
-                          <span
-                            className={className}
-                            title={event.signupStatus ? `${event.title}. ${event.signupStatus}` : event.title}
-                          >
-                            {label}
-                          </span>
-                        )}
+                        <a
+                          href={`#${workshopEventAnchorId(event)}`}
+                          className={className}
+                          title={event.signupStatus ? `${name}. ${event.signupStatus}` : name}
+                        >
+                          {label}
+                        </a>
                       </li>
                     );
                   })}
                 </ul>
                 {dayEvents.length > 0 && (
-                  <div className="sm:hidden mt-1 flex justify-center" aria-hidden>
+                  <a
+                    href={`#${workshopEventAnchorId(dayEvents[0])}`}
+                    className="sm:hidden mt-1 flex justify-center"
+                    aria-label={`Open ${displayWorkshopTitle(dayEvents[0].title)}`}
+                  >
                     <span className="h-1.5 w-1.5 rounded-full bg-gold-500" />
-                  </div>
+                  </a>
                 )}
               </div>
             );

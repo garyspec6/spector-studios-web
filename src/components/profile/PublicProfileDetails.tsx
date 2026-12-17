@@ -1,7 +1,7 @@
 import { formatRoleLabel } from "@/lib/member-roles";
 import type { Profile } from "@/types/database";
 import WorkshopBadges from "@/components/WorkshopBadges";
-import { canAccess, parseMembershipTier } from "@/lib/membership-plans";
+import { canAccess, directoryListingIsRich, parseMembershipTier } from "@/lib/membership-plans";
 import {
   isPublicYesFlag,
   labelForAge,
@@ -34,7 +34,7 @@ export default function PublicProfileDetails({
   viewerId?: string | null;
 }) {
   const listeeTier = profile.membership_tier;
-  const rich = !listeeTier || listeeTier === "creator" || listeeTier === "industry";
+  const rich = directoryListingIsRich(listeeTier);
   const featured = listeeTier === "industry";
   const showPoints =
     directoryAllows(profile.show_points) && (Boolean(viewerId) || viewerIsAdmin);

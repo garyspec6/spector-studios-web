@@ -266,6 +266,15 @@ export const OPEN_HIGHEST_TIER_FALLBACK = true;
  */
 export const PUBLIC_MEMBERSHIP_PLANS = false;
 
+/** Directory cards show Creator listing fields while paid plans are paused. */
+export function directoryListingIsRich(
+  membershipTier: MembershipTier | string | null | undefined
+): boolean {
+  const tier = parseMembershipTier(membershipTier);
+  if (tier === "creator" || tier === "industry") return true;
+  return !PUBLIC_MEMBERSHIP_PLANS || OPEN_HIGHEST_TIER_FALLBACK;
+}
+
 export function effectiveMembershipTier(options: {
   stored: MembershipTier | string | null | undefined;
   isAdmin?: boolean;

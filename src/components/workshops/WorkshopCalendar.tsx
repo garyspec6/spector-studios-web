@@ -8,6 +8,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
 import {
   WORKSHOP_EVENTS,
   eventsOnDay,
+  formatWorkshopDate,
+  monthCursorFromYmd,
   toYmd,
   type WorkshopEvent,
 } from "@/lib/workshop-events";
@@ -36,15 +38,70 @@ function monthLabel(year: number, month: number) {
   );
 }
 
+function initialCursor() {
+  const first = WORKSHOP_EVENTS[0];
+  if (first) {
+    const fromSeries = monthCursorFromYmd(first.date);
+    if (fromSeries) return fromSeries;
+  }
+  const now = new Date();
+  return { year: now.getFullYear(), month: now.getMonth() };
+}
+
+function EventListItem({ event }: { event: WorkshopEvent }) {
+  const title = event.week ? `Week ${event.week}: ${event.title}` : event.title;
+  return (
+    <li className="rounded-xl border border-slate-200 bg-white px-4 py-3">
+      {event.signupStatus ? (
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-gold-800 mb-1">
+          {event.signupStatus}
+        </p>
+      ) : null}
+      <p className="font-semibold text-cloud-dusk">{title}</p>
+      <p className="text-slate-500 text-xs mt-0.5">
+        {formatWorkshopDate(event.date)}
+        {event.endDate && event.endDate !== event.date
+          ? ` to ${formatWorkshopDate(event.endDate)}`
+          : ""}
+        {event.location ? ` · ${event.location}` : ""}
+      </p>
+      {event.description ? (
+        <p className="text-slate-600 text-sm mt-2 leading-relaxed">{event.description}</p>
+      ) : null}
+      {event.links && event.links.length > 0 ? (
+        <ul className="mt-2 space-y-1">
+          {event.links.map((link) => (
+            <li key={link.href}>
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-medium text-gold-800 hover:text-gold-900 underline underline-offset-2"
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {event.href ? (
+        <Link
+          href={event.href}
+          className="inline-block mt-2 text-sm font-medium text-gold-800 hover:text-gold-900"
+        >
+          Workshop details
+        </Link>
+      ) : null}
+    </li>
+  );
+}
+
 export default function WorkshopCalendar() {
   const today = useMemo(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate());
   }, []);
-  const [cursor, setCursor] = useState({
-    year: today.getFullYear(),
-    month: today.getMonth(),
-  });
+  const [cursor, setCursor] = useState(initialCursor);
   const [events, setEvents] = useState<WorkshopEvent[]>(WORKSHOP_EVENTS);
 
   useEffect(() => {
@@ -68,7 +125,7 @@ export default function WorkshopCalendar() {
         }));
         const byId = new Map<string, WorkshopEvent>();
         [...WORKSHOP_EVENTS, ...fromDb].forEach((event) => byId.set(event.id, event));
-        setEvents([...byId.values()]);
+        setEvents([...byId.values()].sort((a, b) => a.date.localeCompare(b.date)));
       } catch {
         /* Table may not exist yet; keep the typed list. */
       }
@@ -84,14 +141,16 @@ export default function WorkshopCalendar() {
   );
   const todayYmd = toYmd(today);
   const hasAnyEvents = events.length > 0;
-  const monthEvents = events.filter((event) => {
-    const start = event.date;
-    const end = event.endDate && event.endDate > event.date ? event.endDate : event.date;
-    const monthStart = `${cursor.year}-${String(cursor.month + 1).padStart(2, "0")}-01`;
-    const monthEndDate = new Date(cursor.year, cursor.month + 1, 0).getDate();
-    const monthEnd = `${cursor.year}-${String(cursor.month + 1).padStart(2, "0")}-${String(monthEndDate).padStart(2, "0")}`;
-    return start <= monthEnd && end >= monthStart;
-  });
+  const monthEvents = events
+    .filter((event) => {
+      const start = event.date;
+      const end = event.endDate && event.endDate > event.date ? event.endDate : event.date;
+      const monthStart = `${cursor.year}-${String(cursor.month + 1).padStart(2, "0")}-01`;
+      const monthEndDate = new Date(cursor.year, cursor.month + 1, 0).getDate();
+      const monthEnd = `${cursor.year}-${String(cursor.month + 1).padStart(2, "0")}-${String(monthEndDate).padStart(2, "0")}`;
+      return start <= monthEnd && end >= monthStart;
+    })
+    .sort((a, b) => a.date.localeCompare(b.date));
 
   function shiftMonth(delta: number) {
     setCursor((current) => {
@@ -109,7 +168,10 @@ export default function WorkshopCalendar() {
             <h2 id="workshop-calendar-heading" className="gold-3d-solid text-2xl font-bold">
               Workshop calendar
             </h2>
-            <p className="text-slate-600 text-sm mt-0.5">Upcoming in-person sessions.</p>
+            <p className="text-slate-600 text-sm mt-0.5">
+              Winter 2026 series, January 9 to March 13. Sign ups coming soon. Registration is not
+              open yet.
+            </p>
           </div>
         </div>
         <div className="flex items-center justify-between sm:justify-end gap-2">
@@ -170,22 +232,31 @@ export default function WorkshopCalendar() {
                   {day.getDate()}
                 </p>
                 <ul className="mt-0.5 space-y-0.5 hidden sm:block">
-                  {dayEvents.slice(0, 2).map((event) => (
-                    <li key={event.id}>
-                      {event.href ? (
-                        <Link
-                          href={event.href}
-                          className="block truncate rounded bg-gold-100 px-1 py-0.5 text-[10px] font-medium text-gold-900 hover:bg-gold-200"
-                        >
-                          {event.title}
-                        </Link>
-                      ) : (
-                        <span className="block truncate rounded bg-gold-100 px-1 py-0.5 text-[10px] font-medium text-gold-900">
-                          {event.title}
-                        </span>
-                      )}
-                    </li>
-                  ))}
+                  {dayEvents.slice(0, 2).map((event) => {
+                    const label = event.shortTitle || event.title;
+                    const className =
+                      "block truncate rounded bg-gold-100 px-1 py-0.5 text-[10px] font-medium text-gold-900";
+                    return (
+                      <li key={event.id}>
+                        {event.href ? (
+                          <Link
+                            href={event.href}
+                            className={`${className} hover:bg-gold-200`}
+                            title={event.signupStatus ? `${event.title}. ${event.signupStatus}` : event.title}
+                          >
+                            {label}
+                          </Link>
+                        ) : (
+                          <span
+                            className={className}
+                            title={event.signupStatus ? `${event.title}. ${event.signupStatus}` : event.title}
+                          >
+                            {label}
+                          </span>
+                        )}
+                      </li>
+                    );
+                  })}
                 </ul>
                 {dayEvents.length > 0 && (
                   <div className="sm:hidden mt-1 flex justify-center" aria-hidden>
@@ -204,22 +275,13 @@ export default function WorkshopCalendar() {
         </p>
       ) : monthEvents.length === 0 ? (
         <p className="mt-5 text-center text-slate-600 text-sm">
-          No workshops in {monthLabel(cursor.year, cursor.month)}. Use the arrows to see other months.
+          No workshops in {monthLabel(cursor.year, cursor.month)}. Use the arrows to see January
+          through March 2026.
         </p>
       ) : (
-        <ul className="mt-5 space-y-2 sm:hidden">
+        <ul className="mt-5 space-y-3">
           {monthEvents.map((event) => (
-            <li
-              key={event.id}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
-            >
-              <p className="font-medium text-cloud-dusk">{event.title}</p>
-              <p className="text-slate-500 text-xs mt-0.5">
-                {event.date}
-                {event.endDate && event.endDate !== event.date ? ` to ${event.endDate}` : ""}
-                {event.location ? ` · ${event.location}` : ""}
-              </p>
-            </li>
+            <EventListItem key={event.id} event={event} />
           ))}
         </ul>
       )}

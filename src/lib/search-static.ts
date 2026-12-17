@@ -50,7 +50,7 @@ const PAGE_DOCS: SearchDoc[] = [
     "/workshops",
     "Workshops",
     "Workshops",
-    "Upcoming workshop dates on the calendar. Past fast film workshops Locked In and YES AND. 24 hour write and shoot. 48 hour production and edit. Opt in with your email to hear when a new workshop is announced."
+    "Winter 2026 workshop series on the calendar from January 9 to March 13. Money Survival Kit, Get Paid Right, Crew-Ready, client work, creator income, office hours, script to budget, grants and pitch lab. Sign ups coming soon. Past fast film workshops Locked In and YES AND. Opt in with your email to hear when a new workshop is announced."
   ),
   doc(
     "page-locked-in",

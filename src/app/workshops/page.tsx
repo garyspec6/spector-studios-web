@@ -8,7 +8,7 @@ import WorkshopNotifyForm from "@/components/workshops/WorkshopNotifyForm";
 export const metadata: Metadata = {
   title: "Workshops | Spector Studios",
   description:
-    "Two Spector Studios fast-film workshops: Locked In, a 24-hour write-and-shoot, and YES AND..., a 48-hour production and edit.",
+    "Winter 2026 workshop series on the calendar, January 9 to March 13. Sign ups coming soon. Past fast-film workshops: Locked In and YES AND...",
 };
 
 const workshops = [
@@ -34,8 +34,9 @@ export default function WorkshopsPage() {
       <div className="max-w-5xl mx-auto">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Workshops</h1>
         <p className="text-slate-600 mb-8 max-w-2xl">
-          Upcoming dates on the calendar. Past fast-film workshops are below. Open a photo to read
-          how the day ran. Opt in below if you want an email when a new workshop is announced.
+          Winter 2026 series is on the calendar, January 9 to March 13. Sign ups coming soon.
+          Registration is not open yet. Opt in below if you want an email when a new workshop is
+          announced. Past fast-film workshops are further down.
         </p>
 
         <WorkshopNotifyForm source="workshops" />

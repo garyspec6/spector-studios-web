@@ -53,8 +53,12 @@ export default function PublicProfileDetails({
   return (
     <>
       <PublicProfilePhotos photos={photos} compact={compact} name={profile.full_name} />
-      <div className="text-lg font-semibold text-slate-800">{profile.full_name || "Unnamed"}</div>
-      <p className="text-slate-600 text-sm">{formatRoleLabel(profile.role)}</p>
+      {profile.full_name?.trim() ? (
+        <div className="text-lg font-semibold text-slate-800">{profile.full_name}</div>
+      ) : null}
+      {profile.role ? (
+        <p className="text-slate-600 text-sm">{formatRoleLabel(profile.role)}</p>
+      ) : null}
       <WorkshopBadges names={workshopNames} />
       <div className="flex flex-wrap gap-1.5 mt-2">
         {featured && (
@@ -76,7 +80,7 @@ export default function PublicProfileDetails({
       {showPoints && (
         <p className="text-gold-600 font-medium mt-2">{Number(profile.points) || 0} pts</p>
       )}
-      {rich && (
+      {rich && Number(profile.total_verified_hours) > 0 && (
         <p className="text-slate-500 text-sm mt-1">{profile.total_verified_hours}h verified</p>
       )}
       {profile.location && <p className="text-slate-500 text-sm mt-1">{profile.location}</p>}

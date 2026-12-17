@@ -15,7 +15,7 @@ export interface Profile {
   id: string;
   email: string | null;
   full_name: string | null;
-  role: MemberRole;
+  role: MemberRole | null;
   bio: string | null;
   demo_reel_url: string | null;
   social_url?: string | null;

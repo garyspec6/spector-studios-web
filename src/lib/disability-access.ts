@@ -117,19 +117,8 @@ export function disabilityAccessComplete(answers: DisabilityAccessAnswers): bool
 }
 
 export function validateDisabilityAccess(answers: DisabilityAccessAnswers): string | null {
-  if (!answers.identifies_as_disabled) {
-    return "Choose whether you identify as a person with a disability, or Prefer not to answer.";
-  }
-  if (answers.identifies_as_disabled === "yes") {
-    if (answers.disability_kinds.length === 0) {
-      return "Choose at least one kind of disability, or Prefer not to answer.";
-    }
-    if (answers.disability_kinds.includes("other") && answers.disability_other.trim().length < 1) {
-      return "Add a short description for Other disability.";
-    }
-  }
-  if (answers.accessibility_needs.length === 0) {
-    return "Choose at least one accessibility need, No specific needs, or Prefer not to answer.";
+  if (answers.disability_kinds.includes("other") && answers.disability_other.trim().length < 1) {
+    return "Add a short description for Other disability.";
   }
   if (answers.accessibility_needs.includes("other") && answers.accessibility_other.trim().length < 1) {
     return "Add a short description for Other accessibility needs.";

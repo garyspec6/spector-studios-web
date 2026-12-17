@@ -29,7 +29,8 @@ export const MEMBER_ROLE_GROUPS: { label: string; options: { value: MemberRole; 
     },
   ];
 
-export function formatRoleLabel(role: string): string {
+export function formatRoleLabel(role: string | null | undefined): string {
+  if (!role) return "";
   const found = MEMBER_ROLE_OPTIONS.find((o) => o.value === role);
   if (found) return found.label;
   return role.replace(/_/g, " ");

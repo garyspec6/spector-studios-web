@@ -141,22 +141,11 @@ export function demographicsComplete(answers: DemographicsAnswers): boolean {
 }
 
 export function validateDemographics(answers: DemographicsAnswers): string | null {
-  if (!answers.age_band) return "Choose an age band, or Prefer not to specify.";
-  if (answers.ethnicity_backgrounds.length === 0) {
-    return "Choose at least one ethnicity or background option, or Prefer not to specify.";
-  }
   if (answers.ethnicity_backgrounds.includes("other") && answers.ethnicity_other.trim().length < 1) {
     return "Add a short description for Other ethnicity or background.";
   }
-  if (!answers.gender_identity) return "Choose a gender option, or Prefer not to specify.";
   if (answers.gender_identity === "other" && answers.gender_other.trim().length < 1) {
     return "Add a short description for Other gender.";
-  }
-  if (!answers.newcomer_status) {
-    return "Say whether you have lived in Canada under 5 years, or Prefer not to specify.";
-  }
-  if (!answers.business_owner_status) {
-    return "Say whether you run your own small business or freelance work, or Prefer not to specify.";
   }
   return null;
 }

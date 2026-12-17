@@ -64,7 +64,12 @@ export default function DemographicsFields({
           Every question here is required. Prefer not to specify counts. If you choose Other, add the
           short description.
         </p>
-      ) : null}
+      ) : (
+        <p className="text-xs text-slate-600">
+          Optional. Empty answers stay off the public directory. If you choose Other, add the short
+          description.
+        </p>
+      )}
 
       <div>
         <p className="text-sm font-medium text-slate-700 mb-2">Age</p>
@@ -110,7 +115,7 @@ export default function DemographicsFields({
             type="text"
             value={value.ethnicity_other}
             onChange={(e) => onChange({ ...value, ethnicity_other: e.target.value })}
-            required={required}
+            required
             className="mt-2 w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500"
             placeholder="Describe other ethnicity or background"
           />
@@ -144,7 +149,7 @@ export default function DemographicsFields({
             type="text"
             value={value.gender_other}
             onChange={(e) => onChange({ ...value, gender_other: e.target.value })}
-            required={required}
+            required
             className="mt-2 w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500"
             placeholder="Describe other gender"
           />

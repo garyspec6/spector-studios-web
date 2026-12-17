@@ -59,7 +59,7 @@ export function adminMemberRows(member: AdminMemberRecord): { label: string; val
     { label: "Email", value: member.email || "Not listed" },
     { label: "Phone", value: member.phone || "Not listed" },
     { label: "City", value: member.location || "Not listed" },
-    { label: "Role", value: formatRoleLabel(member.role) },
+    { label: "Role", value: formatRoleLabel(member.role) || "Not listed" },
     { label: "Bio", value: member.bio || "Not listed" },
     { label: "Portfolio", value: member.demo_reel_url || "Not listed" },
     { label: "Social Link", value: member.social_url || "Not listed" },

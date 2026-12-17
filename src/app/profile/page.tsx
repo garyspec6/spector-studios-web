@@ -30,7 +30,6 @@ import {
 } from "@/lib/profile-visibility";
 import {
   DEFAULT_DEMOGRAPHICS,
-  demographicsComplete,
   demographicsFromUnknown,
   demographicsPayload,
   validateDemographics,
@@ -38,7 +37,6 @@ import {
 } from "@/lib/demographics";
 import {
   DEFAULT_DISABILITY_ACCESS,
-  disabilityAccessComplete,
   disabilityAccessFromUnknown,
   disabilityAccessPayload,
   validateDisabilityAccess,
@@ -49,7 +47,7 @@ export default function ProfilePage() {
   const { user, loading } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [fullName, setFullName] = useState("");
-  const [role, setRole] = useState<MemberRole>("other");
+  const [role, setRole] = useState<MemberRole | "">("");
   const [bio, setBio] = useState("");
   const [demoReelUrl, setDemoReelUrl] = useState("");
   const [location, setLocation] = useState("");
@@ -63,7 +61,6 @@ export default function ProfilePage() {
   const [disabilityAccess, setDisabilityAccess] = useState<DisabilityAccessAnswers>({
     ...DEFAULT_DISABILITY_ACCESS,
   });
-  const [demoPrompt, setDemoPrompt] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [workshopNames, setWorkshopNames] = useState<string[]>([]);
@@ -85,7 +82,7 @@ export default function ProfilePage() {
           if (data) {
             setProfile(data as Profile);
             setFullName(data.full_name || "");
-            setRole((data.role as MemberRole) || "other");
+            setRole((data.role as MemberRole) || "");
             setBio(data.bio || "");
             setDemoReelUrl(data.demo_reel_url || "");
             setLocation(data.location || "");
@@ -99,7 +96,6 @@ export default function ProfilePage() {
             const access = disabilityAccessFromUnknown(data as Record<string, unknown>);
             setDemographics(demo);
             setDisabilityAccess(access);
-            setDemoPrompt(!demographicsComplete(demo) || !disabilityAccessComplete(access));
           }
         });
       supabase
@@ -118,29 +114,15 @@ export default function ProfilePage() {
     e.preventDefault();
     if (!user) return;
     setMessage(null);
-    const demoStarted =
-      !!demographics.age_band ||
-      demographics.ethnicity_backgrounds.length > 0 ||
-      !!demographics.gender_identity ||
-      !!demographics.newcomer_status ||
-      !!demographics.business_owner_status;
-    const accessStarted =
-      !!disabilityAccess.identifies_as_disabled ||
-      disabilityAccess.disability_kinds.length > 0 ||
-      disabilityAccess.accessibility_needs.length > 0;
-    if (demoStarted) {
-      const demoError = validateDemographics(demographics);
-      if (demoError) {
-        setMessage({ type: "error", text: demoError });
-        return;
-      }
+    const demoError = validateDemographics(demographics);
+    if (demoError) {
+      setMessage({ type: "error", text: demoError });
+      return;
     }
-    if (accessStarted) {
-      const accessError = validateDisabilityAccess(disabilityAccess);
-      if (accessError) {
-        setMessage({ type: "error", text: accessError });
-        return;
-      }
+    const accessError = validateDisabilityAccess(disabilityAccess);
+    if (accessError) {
+      setMessage({ type: "error", text: accessError });
+      return;
     }
     const blocked = rejectIfBlocked(
       fullName,
@@ -161,8 +143,8 @@ export default function ProfilePage() {
       const supabase = createClient();
       const accessPayload = disabilityAccessPayload(disabilityAccess);
       const payload: Record<string, unknown> = {
-        full_name: fullName || null,
-        role,
+        full_name: fullName.trim() || null,
+        role: role || null,
         bio: bio || null,
         demo_reel_url: demoReelUrl || null,
         location: location || null,
@@ -170,8 +152,8 @@ export default function ProfilePage() {
         social_url: socialUrl.trim() || null,
         availability: availability.trim() || null,
         ...visibility,
-        ...(demoStarted ? demographicsPayload(demographics) : {}),
-        ...(accessStarted ? accessPayload : {}),
+        ...demographicsPayload(demographics),
+        ...accessPayload,
         updated_at: new Date().toISOString(),
       };
       let { error } = await supabase.from("profiles").update(payload).eq("id", user.id);
@@ -182,7 +164,7 @@ export default function ProfilePage() {
         for (const key of Object.keys(accessPayload)) delete fallback[key];
         const retry = await supabase.from("profiles").update(fallback).eq("id", user.id);
         error = retry.error;
-        if (!retry.error && accessStarted) {
+        if (!retry.error) {
           const extra = await supabase.from("profiles").update(accessPayload).eq("id", user.id);
           if (extra.error) {
             if (!isMissingColumn(extra.error)) error = extra.error;
@@ -190,6 +172,11 @@ export default function ProfilePage() {
             Object.assign(payload, accessPayload);
           }
         }
+      }
+      if (error && !role && /null value|23502|role/i.test(error.message)) {
+        const { role: _ignored, ...withoutRole } = payload;
+        const retryRole = await supabase.from("profiles").update(withoutRole).eq("id", user.id);
+        error = retryRole.error;
       }
       if (error) {
         if (isBlockedLanguageError(error)) throw new Error(blockedLanguageMessage());
@@ -204,7 +191,6 @@ export default function ProfilePage() {
             }
           : null
       );
-      setDemoPrompt(!demographicsComplete(demographics) || !disabilityAccessComplete(disabilityAccess));
       setMessage({ type: "success", text: "Profile saved." });
     } catch (err: unknown) {
       setMessage({ type: "error", text: err instanceof Error ? err.message : "Failed to save" });
@@ -222,15 +208,9 @@ export default function ProfilePage() {
         {profile ? (
           <form onSubmit={handleSave} className="space-y-6">
             <MembershipStatus />
-            {demoPrompt && (
-              <div className="rounded-xl border border-gold-200 bg-gold-50 p-5">
-                <p className="text-cloud-dusk font-semibold">One more step</p>
-                <p className="text-slate-600 text-sm mt-1 leading-relaxed">
-                  Add impact reporting, disability, and accessibility needs. Prefer not to answer is a
-                  full answer. Showing any of it on your public profile is optional.
-                </p>
-              </div>
-            )}
+            <p className="text-sm text-slate-600">
+              Directory details are optional. Empty fields stay off the public directory.
+            </p>
             <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Full name</label>
@@ -271,9 +251,10 @@ export default function ProfilePage() {
                 <label className="block text-sm font-medium text-slate-700 mb-1">Cast or Crew Role</label>
                 <select
                   value={role}
-                  onChange={(e) => setRole(e.target.value as MemberRole)}
+                  onChange={(e) => setRole(e.target.value as MemberRole | "")}
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500 bg-white"
                 >
+                  <option value="">Leave blank</option>
                   {MEMBER_ROLE_OPTIONS.map((r) => (
                     <option key={r.value} value={r.value}>
                       {r.label}
@@ -281,7 +262,7 @@ export default function ProfilePage() {
                   ))}
                 </select>
                 <p className="text-xs text-slate-500 mt-1">
-                  Role labels follow common production categories. See{" "}
+                  Optional. Role labels follow common production categories. See{" "}
                   <a
                     href={PRODUCTIONHUB_DIRECTORY_URL}
                     target="_blank"
@@ -338,7 +319,9 @@ export default function ProfilePage() {
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
                   placeholder="https://"
                 />
-                <p className="text-xs text-slate-500 mt-1">Link to your portfolio.</p>
+                <p className="text-xs text-slate-500 mt-1">
+                  Optional. If you add a link, use a full URL, including https://.
+                </p>
               </div>
               <div>
                 <label htmlFor="socialUrl" className="block text-sm font-medium text-slate-700 mb-1">

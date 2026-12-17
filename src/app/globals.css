@@ -53,6 +53,16 @@ body {
   text-transform: uppercase;
 }
 
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
 /* Primary actions — gold only (no orange) */
 .btn-gold-solid {
   @apply rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-white font-semibold shadow-md;

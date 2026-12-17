@@ -89,7 +89,7 @@ export default function HomeSections() {
           <div>
             <h2
               id="points-heading"
-              className="gold-3d-solid text-2xl sm:text-3xl font-bold mb-1 uppercase tracking-wide"
+              className="gold-3d-solid text-2xl sm:text-3xl font-bold mb-1"
             >
               How points work
             </h2>

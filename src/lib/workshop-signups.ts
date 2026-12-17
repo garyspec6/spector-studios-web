@@ -15,6 +15,21 @@ export type WorkshopSpotStats = {
   soldOut: boolean;
 };
 
+/** Admin list row for paid / pending / expired Checkout signups. */
+export type AdminWorkshopSignup = {
+  id: string;
+  workshopEventId: string;
+  workshopTitle: string;
+  workshopDate: string | null;
+  workshopDateLabel: string | null;
+  email: string | null;
+  fullName: string | null;
+  status: "pending" | "paid" | "expired" | string;
+  createdAt: string;
+  paidAt: string | null;
+  stripeCheckoutSessionId: string;
+};
+
 function holdCutoffIso(minutes = PENDING_HOLD_MINUTES): string {
   return new Date(Date.now() - minutes * 60_000).toISOString();
 }

@@ -21,6 +21,7 @@ import Link from "next/link";
 import AdminPlatformSettings from "@/components/admin/AdminPlatformSettings";
 import AdminMembershipTiers from "@/components/admin/AdminMembershipTiers";
 import AdminWorkshopAttendance from "@/components/admin/AdminWorkshopAttendance";
+import AdminWorkshopSignups from "@/components/admin/AdminWorkshopSignups";
 import AdminEquipmentListings from "@/components/admin/AdminEquipmentListings";
 import AdminIndustryListings from "@/components/admin/AdminIndustryListings";
 import AdminImpactMetrics from "@/components/admin/AdminImpactMetrics";
@@ -305,7 +306,7 @@ export default function AdminPage() {
               title="Manage workshops"
               desc="Confirm attendance and award 20 points per in-person workshop day."
               status="live"
-              statusNote="New workshop email opt ins are in the queues at the top. You can send announcements from there. Pending claims and check-in are below."
+              statusNote="New workshop email opt ins are in the queues at the top. Paid $10 signups, pending claims, and check-in are below."
             />
             <CapabilityCard
               icon={Banknote}
@@ -327,6 +328,7 @@ export default function AdminPage() {
         <div className="space-y-8">
           <AdminMembershipTiers />
           <AdminImpactMetrics />
+          <AdminWorkshopSignups />
           <AdminWorkshopAttendance />
           <AdminEquipmentListings />
           <AdminIndustryListings />

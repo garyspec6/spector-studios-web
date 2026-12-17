@@ -155,27 +155,6 @@ export default function HomeSections() {
         </div>
       </section>
 
-      {/* Upcoming workshop */}
-      <section
-        className="rounded-2xl border border-gold-200/80 bg-gradient-to-br from-gold-50/90 to-white p-8 sm:p-10 shadow-sm shadow-cloud-dusk/5"
-        aria-labelledby="workshop-upcoming-heading"
-      >
-        <h2 id="workshop-upcoming-heading" className="text-cloud-dusk text-xl font-bold mb-2">
-          Latest workshop
-        </h2>
-        <p className="text-slate-700 max-w-2xl">
-          Locked In was a 24-hour write-and-shoot. YES AND... was 48 hours: production on day
-          one, editing on day two. Photos and more are on the Workshops page. Workshop days earn{" "}
-          <strong className="text-cloud-dusk">20 points per day</strong>.
-        </p>
-        <Link
-          href="/workshops"
-          className="inline-flex mt-6 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-white text-sm font-semibold py-3 px-5 hover:from-gold-400 hover:to-gold-500 transition-colors shadow-md shadow-gold-900/15"
-        >
-          Workshops and calendar
-        </Link>
-      </section>
-
       {/* Programs */}
       <section className="surface-card p-8 sm:p-10" aria-labelledby="programs-heading">
         <h2 id="programs-heading" className="gold-3d-solid text-2xl sm:text-3xl font-bold mb-4">

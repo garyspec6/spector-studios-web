@@ -64,7 +64,7 @@ export default function Hero() {
           <aside className="lg:col-span-2 surface-card p-6 sm:p-7 shadow-lg shadow-cloud-dusk/10 flex flex-col border-gold-200/70 bg-gradient-to-br from-gold-50/50 to-white/95">
             <div className="flex items-center gap-2 text-gold-800 mb-3">
               <CalendarDays className="w-5 h-5 shrink-0" />
-              <h2 className="font-semibold text-cloud-dusk text-lg">Latest workshop</h2>
+              <h2 className="font-semibold text-cloud-dusk text-lg">Latest Workshop</h2>
             </div>
             <p className="text-cloud-dusk font-medium text-lg leading-snug">
               Locked In and YES AND...

@@ -14,7 +14,6 @@ import {
   FileSignature,
   CreditCard,
   Calendar,
-  Mail,
   MessageCircle,
   Banknote,
 } from "lucide-react";
@@ -33,6 +32,7 @@ import { isSetupGap } from "@/lib/supabase/missing";
 import type { AdminMemberRecord } from "@/lib/admin-members";
 import { parseAccountStatus } from "@/lib/account-status";
 import AdminDeletePostButton from "@/components/community/AdminDeletePostButton";
+import AdminContactInbox from "@/components/admin/AdminContactInbox";
 
 interface PendingHour {
   id: string;
@@ -48,13 +48,6 @@ interface PendingHour {
   full_name: string | null;
 }
 
-interface ContactRow {
-  id: string;
-  email: string;
-  message: string;
-  created_at: string;
-}
-
 interface HeldPost {
   id: string;
   author_email: string | null;
@@ -67,8 +60,6 @@ export default function AdminPage() {
   const { user, loading, isAdmin } = useAuth();
   const [profiles, setProfiles] = useState<AdminMemberRecord[]>([]);
   const [hours, setHours] = useState<PendingHour[]>([]);
-  const [contacts, setContacts] = useState<ContactRow[]>([]);
-  const [contactsSetup, setContactsSetup] = useState(false);
   const [heldPosts, setHeldPosts] = useState<HeldPost[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [approving, setApproving] = useState<string | null>(null);
@@ -90,10 +81,9 @@ export default function AdminPage() {
     if (!user || !isAdmin) return;
     async function load() {
       const supabase = createClient();
-      const [membersRes, hoursRes, contRes, heldRes] = await Promise.all([
+      const [membersRes, hoursRes, heldRes] = await Promise.all([
         supabase.rpc("get_admin_members", { p_search: null }),
         supabase.rpc("get_pending_verified_hours"),
-        supabase.from("contact_messages").select("id,email,message,created_at").order("created_at", { ascending: false }).limit(50),
         supabase
           .from("community_posts")
           .select("id,author_email,body,hold_reason,created_at")
@@ -112,12 +102,6 @@ export default function AdminPage() {
         setProfiles((pending.data || []) as AdminMemberRecord[]);
       }
       setHours(hoursRes.data || []);
-      if (!contRes.error) {
-        setContactsSetup(false);
-        setContacts((contRes.data as ContactRow[]) || []);
-      } else if (isSetupGap(contRes.error)) {
-        setContactsSetup(true);
-      }
       if (!heldRes.error) setHeldPosts((heldRes.data as HeldPost[]) || []);
       setLoadingData(false);
     }
@@ -346,37 +330,7 @@ export default function AdminPage() {
 
           {!loadingData && (
             <>
-            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
-                <Mail className="w-5 h-5 text-gold-600" />
-                Contact us (submissions)
-              </h2>
-              <p className="text-sm text-slate-600 mb-4">
-                Messages from the public <Link href="/contact" className="text-gold-700 font-medium hover:underline">Contact</Link>{" "}
-                page: email and note (max 150 characters each submission).
-              </p>
-              {contactsSetup ? (
-                <p className="text-slate-500">
-                  Could not load messages. Run{" "}
-                  <code className="text-xs bg-gold-50 px-1 rounded">docs/contact-messages-setup.sql</code>{" "}
-                  (setup order step 6) in the SQL Editor, then refresh.
-                </p>
-              ) : contacts.length === 0 ? (
-                <p className="text-slate-500">No messages yet.</p>
-              ) : (
-                <ul className="space-y-4">
-                  {contacts.map((c) => (
-                    <li key={c.id} className="border border-slate-100 rounded-lg p-4 bg-slate-50/50">
-                      <p className="text-sm font-semibold text-cloud-dusk">{c.email}</p>
-                      <p className="text-slate-700 text-sm mt-2 whitespace-pre-wrap">{c.message}</p>
-                      <p className="text-xs text-slate-400 mt-2">
-                        {new Date(c.created_at).toLocaleString()}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+            <AdminContactInbox />
 
             {heldPosts.length > 0 && (
               <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">

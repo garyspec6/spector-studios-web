@@ -1,5 +1,6 @@
 -- Temporary: approved members may use all Tier 3 (Industry) resources
 -- until Stripe is connected.
+-- This is member access only. It does not set is_admin.
 -- Does not change each member's saved membership_tier.
 -- Idempotent. Safe to run again. Run after platform-settings-setup.sql
 -- and member-moderation-setup.sql. The live site UI works before this

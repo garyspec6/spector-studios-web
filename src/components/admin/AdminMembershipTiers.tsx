@@ -74,9 +74,8 @@ export default function AdminMembershipTiers() {
         Membership Tiers
       </h2>
       <p className="text-sm text-slate-600 mb-4">
-        Creator Membership and Industry / Company unlock the hours tracker. Paying on the payment
-        page sets the plan automatically. You can still set a plan by email here. Donations on the
-        donate page are separate.
+        Public payment plans are paused. Approved members already have full access. You can still
+        set a stored plan by email here. Donations on the donate page are separate.
       </p>
 
       {setupRequired ? (

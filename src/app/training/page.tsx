@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { PlayCircle, CheckCircle, Clock, ExternalLink, Award } from "lucide-react";
 import { isSetupGap } from "@/lib/supabase/missing";
-import { canAccess } from "@/lib/membership-plans";
+import { canAccess, PUBLIC_MEMBERSHIP_PLANS } from "@/lib/membership-plans";
 
 interface TrainingModule {
   id: string;
@@ -230,12 +230,18 @@ export default function TrainingPage() {
                         {completingId === mod.id ? "Saving..." : "Mark as complete"}
                       </button>
                     ) : user ? (
-                      <Link
-                        href="/payment?tier=creator"
-                        className="shrink-0 px-4 py-2 rounded-lg border border-gold-300 bg-white text-gold-800 text-sm font-medium hover:bg-gold-50"
-                      >
-                        Unlock with Creator Membership
-                      </Link>
+                      PUBLIC_MEMBERSHIP_PLANS ? (
+                        <Link
+                          href="/payment?tier=creator"
+                          className="shrink-0 px-4 py-2 rounded-lg border border-gold-300 bg-white text-gold-800 text-sm font-medium hover:bg-gold-50"
+                        >
+                          Unlock with Creator Membership
+                        </Link>
+                      ) : (
+                        <span className="shrink-0 text-sm text-slate-600">
+                          Included after admin approval
+                        </span>
+                      )
                     ) : (
                       <button
                         onClick={() => router.push("/login?next=/training")}

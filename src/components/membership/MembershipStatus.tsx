@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import {
+  PUBLIC_MEMBERSHIP_PLANS,
   TIER_DETAILS,
   isPaidMembershipTier,
   membershipLabel,
@@ -19,6 +20,18 @@ export default function MembershipStatus() {
   const canUpgrade = storedMembershipTier !== "industry";
   const nextTier = storedMembershipTier === "free" ? "creator" : "industry";
   const tempHighest = openHighestTier && membershipTier === "industry" && storedMembershipTier !== "industry";
+
+  if (!PUBLIC_MEMBERSHIP_PLANS) {
+    return (
+      <div className="rounded-xl border border-gold-200 bg-gold-50/70 p-6 shadow-sm space-y-3">
+        <p className="text-xs font-semibold uppercase tracking-wide text-gold-800">Member access</p>
+        <p className="text-sm text-slate-600">
+          Paid membership plans are paused. Approved members have full access for now. Plans will
+          return later.
+        </p>
+      </div>
+    );
+  }
 
   async function handleUpgrade() {
     setError(null);

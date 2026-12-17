@@ -10,6 +10,7 @@ import Logo from "@/components/Logo";
 import { createClient } from "@/lib/supabase/client";
 import { ListenNavButton, useListen } from "@/components/listen/ListenControl";
 import SiteSearch from "@/components/search/SiteSearch";
+import { PUBLIC_MEMBERSHIP_PLANS } from "@/lib/membership-plans";
 
 type NavLink = { href: string; label: string };
 
@@ -24,7 +25,7 @@ const primaryLinks: NavLink[] = [
   ...[
     { href: "/community", label: "Community" },
     { href: "/directory", label: "Directory" },
-    { href: "/payment", label: "Payment Tiers" },
+    ...(PUBLIC_MEMBERSHIP_PLANS ? [{ href: "/payment", label: "Payment Tiers" }] : []),
     { href: "/resources", label: "Resources" },
     { href: "/training", label: "Training" },
     { href: "/workshops", label: "Workshops" },

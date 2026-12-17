@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Check, Building2, Sparkles, Gift } from "lucide-react";
 import { isStripeConfigured } from "@/lib/stripe";
 import {
+  PUBLIC_MEMBERSHIP_PLANS,
   TIER_DETAILS,
   TIER_ORDER,
   isPaidMembershipTier,
@@ -33,6 +34,33 @@ export default async function PaymentPage({
   const ready = isStripeConfigured();
   const params = await searchParams;
   const highlight = paidTierFromUnknown(params.tier);
+
+  if (!PUBLIC_MEMBERSHIP_PLANS) {
+    return (
+      <main className="pt-32 pb-16 px-4 min-h-screen">
+        <div className="max-w-2xl mx-auto text-center">
+          <h1 className="gold-3d-solid text-3xl font-bold mb-2">Membership</h1>
+          <p className="text-slate-600 leading-relaxed">
+            Paid membership plans are paused. Approved members have full access for now. Plans will
+            return later.
+          </p>
+          <p className="text-sm mt-8">
+            <Link href="/hours" className="text-gold-800 font-medium hover:underline">
+              Call sheets & hours
+            </Link>
+            {" · "}
+            <Link href="/jobs" className="text-gold-800 font-medium hover:underline">
+              Jobs
+            </Link>
+            {" · "}
+            <Link href="/donate" className="text-gold-800 font-medium hover:underline">
+              Donate
+            </Link>
+          </p>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="pt-32 pb-16 px-4 min-h-screen">

@@ -91,7 +91,7 @@ export default function ResourcesPage() {
           </h2>
           <p className="text-slate-600 text-sm">
             Upload signed call sheets and log the hours you worked on each one. An admin verifies
-            them before they count on your profile. Creator Membership unlocks this tracker.
+            them before they count on your profile. Approved members can use this tracker.
           </p>
           <p className="text-gold-800 text-sm font-semibold mt-3">Open call sheets</p>
         </Link>
@@ -106,7 +106,7 @@ export default function ResourcesPage() {
           </h2>
           <p className="text-slate-600 text-sm">
             Browse Canadian film grants, funds, tax credits, labs, and residencies. Confirm every
-            amount and date with the funder. Creator Membership unlocks saves and deadline
+            amount and date with the funder. Approved members can save listings and see deadline
             countdowns.
           </p>
           <p className="text-gold-800 text-sm font-semibold mt-3">Open Funding Finder</p>

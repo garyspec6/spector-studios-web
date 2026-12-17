@@ -12,7 +12,6 @@ import Logo from "@/components/Logo";
 import VisibilityToggles from "@/components/profile/VisibilityToggles";
 import DemographicsFields from "@/components/profile/DemographicsFields";
 import DisabilityAccessFields from "@/components/profile/DisabilityAccessFields";
-import TierPicker from "@/components/membership/TierPicker";
 import { DEFAULT_VISIBILITY, type ProfileVisibility } from "@/lib/profile-visibility";
 import {
   DEFAULT_DEMOGRAPHICS,
@@ -26,23 +25,11 @@ import {
   validateDisabilityAccess,
   type DisabilityAccessAnswers,
 } from "@/lib/disability-access";
-import {
-  isPaidMembershipTier,
-  parseMembershipTier,
-  paymentPath,
-  type MembershipTier,
-} from "@/lib/membership-plans";
-import { startMembershipCheckout } from "@/lib/membership-checkout";
 import { isMissingColumn } from "@/lib/supabase/missing";
 import { applySignupCode, lookupSignupCode, type SignupCodeKind } from "@/lib/signup-codes";
 import { rejectIfBlocked } from "@/lib/moderation";
 
 type MemberKind = "film" | "partner" | "donor" | "sponsor";
-
-function initialTier(): MembershipTier {
-  if (typeof window === "undefined") return "free";
-  return parseMembershipTier(new URLSearchParams(window.location.search).get("tier"));
-}
 
 function portfolioUrlError(value: string): string | null {
   const trimmed = value.trim();
@@ -68,7 +55,6 @@ export default function SignupPage() {
   const [codeHint, setCodeHint] = useState<string | null>(null);
   const [role, setRole] = useState<MemberRole | "">("");
   const [portfolioUrl, setPortfolioUrl] = useState("");
-  const [chosenTier, setChosenTier] = useState<MembershipTier>(initialTier);
   const [agreedLegal, setAgreedLegal] = useState(false);
   const [visibility, setVisibility] = useState<ProfileVisibility>({ ...DEFAULT_VISIBILITY });
   const [demographics, setDemographics] = useState<DemographicsAnswers>({ ...DEFAULT_DEMOGRAPHICS });
@@ -149,10 +135,6 @@ export default function SignupPage() {
       setError(portfolioError);
       return;
     }
-    if (!chosenTier) {
-      setError("Choose a membership Tier.");
-      return;
-    }
     const demoError = validateDemographics(demographics);
     if (demoError) {
       setError(demoError);
@@ -213,7 +195,6 @@ export default function SignupPage() {
             is_partner: false,
             is_donor: false,
             is_sponsor: memberKind === "sponsor",
-            intended_membership_tier: chosenTier,
             ...visibility,
             ...demoPayload,
             ...accessPayload,
@@ -234,16 +215,6 @@ export default function SignupPage() {
         if (updateError && !isMissingColumn(updateError)) {
           console.warn("[signup] profile extras", updateError.message);
         }
-        if (isPaidMembershipTier(chosenTier)) {
-          const checkout = await startMembershipCheckout(chosenTier);
-          if (checkout.ok) {
-            window.location.href = checkout.url;
-            return;
-          }
-          router.push(paymentPath(chosenTier));
-          router.refresh();
-          return;
-        }
         router.push("/");
         router.refresh();
         return;
@@ -257,19 +228,16 @@ export default function SignupPage() {
   }
 
   if (checkEmail) {
-    const next = isPaidMembershipTier(chosenTier)
-      ? `/login?next=${encodeURIComponent(paymentPath(chosenTier))}`
-      : "/login";
     return (
       <main className="pt-32 pb-16 px-4 min-h-screen flex items-center justify-center">
         <div className="w-full max-w-md surface-card p-6 sm:p-8 text-center">
           <h1 className="gold-3d-solid text-3xl font-bold mb-4">Check your email</h1>
           <p className="text-slate-600 leading-relaxed">
-            Confirm your address, then log in. If you chose a paid plan, we will send you to payment
-            after you sign in.
+            Confirm your address, then log in. After an admin approves your account, you have full
+            member access.
           </p>
           <Link
-            href={next}
+            href="/login"
             className="mt-6 inline-flex px-5 py-2.5 rounded-lg bg-gradient-to-r from-gold-500 to-gold-600 text-white text-sm font-semibold"
           >
             Log in
@@ -289,7 +257,8 @@ export default function SignupPage() {
         <p className="text-slate-600 text-center mb-2">Create your SpectorStudios account</p>
         <p className="text-sm text-slate-500 text-center mb-8">
           Every field is required except the Donor or Partner code. Prefer not to answer still
-          counts, and Other counts once you add the short description.
+          counts, and Other counts once you add the short description. After an admin approves
+          your account, you have full member access. Paid membership plans are paused.
         </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -398,7 +367,6 @@ export default function SignupPage() {
             />
             <p className="text-xs text-slate-500 mt-1">Link to your work. Use a full URL, including https://.</p>
           </div>
-          <TierPicker value={chosenTier} onChange={setChosenTier} />
           <DemographicsFields value={demographics} onChange={setDemographics} required />
           <DisabilityAccessFields value={disabilityAccess} onChange={setDisabilityAccess} required />
           <VisibilityToggles value={visibility} onChange={setVisibility} />
@@ -456,11 +424,7 @@ export default function SignupPage() {
             disabled={loading}
             className="w-full py-3 rounded-lg bg-gradient-to-r from-gold-500 to-gold-600 text-white font-semibold hover:from-gold-600 hover:to-gold-700 disabled:opacity-60"
           >
-            {loading
-              ? "Creating account..."
-              : isPaidMembershipTier(chosenTier)
-                ? "Create account and continue to payment"
-                : "Create account"}
+            {loading ? "Creating account..." : "Create account"}
           </button>
         </form>
         <p className="mt-6 text-center text-slate-600 text-sm">

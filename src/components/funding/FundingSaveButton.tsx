@@ -31,7 +31,7 @@ export default function FundingSaveButton({
         <Link href="/login?next=/funding" className="text-gold-800 font-semibold hover:underline">
           Log in
         </Link>{" "}
-        with Creator Membership to save listings and see deadline countdowns.
+        to save listings and see deadline countdowns.
       </p>
     );
   }

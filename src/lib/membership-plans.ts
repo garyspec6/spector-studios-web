@@ -259,6 +259,13 @@ export function canAccess(
  */
 export const OPEN_HIGHEST_TIER_FALLBACK = true;
 
+/**
+ * Public paid membership plans are paused. Approved members get top-tier member access
+ * via open_highest_tier. Flip this to true when Stripe plans return.
+ * Never grant is_admin for access. Only the site owner admin account should be admin.
+ */
+export const PUBLIC_MEMBERSHIP_PLANS = false;
+
 export function effectiveMembershipTier(options: {
   stored: MembershipTier | string | null | undefined;
   isAdmin?: boolean;

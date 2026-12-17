@@ -80,7 +80,7 @@ export default function FundingSavedList() {
         <Link href="/login?next=/funding/saved" className="text-gold-800 font-semibold hover:underline">
           Log in
         </Link>{" "}
-        with Creator Membership to save listings.
+        to save listings.
       </p>
     );
   }

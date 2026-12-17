@@ -118,7 +118,7 @@ export default function JobBoard() {
       {setupRequired ? (
         <p className="text-slate-600 text-sm">
           Setting up. Run tier-access-setup.sql in the Supabase SQL Editor, then refresh. You can still
-          read Payment Tiers and sign up.
+          sign up.
         </p>
       ) : (
         <>

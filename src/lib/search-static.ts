@@ -1,7 +1,7 @@
 import { FUNDING_SEED } from "@/lib/funding-seed";
 import { DSO_VENUES } from "@/lib/dso-venues";
 import { BLOG_POSTS, CEO_BIO_PARAGRAPHS, CEO_NAME, CEO_TAGLINE, PORTFOLIO_URL } from "@/lib/portfolio";
-import { TIER_DETAILS, TIER_ORDER } from "@/lib/membership-plans";
+import { PUBLIC_MEMBERSHIP_PLANS, TIER_DETAILS, TIER_ORDER } from "@/lib/membership-plans";
 import type { SearchDoc } from "@/lib/search";
 
 function doc(
@@ -78,7 +78,7 @@ const PAGE_DOCS: SearchDoc[] = [
     "/funding",
     "Funding Finder",
     "Funding",
-    "Canadian film grants, funds, tax credits, labs, and residencies. Anyone can browse. Creator Membership unlocks saves and deadline countdowns."
+    "Canadian film grants, funds, tax credits, labs, and residencies. Anyone can browse. Approved members can save listings and see deadline countdowns."
   ),
   doc(
     "page-directory",
@@ -120,21 +120,25 @@ const PAGE_DOCS: SearchDoc[] = [
     "/hours",
     "Call Sheets and Hours",
     "Pages",
-    "Upload signed call sheets and log hours. An admin verifies them before they count on your profile. Creator Membership unlocks this tracker."
+    "Upload signed call sheets and log hours. An admin verifies them before they count on your profile. Approved members can use this tracker."
   ),
-  doc(
-    "page-payment",
-    "/payment",
-    "Payment Tiers",
-    "Pages",
-    [
-      "Membership Tiers and pricing.",
-      ...TIER_ORDER.flatMap((id) => {
-        const tier = TIER_DETAILS[id];
-        return [tier.pageTitle, tier.name, tier.subtitle, ...tier.features];
-      }),
-    ].join(" ")
-  ),
+  ...(PUBLIC_MEMBERSHIP_PLANS
+    ? [
+        doc(
+          "page-payment",
+          "/payment",
+          "Payment Tiers",
+          "Pages",
+          [
+            "Membership Tiers and pricing.",
+            ...TIER_ORDER.flatMap((id) => {
+              const tier = TIER_DETAILS[id];
+              return [tier.pageTitle, tier.name, tier.subtitle, ...tier.features];
+            }),
+          ].join(" ")
+        ),
+      ]
+    : []),
   doc(
     "page-partners",
     "/partners",

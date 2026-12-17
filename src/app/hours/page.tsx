@@ -7,7 +7,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { FileUp } from "lucide-react";
 import type { MemberRole } from "@/types/database";
 import { MEMBER_ROLE_OPTIONS, formatRoleLabel } from "@/lib/member-roles";
-import { canLogHours } from "@/lib/membership";
+import { canLogHours, PUBLIC_MEMBERSHIP_PLANS } from "@/lib/membership";
 import UpgradePrompt from "@/components/membership/UpgradePrompt";
 import { isMissingColumn, isMissingRelation } from "@/lib/supabase/missing";
 import { blockedLanguageMessage, isBlockedLanguageError, rejectIfBlocked } from "@/lib/moderation";
@@ -143,7 +143,11 @@ export default function HoursPage() {
           throw new Error("Hours tracking is setting up. Run call-sheets-hours-setup.sql in the Supabase SQL Editor, then refresh.");
         }
         if (/row-level security|permission|42501/i.test(insertError.message)) {
-          throw new Error("This tracker is included with Creator Membership. Ask an admin to set your plan, or see Payment Tiers.");
+          throw new Error(
+            PUBLIC_MEMBERSHIP_PLANS
+              ? "This tracker is included with Creator Membership. Ask an admin to set your plan, or see Payment Tiers."
+              : "This tracker is included for approved members. If you cannot upload, wait for admin approval."
+          );
         }
         throw insertError;
       }
@@ -202,8 +206,10 @@ export default function HoursPage() {
           <div className="surface-card p-6 sm:p-8">
             <p className="text-cloud-dusk font-semibold">Log in to upload call sheets</p>
             <p className="text-slate-600 text-sm mt-2 leading-relaxed">
-              Create an account or sign in to upload call sheets and track hours. Creator Membership
-              unlocks this tracker.
+              Create an account or sign in to upload call sheets and track hours.
+              {PUBLIC_MEMBERSHIP_PLANS
+                ? " Creator Membership unlocks this tracker."
+                : " Approved members have full access for now."}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link

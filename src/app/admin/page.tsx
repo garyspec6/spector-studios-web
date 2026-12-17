@@ -294,7 +294,7 @@ export default function AdminPage() {
               title="Track payments"
               desc="Membership, workshops, and certification fees in one ledger."
               status="live"
-              statusNote="Members can subscribe on the payment page. You can still set a plan by email below."
+              statusNote="Public payment plans are paused. You can still set a stored plan by email below."
             />
             <CapabilityCard
               icon={Calendar}

@@ -29,22 +29,9 @@ import { isMissingColumn } from "@/lib/supabase/missing";
 import { updateOmittingMissingColumns } from "@/lib/supabase/update-omitting-missing";
 import { applySignupCode, lookupSignupCode, type SignupCodeKind } from "@/lib/signup-codes";
 import { rejectIfBlocked } from "@/lib/moderation";
+import { optionalHttpUrlError } from "@/lib/optional-http-url";
 
 type MemberKind = "film" | "partner" | "donor" | "sponsor";
-
-function portfolioUrlError(value: string): string | null {
-  const trimmed = value.trim();
-  if (!trimmed) return "Add a portfolio link.";
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
-      return "Enter a full portfolio URL, including https://.";
-    }
-  } catch {
-    return "Enter a full portfolio URL, including https://.";
-  }
-  return null;
-}
 
 export default function SignupPage() {
   const [email, setEmail] = useState("");
@@ -56,6 +43,7 @@ export default function SignupPage() {
   const [codeHint, setCodeHint] = useState<string | null>(null);
   const [role, setRole] = useState<MemberRole | "">("");
   const [portfolioUrl, setPortfolioUrl] = useState("");
+  const [socialUrl, setSocialUrl] = useState("");
   const [agreedLegal, setAgreedLegal] = useState(false);
   const [confirmedOver18, setConfirmedOver18] = useState(false);
   const [visibility, setVisibility] = useState<ProfileVisibility>({ ...DEFAULT_VISIBILITY });
@@ -132,9 +120,14 @@ export default function SignupPage() {
       setError("Choose a cast or crew role for your film member profile.");
       return;
     }
-    const portfolioError = portfolioUrlError(portfolioUrl);
+    const portfolioError = optionalHttpUrlError(portfolioUrl, "portfolio");
     if (portfolioError) {
       setError(portfolioError);
+      return;
+    }
+    const socialError = optionalHttpUrlError(socialUrl, "social");
+    if (socialError) {
+      setError(socialError);
       return;
     }
     const demoError = validateDemographics(demographics);
@@ -186,7 +179,8 @@ export default function SignupPage() {
       const demoPayload = demographicsPayload(demographics);
       const accessPayload = disabilityAccessPayload(disabilityAccess);
       const trimmedName = fullName.trim();
-      const trimmedPortfolio = portfolioUrl.trim();
+      const trimmedPortfolio = portfolioUrl.trim() || null;
+      const trimmedSocial = socialUrl.trim() || null;
       const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email: email.trim(),
         password,
@@ -195,6 +189,7 @@ export default function SignupPage() {
             full_name: trimmedName,
             role: role || "other",
             demo_reel_url: trimmedPortfolio,
+            social_url: trimmedSocial,
             accepted_legal: true,
             accepted_legal_at: new Date().toISOString(),
             confirmed_over_18: true,
@@ -217,6 +212,7 @@ export default function SignupPage() {
           ...accessPayload,
           accepted_legal_at: new Date().toISOString(),
           demo_reel_url: trimmedPortfolio,
+          social_url: trimmedSocial,
         };
         const extrasSave = await updateOmittingMissingColumns(
           supabase,
@@ -268,10 +264,10 @@ export default function SignupPage() {
         <h1 className="gold-3d-solid text-3xl font-bold mb-2 text-center">Sign up</h1>
         <p className="text-slate-600 text-center mb-2">Create your Spector Studios account</p>
         <p className="text-sm text-slate-500 text-center mb-8">
-          Every field is required except the Donor or Partner code. Prefer not to answer still
-          counts, and Other counts once you add the short description. Use Show on directory to
-          choose what appears publicly. After an admin approves your account, you have full member
-          access. Paid membership plans are paused.
+          Every field is required except the Donor or Partner code, portfolio, and social link.
+          Prefer not to answer still counts, and Other counts once you add the short description. Use
+          Show on directory to choose what appears publicly. After an admin approves your account,
+          you have full member access. Paid membership plans are paused.
         </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -375,14 +371,13 @@ export default function SignupPage() {
           ) : null}
           <div>
             <label htmlFor="portfolioUrl" className="block text-sm font-medium text-slate-700 mb-1">
-              Portfolio
+              Portfolio (optional)
             </label>
             <input
               id="portfolioUrl"
               type="url"
               value={portfolioUrl}
               onChange={(e) => setPortfolioUrl(e.target.value)}
-              required
               className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
               placeholder="https://"
             />
@@ -390,7 +385,27 @@ export default function SignupPage() {
               checked={visibility.show_portfolio}
               onChange={(show_portfolio) => setVisibility({ ...visibility, show_portfolio })}
             />
-            <p className="text-xs text-slate-500 mt-1">Link to your work. Use a full URL, including https://.</p>
+            <p className="text-xs text-slate-500 mt-1">
+              Optional. If you add a link, use a full URL, including https://.
+            </p>
+          </div>
+          <div>
+            <label htmlFor="socialUrl" className="block text-sm font-medium text-slate-700 mb-1">
+              Social link (optional)
+            </label>
+            <input
+              id="socialUrl"
+              type="url"
+              value={socialUrl}
+              onChange={(e) => setSocialUrl(e.target.value)}
+              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
+              placeholder="https://"
+            />
+            <ShowOnDirectoryToggle
+              checked={visibility.show_social}
+              onChange={(show_social) => setVisibility({ ...visibility, show_social })}
+            />
+            <p className="text-xs text-slate-500 mt-1">Optional. IMDb, Instagram, LinkedIn, or similar.</p>
           </div>
           <DemographicsFields value={demographics} onChange={setDemographics} required />
           <DisabilityAccessFields value={disabilityAccess} onChange={setDisabilityAccess} required />

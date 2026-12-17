@@ -45,6 +45,7 @@ import {
   validateDisabilityAccess,
   type DisabilityAccessAnswers,
 } from "@/lib/disability-access";
+import { optionalHttpUrlError } from "@/lib/optional-http-url";
 
 export default function ProfilePage() {
   const { user, loading } = useAuth();
@@ -127,8 +128,14 @@ export default function ProfilePage() {
       setMessage({ type: "error", text: "Choose a cast or crew role for your directory profile." });
       return;
     }
-    if (!demoReelUrl.trim()) {
-      setMessage({ type: "error", text: "Add a portfolio link." });
+    const portfolioError = optionalHttpUrlError(demoReelUrl, "portfolio");
+    if (portfolioError) {
+      setMessage({ type: "error", text: portfolioError });
+      return;
+    }
+    const socialError = optionalHttpUrlError(socialUrl, "social");
+    if (socialError) {
+      setMessage({ type: "error", text: socialError });
       return;
     }
     const demoError = validateDemographics(demographics);
@@ -163,7 +170,7 @@ export default function ProfilePage() {
         full_name: fullName.trim(),
         role,
         bio: bio || null,
-        demo_reel_url: demoReelUrl || null,
+        demo_reel_url: demoReelUrl.trim() || null,
         location: location || null,
         phone: phone || null,
         social_url: socialUrl.trim() || null,
@@ -232,8 +239,9 @@ export default function ProfilePage() {
               </div>
             )}
             <p className="text-sm text-slate-600">
-              Directory details are required. Each field has a Show on directory option so you can
-              hide it from the public listing while still saving it here.
+              Name and role are required. Portfolio and social links are optional. Each field has a
+              Show on directory option so you can hide it from the public listing while still saving
+              it here.
             </p>
             <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
               <div>
@@ -376,14 +384,13 @@ export default function ProfilePage() {
               </div>
               <div>
                 <label htmlFor="portfolioUrl" className="block text-sm font-medium text-slate-700 mb-1">
-                  Portfolio
+                  Portfolio (optional)
                 </label>
                 <input
                   id="portfolioUrl"
                   type="url"
                   value={demoReelUrl}
                   onChange={(e) => setDemoReelUrl(e.target.value)}
-                  required
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
                   placeholder="https://"
                 />
@@ -391,11 +398,11 @@ export default function ProfilePage() {
                   checked={visibility.show_portfolio}
                   onChange={(show_portfolio) => setVisibility({ ...visibility, show_portfolio })}
                 />
-                <p className="text-xs text-slate-500 mt-1">Link to your portfolio.</p>
+                <p className="text-xs text-slate-500 mt-1">Optional. Link to your portfolio.</p>
               </div>
               <div>
                 <label htmlFor="socialUrl" className="block text-sm font-medium text-slate-700 mb-1">
-                  Social Link
+                  Social Link (optional)
                 </label>
                 <input
                   id="socialUrl"
@@ -409,6 +416,7 @@ export default function ProfilePage() {
                   checked={visibility.show_social}
                   onChange={(show_social) => setVisibility({ ...visibility, show_social })}
                 />
+                <p className="text-xs text-slate-500 mt-1">Optional. IMDb, Instagram, LinkedIn, or similar.</p>
               </div>
               <div>
                 <label htmlFor="availability" className="block text-sm font-medium text-slate-700 mb-1">

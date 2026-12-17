@@ -35,6 +35,7 @@ import {
 import { startMembershipCheckout } from "@/lib/membership-checkout";
 import { isMissingColumn } from "@/lib/supabase/missing";
 import { applySignupCode, lookupSignupCode, type SignupCodeKind } from "@/lib/signup-codes";
+import { rejectIfBlocked } from "@/lib/moderation";
 
 type MemberKind = "film" | "partner" | "donor" | "sponsor";
 
@@ -160,6 +161,17 @@ export default function SignupPage() {
     const accessError = validateDisabilityAccess(disabilityAccess);
     if (accessError) {
       setError(accessError);
+      return;
+    }
+    const blocked = rejectIfBlocked(
+      fullName,
+      demographics.ethnicity_other,
+      demographics.gender_other,
+      disabilityAccess.disability_other,
+      disabilityAccess.accessibility_other
+    );
+    if (blocked) {
+      setError(blocked);
       return;
     }
     if (!email.trim()) {

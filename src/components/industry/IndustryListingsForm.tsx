@@ -6,6 +6,7 @@ import { Building2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
 import { isSetupGap } from "@/lib/supabase/missing";
+import { blockedLanguageMessage, isBlockedLanguageError, rejectIfBlocked } from "@/lib/moderation";
 import { canAccess } from "@/lib/membership-plans";
 import UpgradePrompt from "@/components/membership/UpgradePrompt";
 import type { IndustryListing, IndustryListingKind } from "@/lib/industry-listings";
@@ -69,6 +70,11 @@ export default function IndustryListingsForm() {
     if (!user) return;
     setError(null);
     setMessage(null);
+    const blocked = rejectIfBlocked(name, detail, city);
+    if (blocked) {
+      setError(blocked);
+      return;
+    }
     setSubmitting(true);
     try {
       const supabase = createClient();
@@ -83,6 +89,7 @@ export default function IndustryListingsForm() {
         p_is_hiring: kind === "company" ? isHiring : false,
       });
       if (rpcError) {
+        if (isBlockedLanguageError(rpcError)) throw new Error(blockedLanguageMessage());
         if (isSetupGap(rpcError)) {
           throw new Error(
             "Vendor listings are setting up. Run tier-access-setup.sql in the Supabase SQL Editor, then refresh."

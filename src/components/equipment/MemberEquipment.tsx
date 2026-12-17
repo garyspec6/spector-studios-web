@@ -8,6 +8,7 @@ import { useAuth } from "@/components/AuthProvider";
 import { canAccess } from "@/lib/membership-plans";
 import UpgradePrompt from "@/components/membership/UpgradePrompt";
 import { isSetupGap } from "@/lib/supabase/missing";
+import { blockedLanguageMessage, isBlockedLanguageError, rejectIfBlocked } from "@/lib/moderation";
 import {
   EQUIPMENT_CATEGORIES,
   EQUIPMENT_WAIVER_TEXT,
@@ -93,6 +94,11 @@ export default function MemberEquipment() {
       setError("Photos must be 5 MB or smaller.");
       return;
     }
+    const blocked = rejectIfBlocked(title, description, city, contactMethod, waiverName);
+    if (blocked) {
+      setError(blocked);
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -129,6 +135,7 @@ export default function MemberEquipment() {
         p_accepted: true,
       });
       if (rpcError) {
+        if (isBlockedLanguageError(rpcError)) throw new Error(blockedLanguageMessage());
         if (isSetupGap(rpcError)) {
           throw new Error("Member equipment listings are setting up. Run equipment-rentals-setup.sql in the Supabase SQL Editor, then refresh.");
         }

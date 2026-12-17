@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
+import { blockedLanguageMessage, isBlockedLanguageError, rejectIfBlocked } from "@/lib/moderation";
 
 const MAX_LEN = 150;
 
@@ -22,13 +23,22 @@ export default function ContactPage() {
       setErrorDetail(`Message must be 1 to ${MAX_LEN} characters.`);
       return;
     }
+    const blocked = rejectIfBlocked(trimmed);
+    if (blocked) {
+      setStatus("err");
+      setErrorDetail(blocked);
+      return;
+    }
     try {
       const supabase = createClient();
       const { error } = await supabase.from("contact_messages").insert({
         email: email.trim(),
         message: trimmed,
       });
-      if (error) throw error;
+      if (error) {
+        if (isBlockedLanguageError(error)) throw new Error(blockedLanguageMessage());
+        throw error;
+      }
       setStatus("ok");
       setMessage("");
       setEmail("");

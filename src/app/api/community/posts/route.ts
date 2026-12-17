@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { moderateCommunityPost } from "@/lib/moderation";
+import {
+  blockedLanguageMessage,
+  isBlockedLanguageError,
+  moderateCommunityPost,
+} from "@/lib/moderation";
 import { sendModerationAlert } from "@/lib/moderation-email";
 import { isSetupGap } from "@/lib/supabase/missing";
 
@@ -52,6 +56,9 @@ export async function POST(request: Request) {
     }
 
     const verdict = moderateCommunityPost(body);
+    if (verdict.action === "reject") {
+      return NextResponse.json({ error: blockedLanguageMessage() }, { status: 400 });
+    }
     const status = verdict.action === "publish" ? "published" : "held";
     const createdAt = new Date().toISOString();
 
@@ -77,6 +84,9 @@ export async function POST(request: Request) {
         });
       }
       console.warn("[community] insert", error.message);
+      if (isBlockedLanguageError(error)) {
+        return NextResponse.json({ error: blockedLanguageMessage() }, { status: 400 });
+      }
       return NextResponse.json(
         {
           error: isSetupGap(error)

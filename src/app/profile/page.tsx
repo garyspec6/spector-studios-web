@@ -10,6 +10,7 @@ import { MEMBER_ROLE_OPTIONS, PRODUCTIONHUB_DIRECTORY_URL } from "@/lib/member-r
 import WorkshopBadges from "@/components/WorkshopBadges";
 import { uniqueWorkshopNames } from "@/lib/workshop-attendance";
 import { isMissingColumn, isSetupGap } from "@/lib/supabase/missing";
+import { blockedLanguageMessage, isBlockedLanguageError, rejectIfBlocked } from "@/lib/moderation";
 import VisibilityToggles, { ShowOnProfileToggle } from "@/components/profile/VisibilityToggles";
 import DemographicsFields from "@/components/profile/DemographicsFields";
 import DisabilityAccessFields from "@/components/profile/DisabilityAccessFields";
@@ -135,6 +136,20 @@ export default function ProfilePage() {
         return;
       }
     }
+    const blocked = rejectIfBlocked(
+      fullName,
+      bio,
+      availability,
+      location,
+      demographics.ethnicity_other,
+      demographics.gender_other,
+      disabilityAccess.disability_other,
+      disabilityAccess.accessibility_other
+    );
+    if (blocked) {
+      setMessage({ type: "error", text: blocked });
+      return;
+    }
     setSaving(true);
     try {
       const supabase = createClient();
@@ -170,7 +185,10 @@ export default function ProfilePage() {
           }
         }
       }
-      if (error) throw error;
+      if (error) {
+        if (isBlockedLanguageError(error)) throw new Error(blockedLanguageMessage());
+        throw error;
+      }
       setProfile((p) =>
         p
           ? {

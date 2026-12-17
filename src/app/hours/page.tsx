@@ -10,6 +10,7 @@ import { MEMBER_ROLE_OPTIONS, formatRoleLabel } from "@/lib/member-roles";
 import { canLogHours } from "@/lib/membership";
 import UpgradePrompt from "@/components/membership/UpgradePrompt";
 import { isMissingColumn, isMissingRelation } from "@/lib/supabase/missing";
+import { blockedLanguageMessage, isBlockedLanguageError, rejectIfBlocked } from "@/lib/moderation";
 
 interface VerifiedHourEntry {
   id: string;
@@ -96,6 +97,11 @@ export default function HoursPage() {
       setError("Call sheets must be 10 MB or smaller.");
       return;
     }
+    const blocked = rejectIfBlocked(productionName);
+    if (blocked) {
+      setError(blocked);
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -130,6 +136,9 @@ export default function HoursPage() {
         document_path: documentPath,
       });
       if (insertError) {
+        if (isBlockedLanguageError(insertError)) {
+          throw new Error(blockedLanguageMessage());
+        }
         if (isMissingRelation(insertError) || isMissingColumn(insertError)) {
           throw new Error("Hours tracking is setting up. Run call-sheets-hours-setup.sql in the Supabase SQL Editor, then refresh.");
         }

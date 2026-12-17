@@ -1,5 +1,5 @@
 export type ModerationVerdict = {
-  action: "publish" | "hold";
+  action: "publish" | "hold" | "reject";
   reason: "inappropriate" | "unrelated" | null;
   detail: string | null;
 };
@@ -68,19 +68,110 @@ const UNRELATED = [
   "cheap viagra",
 ];
 
-const INAPPROPRIATE = [
-  "kill yourself",
+/** Whole words. Keep in sync with language-filter-setup.sql */
+const BLOCKED_WORDS = [
+  "fuck",
+  "fucking",
+  "fucked",
+  "fucker",
+  "motherfucker",
+  "fck",
+  "fuk",
+  "shit",
+  "bullshit",
+  "bitch",
+  "bastard",
+  "asshole",
+  "arsehole",
+  "cunt",
+  "dick",
+  "pussy",
+  "cocksucker",
+  "whore",
+  "slut",
+  "nigger",
+  "nigga",
+  "faggot",
+  "retard",
+  "retarded",
+  "tranny",
+  "rape",
+  "rapist",
+  "porn",
+  "porno",
+  "csam",
+  "pedo",
+  "paedo",
+  "pedophile",
+  "nazi",
   "kys",
+];
+
+/** Multi-word phrases. Keep in sync with language-filter-setup.sql */
+const BLOCKED_PHRASES = [
+  "kill yourself",
   "bomb threat",
   "child porn",
-  "csam",
-  "rape",
-  "nigger",
-  "faggot",
+  "child pornography",
 ];
+
+export const BLOCKED_LANGUAGE_MESSAGE =
+  "This text cannot be saved. Please remove blocked language and try again.";
 
 function includesPhrase(haystack: string, phrase: string): boolean {
   return haystack.includes(phrase);
+}
+
+export function normalizeMemberText(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[@]/g, "a")
+    .replace(/[0]/g, "o")
+    .replace(/[1!]/g, "i")
+    .replace(/[3]/g, "e")
+    .replace(/[4]/g, "a")
+    .replace(/[5$]/g, "s")
+    .replace(/[*._']/g, "")
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+export function memberTextIsBlocked(raw: string | null | undefined): boolean {
+  const text = normalizeMemberText(raw || "");
+  if (!text) return false;
+  for (const phrase of BLOCKED_PHRASES) {
+    if (includesPhrase(text, phrase)) return true;
+  }
+  const padded = ` ${text} `;
+  for (const word of BLOCKED_WORDS) {
+    const re = new RegExp(`(?:^|\\s)${escapeRegExp(word)}(?:s|es|ed|ing)?(?:$|\\s)`);
+    if (re.test(padded)) return true;
+  }
+  return false;
+}
+
+export function blockedLanguageMessage(): string {
+  return BLOCKED_LANGUAGE_MESSAGE;
+}
+
+export function rejectIfBlocked(...parts: Array<string | null | undefined>): string | null {
+  if (parts.some((part) => memberTextIsBlocked(part))) return BLOCKED_LANGUAGE_MESSAGE;
+  return null;
+}
+
+export function isBlockedLanguageError(err: unknown): boolean {
+  const message =
+    err && typeof err === "object" && "message" in err && typeof (err as { message: unknown }).message === "string"
+      ? (err as { message: string }).message
+      : err instanceof Error
+        ? err.message
+        : "";
+  return message.toLowerCase().includes("blocked_language");
 }
 
 export function moderateCommunityPost(raw: string): ModerationVerdict {
@@ -89,10 +180,8 @@ export function moderateCommunityPost(raw: string): ModerationVerdict {
     return { action: "hold", reason: "unrelated", detail: "empty" };
   }
 
-  for (const phrase of INAPPROPRIATE) {
-    if (includesPhrase(text, phrase)) {
-      return { action: "hold", reason: "inappropriate", detail: "blocked_language" };
-    }
+  if (memberTextIsBlocked(raw)) {
+    return { action: "reject", reason: "inappropriate", detail: "blocked_language" };
   }
 
   const onTopicHits = ON_TOPIC.filter((w) => includesPhrase(text, w)).length;

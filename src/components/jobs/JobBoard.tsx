@@ -6,6 +6,7 @@ import { Briefcase } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
 import { isSetupGap } from "@/lib/supabase/missing";
+import { blockedLanguageMessage, isBlockedLanguageError, rejectIfBlocked } from "@/lib/moderation";
 import { canAccess } from "@/lib/membership-plans";
 import UpgradePrompt from "@/components/membership/UpgradePrompt";
 import type { JobPost } from "@/lib/jobs";
@@ -63,6 +64,11 @@ export default function JobBoard() {
     if (!user) return;
     setError(null);
     setMessage(null);
+    const blocked = rejectIfBlocked(title, companyName, description, city, contactMethod);
+    if (blocked) {
+      setError(blocked);
+      return;
+    }
     setSubmitting(true);
     try {
       const supabase = createClient();
@@ -74,6 +80,7 @@ export default function JobBoard() {
         p_contact_method: contactMethod.trim(),
       });
       if (rpcError) {
+        if (isBlockedLanguageError(rpcError)) throw new Error(blockedLanguageMessage());
         if (isSetupGap(rpcError)) {
           throw new Error("Job posts are setting up. Run tier-access-setup.sql in the Supabase SQL Editor, then refresh.");
         }

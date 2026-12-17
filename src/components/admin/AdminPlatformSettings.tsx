@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { PlatformSettings } from "@/types/database";
 import { FileText, Settings, CreditCard, CalendarDays, Unlock } from "lucide-react";
-import { isMissingColumn } from "@/lib/supabase/missing";
+import { adminSaveSignupCodes, SIGNUP_CODES_SQL_HINT } from "@/lib/signup-codes";
 
 const STORAGE_KEY = "ss_platform_settings";
 
@@ -117,10 +117,16 @@ export default function AdminPlatformSettings() {
             manage_workshops: row.manage_workshops,
             open_highest_tier: row.open_highest_tier !== false,
           });
+          const hasCodeCols =
+            Object.prototype.hasOwnProperty.call(row, "partner_signup_code") &&
+            Object.prototype.hasOwnProperty.call(row, "donor_signup_code");
           setPartnerCode(row.partner_signup_code || "");
           setDonorCode(row.donor_signup_code || "");
-          setCodesSetup(true);
+          setCodesSetup(hasCodeCols);
           setUsingLocalFallback(false);
+          if (!hasCodeCols) {
+            setHint(SIGNUP_CODES_SQL_HINT);
+          }
         } else {
           setUsingLocalFallback(true);
           setSettings(readLocal());
@@ -175,24 +181,13 @@ export default function AdminPlatformSettings() {
   async function saveCodes() {
     setSavingCodes(true);
     const supabase = createClient();
-    const { error } = await supabase
-      .from("platform_settings")
-      .update({
-        partner_signup_code: partnerCode.trim() || null,
-        donor_signup_code: donorCode.trim() || null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", 1);
-    if (error) {
-      if (isMissingColumn(error)) {
-        setHint("Run signup-codes-setup.sql in the Supabase SQL Editor to store Donor and Partner codes.");
-        setCodesSetup(false);
-      } else {
-        setHint(error.message);
-      }
-    } else {
+    const result = await adminSaveSignupCodes(supabase, partnerCode, donorCode);
+    if (result.ok) {
       setCodesSetup(true);
       setHint(null);
+    } else {
+      setHint(result.error);
+      if (result.setupRequired) setCodesSetup(false);
     }
     setSavingCodes(false);
   }
@@ -288,7 +283,7 @@ export default function AdminPlatformSettings() {
         </button>
         {!codesSetup && !loading && (
           <p className="text-xs text-slate-500">
-            Run signup-codes-setup.sql in the SQL Editor if save fails.
+            {SIGNUP_CODES_SQL_HINT}
           </p>
         )}
       </div>

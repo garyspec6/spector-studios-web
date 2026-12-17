@@ -3,6 +3,9 @@ import { isSetupGap } from "@/lib/supabase/missing";
 
 export type SignupCodeKind = "donor" | "partner";
 
+export const SIGNUP_CODES_SQL_HINT =
+  "Run docs/signup-codes-setup.sql (setup order step 24) in the SQL Editor, then try again.";
+
 export async function lookupSignupCode(
   supabase: SupabaseClient,
   code: string
@@ -29,4 +32,49 @@ export async function applySignupCode(
   if (error && !isSetupGap(error)) {
     console.warn("[signup] apply code", error.message);
   }
+}
+
+export async function adminSaveSignupCodes(
+  supabase: SupabaseClient,
+  partnerCode: string,
+  donorCode: string
+): Promise<{ ok: true } | { ok: false; setupRequired: boolean; error: string }> {
+  const partner = partnerCode.trim() || null;
+  const donor = donorCode.trim() || null;
+
+  const rpc = await supabase.rpc("admin_set_signup_codes", {
+    p_partner_code: partner,
+    p_donor_code: donor,
+  });
+  if (!rpc.error) {
+    const result = rpc.data as { success?: boolean; error?: string } | null;
+    if (result?.success) return { ok: true };
+    if (result?.error) {
+      return { ok: false, setupRequired: false, error: result.error };
+    }
+  } else if (!isSetupGap(rpc.error)) {
+    return {
+      ok: false,
+      setupRequired: false,
+      error: "Could not save those codes. Confirm you are signed in as admin.",
+    };
+  }
+
+  const { error } = await supabase
+    .from("platform_settings")
+    .update({
+      partner_signup_code: partner,
+      donor_signup_code: donor,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", 1);
+  if (!error) return { ok: true };
+  if (isSetupGap(error) || isSetupGap(rpc.error)) {
+    return { ok: false, setupRequired: true, error: SIGNUP_CODES_SQL_HINT };
+  }
+  return {
+    ok: false,
+    setupRequired: false,
+    error: "Could not save those codes. Confirm you are signed in as admin.",
+  };
 }

@@ -9,12 +9,12 @@ import {
   identityCodeRequiredMessage,
   identityMailto,
 } from "@/lib/identity-note";
+import { SIGNUP_CODES_SQL_HINT } from "@/lib/signup-codes";
 
 type FlagKey = "is_donor" | "is_partner";
 type DialogState = { key: FlagKey; next: boolean } | null;
 
-const SETUP_HINT =
-  "Run docs/signup-codes-setup.sql (setup order step 24) in the SQL Editor, then try again.";
+const SETUP_HINT = SIGNUP_CODES_SQL_HINT;
 
 export default function AdminMemberIdentity({ member }: { member: AdminMemberRecord }) {
   const [isDonor, setIsDonor] = useState<boolean | null>(null);

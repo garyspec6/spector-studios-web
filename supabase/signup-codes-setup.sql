@@ -6,7 +6,8 @@
 -- is_donor / is_partner flags.
 -- Also clears the Donor badge on Scott Smith.
 -- Admins can set or clear Donor and Partner on /admin/members
--- (admin_set_member_identity).
+-- (admin_set_member_identity) and save codes on /admin
+-- (admin_set_signup_codes).
 -- Run after platform-settings-setup.sql and disability-access-setup.sql.
 -- Safe to run again. The live site works before this file is run (Donor and
 -- Partner stay unavailable until the RPC exists).
@@ -281,6 +282,36 @@ $$;
 revoke all on function public.admin_set_member_identity(uuid, boolean, boolean) from public;
 grant execute on function public.admin_set_member_identity(uuid, boolean, boolean) to authenticated;
 
+create or replace function public.admin_set_signup_codes(
+  p_partner_code text default null,
+  p_donor_code text default null
+)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.current_user_is_admin() then
+    return json_build_object('success', false, 'error', 'Admin only');
+  end if;
+  update public.platform_settings
+    set
+      partner_signup_code = nullif(btrim(coalesce(p_partner_code, '')), ''),
+      donor_signup_code = nullif(btrim(coalesce(p_donor_code, '')), ''),
+      updated_at = now()
+    where id = 1;
+  if not found then
+    return json_build_object('success', false, 'error', 'Platform settings are not set up');
+  end if;
+  return json_build_object('success', true);
+end;
+$$;
+
+revoke all on function public.admin_set_signup_codes(text, text) from public;
+grant execute on function public.admin_set_signup_codes(text, text) to authenticated;
+grant select, update on table public.platform_settings to authenticated;
+
 update public.profiles
 set is_donor = false, updated_at = now()
 where is_donor is true
@@ -288,3 +319,5 @@ where is_donor is true
     id = 'ed959d20-5e75-4f47-98ea-16d0ccd60875'
     or lower(btrim(coalesce(full_name, ''))) = 'scott smith'
   );
+
+notify pgrst, 'reload schema';

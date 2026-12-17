@@ -11,7 +11,7 @@
   --cloud-dusk: #2c4558;
   --foreground: #1e293b;
   --foreground-muted: #64748b;
-  --gold: #6e4a0e;
+  --gold: #a67c1d;
   --white: #ffffff;
   --slate-border: #cbd5e1;
 }
@@ -30,7 +30,7 @@ body {
   background-attachment: fixed;
 }
 
-/* Gold headers and wordmark: readable sans, high-contrast bronze gold */
+/* Gold headers and wordmark: readable sans, true logo gold */
 .gold-3d-solid,
 .wordmark {
   font-family: var(--font-geist-sans), system-ui, sans-serif;

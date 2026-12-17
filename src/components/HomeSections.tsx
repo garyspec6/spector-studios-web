@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, FileUp, Sparkles, Star, Trophy } from "lucide-react";
+import { CalendarDays, FileUp, Sparkles, Star, Trophy, Users } from "lucide-react";
 
 /* Language aligned with https://rileyspectorr.wixsite.com/spectorstudios */
 const WIX_QUOTES = [
@@ -91,7 +91,8 @@ export default function HomeSections() {
               How points work
             </h2>
             <p className="text-slate-600 max-w-3xl">
-              Points reward structured learning, in-person workshops, and verified call sheet hours.
+              Earn points for training, workshops, and verified hours. The member directory ranks
+              highest points first, then by name. Sign in to see each listing's points.
             </p>
           </div>
         </div>
@@ -101,8 +102,7 @@ export default function HomeSections() {
             <div>
               <p className="font-semibold text-cloud-dusk">Online training modules</p>
               <p className="text-slate-600 text-sm mt-1">
-                <strong className="text-cloud-dusk">10 points</strong> per completed module when
-                recorded in the system.
+                <strong className="text-cloud-dusk">10 points</strong> per completed module.
               </p>
             </div>
           </li>
@@ -111,8 +111,7 @@ export default function HomeSections() {
             <div>
               <p className="font-semibold text-cloud-dusk">Workshop days (in person)</p>
               <p className="text-slate-600 text-sm mt-1">
-                <strong className="text-cloud-dusk">20 points per workshop day</strong>. Each day you
-                attend counts separately.
+                <strong className="text-cloud-dusk">20 points</strong> per approved workshop day.
               </p>
             </div>
           </li>
@@ -121,18 +120,36 @@ export default function HomeSections() {
             <div>
               <p className="font-semibold text-cloud-dusk">Verified call sheet hours</p>
               <p className="text-slate-600 text-sm mt-1">
-                <strong className="text-cloud-dusk">1 point per hour</strong> after an admin confirms
+                <strong className="text-cloud-dusk">1 point</strong> per hour after an admin confirms
                 the signed call sheet. Uploading does not add points.
               </p>
             </div>
           </li>
+          <li className="flex gap-3 rounded-xl border border-slate-200 bg-white/80 p-4">
+            <Users className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" aria-hidden />
+            <div>
+              <p className="font-semibold text-cloud-dusk">Directory ranking</p>
+              <p className="text-slate-600 text-sm mt-1">
+                Listings sort by highest points, then by name. Signed in members see the points on
+                each card. Visitors see the same order without the number.
+              </p>
+            </div>
+          </li>
         </ul>
-        <Link
-          href="/training"
-          className="inline-flex mt-6 text-gold-800 font-semibold text-sm hover:text-gold-900 underline underline-offset-4"
-        >
-          Go to training modules
-        </Link>
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+          <Link
+            href="/training"
+            className="inline-flex text-gold-800 font-semibold text-sm hover:text-gold-900 underline underline-offset-4"
+          >
+            Go to training modules
+          </Link>
+          <Link
+            href="/directory"
+            className="inline-flex text-gold-800 font-semibold text-sm hover:text-gold-900 underline underline-offset-4"
+          >
+            View the member directory
+          </Link>
+        </div>
       </section>
 
       {/* Upcoming workshop */}

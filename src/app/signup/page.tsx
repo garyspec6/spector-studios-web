@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import type { MemberRole } from "@/types/database";
 import { MEMBER_ROLE_GROUPS, PRODUCTIONHUB_DIRECTORY_URL } from "@/lib/member-roles";
 import Logo from "@/components/Logo";
-import VisibilityToggles from "@/components/profile/VisibilityToggles";
+import VisibilityToggles, { ShowOnDirectoryToggle } from "@/components/profile/VisibilityToggles";
 import DemographicsFields from "@/components/profile/DemographicsFields";
 import DisabilityAccessFields from "@/components/profile/DisabilityAccessFields";
 import { DEFAULT_VISIBILITY, type ProfileVisibility } from "@/lib/profile-visibility";
@@ -33,7 +33,7 @@ type MemberKind = "film" | "partner" | "donor" | "sponsor";
 
 function portfolioUrlError(value: string): string | null {
   const trimmed = value.trim();
-  if (!trimmed) return null;
+  if (!trimmed) return "Add a portfolio link.";
   try {
     const parsed = new URL(trimmed);
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
@@ -114,12 +114,20 @@ export default function SignupPage() {
     e.preventDefault();
     setError(null);
 
+    if (!fullName.trim()) {
+      setError("Enter your full name.");
+      return;
+    }
     if (!memberKind) {
       setError("Choose whether you are signing up as a film member, partner, donor, or sponsor.");
       return;
     }
     if ((memberKind === "donor" || memberKind === "partner") && codeKind !== memberKind) {
       setError("Enter a valid Donor or Partner code to use that option.");
+      return;
+    }
+    if (needsCrewRole && !role) {
+      setError("Choose a cast or crew role for your film member profile.");
       return;
     }
     const portfolioError = portfolioUrlError(portfolioUrl);
@@ -178,9 +186,9 @@ export default function SignupPage() {
         password,
         options: {
           data: {
-            full_name: trimmedName || null,
-            ...(role ? { role } : {}),
-            demo_reel_url: trimmedPortfolio || null,
+            full_name: trimmedName,
+            role: role || "other",
+            demo_reel_url: trimmedPortfolio,
             accepted_legal: true,
             accepted_legal_at: new Date().toISOString(),
             signup_code: signupCode.trim() || null,
@@ -201,16 +209,9 @@ export default function SignupPage() {
           ...demoPayload,
           ...accessPayload,
           accepted_legal_at: new Date().toISOString(),
-          full_name: trimmedName || null,
-          demo_reel_url: trimmedPortfolio || null,
-          role: role || null,
+          demo_reel_url: trimmedPortfolio,
         };
-        let { error: updateError } = await supabase.from("profiles").update(extras).eq("id", signUpData.user.id);
-        if (updateError && !role && /null value|23502|role/i.test(updateError.message)) {
-          const { role: _ignored, ...withoutRole } = extras;
-          const retry = await supabase.from("profiles").update(withoutRole).eq("id", signUpData.user.id);
-          updateError = retry.error;
-        }
+        const { error: updateError } = await supabase.from("profiles").update(extras).eq("id", signUpData.user.id);
         if (updateError && !isMissingColumn(updateError)) {
           console.warn("[signup] profile extras", updateError.message);
         }
@@ -255,23 +256,28 @@ export default function SignupPage() {
         <h1 className="gold-3d-solid text-3xl font-bold mb-2 text-center">Sign up</h1>
         <p className="text-slate-600 text-center mb-2">Create your SpectorStudios account</p>
         <p className="text-sm text-slate-500 text-center mb-8">
-          Email, password, and the legal agreement are required. Directory details are optional.
-          Empty fields stay off the public directory. After an admin approves your account, you
-          have full member access. Paid membership plans are paused.
+          Every field is required except the Donor or Partner code. Prefer not to answer still
+          counts, and Other counts once you add the short description. Use Show on directory to
+          choose what appears publicly. After an admin approves your account, you have full member
+          access. Paid membership plans are paused.
         </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="fullName" className="block text-sm font-medium text-slate-700 mb-1">
               Full name
             </label>
-            <p className="text-xs text-slate-500 mb-1">Optional. Empty stays off the public directory.</p>
             <input
               id="fullName"
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
+              required
               className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
               placeholder="Jane Doe"
+            />
+            <ShowOnDirectoryToggle
+              checked={visibility.show_name}
+              onChange={(show_name) => setVisibility({ ...visibility, show_name })}
             />
           </div>
           <div>
@@ -323,10 +329,11 @@ export default function SignupPage() {
               <select
                 id="role"
                 value={role}
+                required
                 onChange={(e) => setRole(e.target.value as MemberRole)}
                 className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500 bg-white"
               >
-                <option value="">Leave blank</option>
+                <option value="">Select a role</option>
                 {MEMBER_ROLE_GROUPS.map((group) => (
                   <optgroup key={group.label} label={group.label}>
                     {group.options.map((r) => (
@@ -337,8 +344,12 @@ export default function SignupPage() {
                   </optgroup>
                 ))}
               </select>
+              <ShowOnDirectoryToggle
+                checked={visibility.show_role}
+                onChange={(show_role) => setVisibility({ ...visibility, show_role })}
+              />
               <p className="text-xs text-slate-500 mt-1">
-                Optional. Listed in the member directory under this role if you choose one.{" "}
+                Listed in the member directory under this role if you turn Show on directory on.{" "}
                 <Link
                   href={PRODUCTIONHUB_DIRECTORY_URL}
                   target="_blank"
@@ -359,15 +370,18 @@ export default function SignupPage() {
               type="url"
               value={portfolioUrl}
               onChange={(e) => setPortfolioUrl(e.target.value)}
+              required
               className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
               placeholder="https://"
             />
-            <p className="text-xs text-slate-500 mt-1">
-              Optional. If you add a link, use a full URL, including https://.
-            </p>
+            <ShowOnDirectoryToggle
+              checked={visibility.show_portfolio}
+              onChange={(show_portfolio) => setVisibility({ ...visibility, show_portfolio })}
+            />
+            <p className="text-xs text-slate-500 mt-1">Link to your work. Use a full URL, including https://.</p>
           </div>
-          <DemographicsFields value={demographics} onChange={setDemographics} />
-          <DisabilityAccessFields value={disabilityAccess} onChange={setDisabilityAccess} />
+          <DemographicsFields value={demographics} onChange={setDemographics} required />
+          <DisabilityAccessFields value={disabilityAccess} onChange={setDisabilityAccess} required />
           <VisibilityToggles value={visibility} onChange={setVisibility} />
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">
@@ -381,6 +395,10 @@ export default function SignupPage() {
               required
               className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
               placeholder="you@example.com"
+            />
+            <ShowOnDirectoryToggle
+              checked={visibility.show_email}
+              onChange={(show_email) => setVisibility({ ...visibility, show_email })}
             />
           </div>
           <div>

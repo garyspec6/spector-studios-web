@@ -25,7 +25,7 @@ function ShowToggle({
         onChange={(e) => onChange(e.target.checked)}
         className="rounded border-slate-300 text-gold-600 focus:ring-gold-500"
       />
-      Show on my profile
+      Show on directory
     </label>
   );
 }
@@ -78,12 +78,12 @@ export default function DisabilityAccessFields({
       {required ? (
         <p className="text-xs text-slate-600">
           Every question here is required. Prefer not to answer counts. If you choose Other, add the
-          short description.
+          short description. Use Show on directory to choose what appears publicly.
         </p>
       ) : (
         <p className="text-xs text-slate-600">
-          Optional. Empty answers stay off the public directory. If you choose Other, add the short
-          description.
+          If you choose Other, add the short description. Use Show on directory to choose what
+          appears publicly.
         </p>
       )}
 

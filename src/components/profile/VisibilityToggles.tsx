@@ -1,9 +1,8 @@
 "use client";
 
-import type { ProfileVisibility, VisibilityKey } from "@/lib/profile-visibility";
-import { VISIBILITY_FIELDS } from "@/lib/profile-visibility";
+import type { ProfileVisibility } from "@/lib/profile-visibility";
 
-export function ShowOnProfileToggle({
+export function ShowOnDirectoryToggle({
   checked,
   onChange,
 }: {
@@ -18,10 +17,13 @@ export function ShowOnProfileToggle({
         onChange={(e) => onChange(e.target.checked)}
         className="rounded border-slate-300 text-gold-600 focus:ring-gold-500"
       />
-      Show on my profile
+      Show on directory
     </label>
   );
 }
+
+/** @deprecated Use ShowOnDirectoryToggle */
+export const ShowOnProfileToggle = ShowOnDirectoryToggle;
 
 export default function VisibilityToggles({
   value,
@@ -30,13 +32,9 @@ export default function VisibilityToggles({
   value: ProfileVisibility;
   onChange: (next: ProfileVisibility) => void;
 }) {
-  function setField(key: VisibilityKey, checked: boolean) {
-    onChange({ ...value, [key]: checked });
-  }
-
   return (
     <fieldset className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 space-y-3">
-      <legend className="text-sm font-medium text-slate-800 px-1">Privacy</legend>
+      <legend className="text-sm font-medium text-slate-800 px-1">Directory listing</legend>
       <label className="flex items-start gap-2 cursor-pointer text-sm text-slate-700">
         <input
           type="checkbox"
@@ -47,25 +45,11 @@ export default function VisibilityToggles({
         <span>
           Show me in the member directory
           <span className="block text-xs text-slate-500 mt-0.5">
-            Uncheck to stay off the public directory. You can change this later on your profile. An
-            admin still approves new members before they appear.
+            Uncheck to stay off the public directory. You can still fill your profile. An admin still
+            approves new members before they appear. Each field has its own Show on directory option.
           </span>
         </span>
       </label>
-      <p className="text-xs text-slate-500">Choose what others can see:</p>
-      <div className="grid sm:grid-cols-2 gap-2">
-        {VISIBILITY_FIELDS.map((field) => (
-          <label key={field.key} className="flex items-center gap-2 cursor-pointer text-sm text-slate-700">
-            <input
-              type="checkbox"
-              checked={value[field.key]}
-              onChange={(e) => setField(field.key, e.target.checked)}
-              className="rounded border-slate-300 text-gold-600 focus:ring-gold-500"
-            />
-            {field.label}
-          </label>
-        ))}
-      </div>
     </fieldset>
   );
 }

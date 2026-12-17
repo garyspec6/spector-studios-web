@@ -1,5 +1,7 @@
 export const DEFAULT_VISIBILITY = {
   show_in_directory: true,
+  show_name: true,
+  show_role: true,
   show_email: false,
   show_phone: false,
   show_location: false,
@@ -7,33 +9,24 @@ export const DEFAULT_VISIBILITY = {
   show_social: false,
   show_bio: true,
   show_availability: false,
+  show_photos: true,
+  show_points: true,
+  show_hours: true,
+  show_workshops: true,
+  show_partner: true,
+  show_donor: true,
 } as const;
 
 export type VisibilityKey = Exclude<keyof typeof DEFAULT_VISIBILITY, "show_in_directory">;
 
 export type ProfileVisibility = {
-  show_in_directory: boolean;
-  show_email: boolean;
-  show_phone: boolean;
-  show_location: boolean;
-  show_portfolio: boolean;
-  show_social: boolean;
-  show_bio: boolean;
-  show_availability: boolean;
+  [K in keyof typeof DEFAULT_VISIBILITY]: boolean;
 };
-
-export const VISIBILITY_FIELDS: { key: VisibilityKey; label: string }[] = [
-  { key: "show_email", label: "Email" },
-  { key: "show_phone", label: "Phone" },
-  { key: "show_location", label: "City" },
-  { key: "show_portfolio", label: "Portfolio" },
-  { key: "show_social", label: "Social Link" },
-  { key: "show_bio", label: "Bio" },
-  { key: "show_availability", label: "Availability" },
-];
 
 export const VISIBILITY_SAVE_KEYS = [
   "show_in_directory",
+  "show_name",
+  "show_role",
   "show_email",
   "show_phone",
   "show_location",
@@ -41,16 +34,30 @@ export const VISIBILITY_SAVE_KEYS = [
   "show_social",
   "show_bio",
   "show_availability",
+  "show_photos",
+  "show_points",
+  "show_hours",
+  "show_workshops",
+  "show_partner",
+  "show_donor",
   "social_url",
   "availability",
 ] as const;
+
+function flag(value: unknown, fallback: boolean): boolean {
+  return typeof value === "boolean" ? value : fallback;
+}
+
+export function directoryShown(value: boolean | null | undefined, fallback = true): boolean {
+  return flag(value, fallback);
+}
 
 export function directoryPhone(profile: {
   phone?: string | null;
   show_phone?: boolean;
 }): string | null {
   if (!profile.phone) return null;
-  if (profile.show_phone === false) return null;
+  if (!directoryShown(profile.show_phone, false)) return null;
   return profile.phone;
 }
 
@@ -59,24 +66,46 @@ export function listedInDirectory(profile: { show_in_directory?: boolean | null 
 }
 
 export function stripHiddenPhone<T extends { phone?: string | null; show_phone?: boolean }>(row: T): T {
-  if (row.show_phone === true) return row;
-  if (typeof row.show_phone === "boolean") return { ...row, phone: null };
-  return row;
+  if (directoryShown(row.show_phone, false)) return row;
+  return { ...row, phone: null };
+}
+
+export function applyDirectoryVisibility<T extends Record<string, unknown>>(row: T): T {
+  const next: Record<string, unknown> = { ...row };
+  if (!directoryShown(row.show_name as boolean | undefined, true)) next.full_name = null;
+  if (!directoryShown(row.show_role as boolean | undefined, true)) next.role = null;
+  if (!directoryShown(row.show_email as boolean | undefined, false)) next.email = null;
+  if (!directoryShown(row.show_phone as boolean | undefined, false)) next.phone = null;
+  if (!directoryShown(row.show_location as boolean | undefined, false)) next.location = null;
+  if (!directoryShown(row.show_portfolio as boolean | undefined, false)) next.demo_reel_url = null;
+  if (!directoryShown(row.show_social as boolean | undefined, false)) next.social_url = null;
+  if (!directoryShown(row.show_bio as boolean | undefined, true)) next.bio = null;
+  if (!directoryShown(row.show_availability as boolean | undefined, false)) next.availability = null;
+  if (!directoryShown(row.show_points as boolean | undefined, true)) next.points = 0;
+  if (!directoryShown(row.show_hours as boolean | undefined, true)) next.total_verified_hours = 0;
+  if (!directoryShown(row.show_partner as boolean | undefined, true)) next.is_partner = false;
+  if (!directoryShown(row.show_donor as boolean | undefined, true)) next.is_donor = false;
+  return next as T;
 }
 
 export function visibilityFromUnknown(row: Record<string, unknown> | null | undefined): ProfileVisibility {
-  const bool = (key: keyof ProfileVisibility, fallback: boolean) => {
-    const value = row?.[key];
-    return typeof value === "boolean" ? value : fallback;
-  };
+  const bool = (key: keyof ProfileVisibility) => flag(row?.[key], DEFAULT_VISIBILITY[key]);
   return {
-    show_in_directory: bool("show_in_directory", DEFAULT_VISIBILITY.show_in_directory),
-    show_email: bool("show_email", DEFAULT_VISIBILITY.show_email),
-    show_phone: bool("show_phone", DEFAULT_VISIBILITY.show_phone),
-    show_location: bool("show_location", DEFAULT_VISIBILITY.show_location),
-    show_portfolio: bool("show_portfolio", DEFAULT_VISIBILITY.show_portfolio),
-    show_social: bool("show_social", DEFAULT_VISIBILITY.show_social),
-    show_bio: bool("show_bio", DEFAULT_VISIBILITY.show_bio),
-    show_availability: bool("show_availability", DEFAULT_VISIBILITY.show_availability),
+    show_in_directory: bool("show_in_directory"),
+    show_name: bool("show_name"),
+    show_role: bool("show_role"),
+    show_email: bool("show_email"),
+    show_phone: bool("show_phone"),
+    show_location: bool("show_location"),
+    show_portfolio: bool("show_portfolio"),
+    show_social: bool("show_social"),
+    show_bio: bool("show_bio"),
+    show_availability: bool("show_availability"),
+    show_photos: bool("show_photos"),
+    show_points: bool("show_points"),
+    show_hours: bool("show_hours"),
+    show_workshops: bool("show_workshops"),
+    show_partner: bool("show_partner"),
+    show_donor: bool("show_donor"),
   };
 }

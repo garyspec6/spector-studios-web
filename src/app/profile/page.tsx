@@ -17,7 +17,7 @@ import {
   rejectIfBlocked,
 } from "@/lib/moderation";
 import ModerationWarning from "@/components/community/ModerationWarning";
-import VisibilityToggles, { ShowOnProfileToggle } from "@/components/profile/VisibilityToggles";
+import VisibilityToggles, { ShowOnDirectoryToggle } from "@/components/profile/VisibilityToggles";
 import DemographicsFields from "@/components/profile/DemographicsFields";
 import DisabilityAccessFields from "@/components/profile/DisabilityAccessFields";
 import ProfilePhotoFields from "@/components/profile/ProfilePhotoFields";
@@ -30,6 +30,7 @@ import {
 } from "@/lib/profile-visibility";
 import {
   DEFAULT_DEMOGRAPHICS,
+  demographicsComplete,
   demographicsFromUnknown,
   demographicsPayload,
   validateDemographics,
@@ -37,6 +38,7 @@ import {
 } from "@/lib/demographics";
 import {
   DEFAULT_DISABILITY_ACCESS,
+  disabilityAccessComplete,
   disabilityAccessFromUnknown,
   disabilityAccessPayload,
   validateDisabilityAccess,
@@ -47,7 +49,7 @@ export default function ProfilePage() {
   const { user, loading } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [fullName, setFullName] = useState("");
-  const [role, setRole] = useState<MemberRole | "">("");
+  const [role, setRole] = useState<MemberRole>("other");
   const [bio, setBio] = useState("");
   const [demoReelUrl, setDemoReelUrl] = useState("");
   const [location, setLocation] = useState("");
@@ -61,6 +63,7 @@ export default function ProfilePage() {
   const [disabilityAccess, setDisabilityAccess] = useState<DisabilityAccessAnswers>({
     ...DEFAULT_DISABILITY_ACCESS,
   });
+  const [demoPrompt, setDemoPrompt] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [workshopNames, setWorkshopNames] = useState<string[]>([]);
@@ -82,7 +85,7 @@ export default function ProfilePage() {
           if (data) {
             setProfile(data as Profile);
             setFullName(data.full_name || "");
-            setRole((data.role as MemberRole) || "");
+            setRole((data.role as MemberRole) || "other");
             setBio(data.bio || "");
             setDemoReelUrl(data.demo_reel_url || "");
             setLocation(data.location || "");
@@ -96,6 +99,7 @@ export default function ProfilePage() {
             const access = disabilityAccessFromUnknown(data as Record<string, unknown>);
             setDemographics(demo);
             setDisabilityAccess(access);
+            setDemoPrompt(!demographicsComplete(demo) || !disabilityAccessComplete(access));
           }
         });
       supabase
@@ -114,6 +118,18 @@ export default function ProfilePage() {
     e.preventDefault();
     if (!user) return;
     setMessage(null);
+    if (!fullName.trim()) {
+      setMessage({ type: "error", text: "Enter your full name." });
+      return;
+    }
+    if (!role) {
+      setMessage({ type: "error", text: "Choose a cast or crew role for your directory profile." });
+      return;
+    }
+    if (!demoReelUrl.trim()) {
+      setMessage({ type: "error", text: "Add a portfolio link." });
+      return;
+    }
     const demoError = validateDemographics(demographics);
     if (demoError) {
       setMessage({ type: "error", text: demoError });
@@ -143,8 +159,8 @@ export default function ProfilePage() {
       const supabase = createClient();
       const accessPayload = disabilityAccessPayload(disabilityAccess);
       const payload: Record<string, unknown> = {
-        full_name: fullName.trim() || null,
-        role: role || null,
+        full_name: fullName.trim(),
+        role,
         bio: bio || null,
         demo_reel_url: demoReelUrl || null,
         location: location || null,
@@ -173,11 +189,6 @@ export default function ProfilePage() {
           }
         }
       }
-      if (error && !role && /null value|23502|role/i.test(error.message)) {
-        const { role: _ignored, ...withoutRole } = payload;
-        const retryRole = await supabase.from("profiles").update(withoutRole).eq("id", user.id);
-        error = retryRole.error;
-      }
       if (error) {
         if (isBlockedLanguageError(error)) throw new Error(blockedLanguageMessage());
         throw error;
@@ -191,6 +202,7 @@ export default function ProfilePage() {
             }
           : null
       );
+      setDemoPrompt(!demographicsComplete(demographics) || !disabilityAccessComplete(disabilityAccess));
       setMessage({ type: "success", text: "Profile saved." });
     } catch (err: unknown) {
       setMessage({ type: "error", text: err instanceof Error ? err.message : "Failed to save" });
@@ -208,8 +220,19 @@ export default function ProfilePage() {
         {profile ? (
           <form onSubmit={handleSave} className="space-y-6">
             <MembershipStatus />
+            {demoPrompt && (
+              <div className="rounded-xl border border-gold-200 bg-gold-50 p-5">
+                <p className="text-cloud-dusk font-semibold">One more step</p>
+                <p className="text-slate-600 text-sm mt-1 leading-relaxed">
+                  Add impact reporting, disability, and accessibility needs. Prefer not to answer is a
+                  full answer. Showing any of it on the public directory is a separate choice on each
+                  field.
+                </p>
+              </div>
+            )}
             <p className="text-sm text-slate-600">
-              Directory details are optional. Empty fields stay off the public directory.
+              Directory details are required. Each field has a Show on directory option so you can
+              hide it from the public listing while still saving it here.
             </p>
             <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
               <div>
@@ -218,16 +241,35 @@ export default function ProfilePage() {
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
+                  required
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
                   placeholder="Your name"
+                />
+                <ShowOnDirectoryToggle
+                  checked={visibility.show_name}
+                  onChange={(show_name) => setVisibility({ ...visibility, show_name })}
                 />
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
                 <p className="text-slate-600 py-2">{profile.email || "Not listed"}</p>
                 <p className="text-xs text-slate-500">Email is managed by your account.</p>
+                <ShowOnDirectoryToggle
+                  checked={visibility.show_email}
+                  onChange={(show_email) => setVisibility({ ...visibility, show_email })}
+                />
+                <p className="text-xs text-slate-500 mt-1">
+                  Off by default. Industry members can see it if you turn this on, after you are
+                  approved for the directory.
+                </p>
               </div>
-              <ProfilePhotoFields userId={user.id} />
+              <div>
+                <ProfilePhotoFields userId={user.id} />
+                <ShowOnDirectoryToggle
+                  checked={visibility.show_photos}
+                  onChange={(show_photos) => setVisibility({ ...visibility, show_photos })}
+                />
+              </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Phone (optional)</label>
                 <input
@@ -238,31 +280,35 @@ export default function ProfilePage() {
                   placeholder="e.g. +1 416-555-0100"
                   autoComplete="tel"
                 />
-                <ShowOnProfileToggle
+                <ShowOnDirectoryToggle
                   checked={visibility.show_phone}
-                  onChange={(next) => setVisibility({ ...visibility, show_phone: next })}
+                  onChange={(show_phone) => setVisibility({ ...visibility, show_phone })}
                 />
                 <p className="text-xs text-slate-500 mt-1">
-                  Off by default. Your phone stays off the public directory unless you turn this on.
-                  Industry members can see it then, after you are approved for the directory.
+                  Off by default. Industry members can see it if you turn this on, after you are
+                  approved for the directory.
                 </p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Cast or Crew Role</label>
                 <select
                   value={role}
-                  onChange={(e) => setRole(e.target.value as MemberRole | "")}
+                  required
+                  onChange={(e) => setRole(e.target.value as MemberRole)}
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500 bg-white"
                 >
-                  <option value="">Leave blank</option>
                   {MEMBER_ROLE_OPTIONS.map((r) => (
                     <option key={r.value} value={r.value}>
                       {r.label}
                     </option>
                   ))}
                 </select>
+                <ShowOnDirectoryToggle
+                  checked={visibility.show_role}
+                  onChange={(show_role) => setVisibility({ ...visibility, show_role })}
+                />
                 <p className="text-xs text-slate-500 mt-1">
-                  Optional. Role labels follow common production categories. See{" "}
+                  Role labels follow common production categories. See{" "}
                   <a
                     href={PRODUCTIONHUB_DIRECTORY_URL}
                     target="_blank"
@@ -275,7 +321,7 @@ export default function ProfilePage() {
                 </p>
               </div>
               {(isPartner || isDonor) && (
-                <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 space-y-1">
+                <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 space-y-2">
                   <p className="text-sm font-medium text-slate-800">Engagement</p>
                   <p className="text-sm text-slate-600">
                     {isPartner ? "Partner organization" : null}
@@ -285,6 +331,18 @@ export default function ProfilePage() {
                   <p className="text-xs text-slate-500">
                     Donor and Partner badges come from a signup code. They cannot be changed here.
                   </p>
+                  {isPartner && (
+                    <ShowOnDirectoryToggle
+                      checked={visibility.show_partner}
+                      onChange={(show_partner) => setVisibility({ ...visibility, show_partner })}
+                    />
+                  )}
+                  {isDonor && (
+                    <ShowOnDirectoryToggle
+                      checked={visibility.show_donor}
+                      onChange={(show_donor) => setVisibility({ ...visibility, show_donor })}
+                    />
+                  )}
                 </div>
               )}
               <div>
@@ -296,6 +354,10 @@ export default function ProfilePage() {
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
                   placeholder="e.g. Toronto, ON"
                 />
+                <ShowOnDirectoryToggle
+                  checked={visibility.show_location}
+                  onChange={(show_location) => setVisibility({ ...visibility, show_location })}
+                />
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Bio</label>
@@ -305,6 +367,10 @@ export default function ProfilePage() {
                   rows={4}
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
                   placeholder="A short bio about your experience..."
+                />
+                <ShowOnDirectoryToggle
+                  checked={visibility.show_bio}
+                  onChange={(show_bio) => setVisibility({ ...visibility, show_bio })}
                 />
               </div>
               <div>
@@ -316,12 +382,15 @@ export default function ProfilePage() {
                   type="url"
                   value={demoReelUrl}
                   onChange={(e) => setDemoReelUrl(e.target.value)}
+                  required
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
                   placeholder="https://"
                 />
-                <p className="text-xs text-slate-500 mt-1">
-                  Optional. If you add a link, use a full URL, including https://.
-                </p>
+                <ShowOnDirectoryToggle
+                  checked={visibility.show_portfolio}
+                  onChange={(show_portfolio) => setVisibility({ ...visibility, show_portfolio })}
+                />
+                <p className="text-xs text-slate-500 mt-1">Link to your portfolio.</p>
               </div>
               <div>
                 <label htmlFor="socialUrl" className="block text-sm font-medium text-slate-700 mb-1">
@@ -334,6 +403,10 @@ export default function ProfilePage() {
                   onChange={(e) => setSocialUrl(e.target.value)}
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
                   placeholder="https://"
+                />
+                <ShowOnDirectoryToggle
+                  checked={visibility.show_social}
+                  onChange={(show_social) => setVisibility({ ...visibility, show_social })}
                 />
               </div>
               <div>
@@ -348,19 +421,31 @@ export default function ProfilePage() {
                   className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 focus:border-gold-500"
                   placeholder="e.g. Available for Toronto shoots"
                 />
+                <ShowOnDirectoryToggle
+                  checked={visibility.show_availability}
+                  onChange={(show_availability) => setVisibility({ ...visibility, show_availability })}
+                />
               </div>
               <VisibilityToggles value={visibility} onChange={setVisibility} />
-              <DemographicsFields value={demographics} onChange={setDemographics} />
-              <DisabilityAccessFields value={disabilityAccess} onChange={setDisabilityAccess} />
+              <DemographicsFields value={demographics} onChange={setDemographics} required />
+              <DisabilityAccessFields value={disabilityAccess} onChange={setDisabilityAccess} required />
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 p-6">
               <p className="text-slate-600 text-sm">
                 <strong>Points:</strong> {profile.points}
               </p>
-              <p className="text-slate-600 text-sm mt-1">
+              <ShowOnDirectoryToggle
+                checked={visibility.show_points}
+                onChange={(show_points) => setVisibility({ ...visibility, show_points })}
+              />
+              <p className="text-slate-600 text-sm mt-3">
                 <strong>Verified hours:</strong> {profile.total_verified_hours}
               </p>
+              <ShowOnDirectoryToggle
+                checked={visibility.show_hours}
+                onChange={(show_hours) => setVisibility({ ...visibility, show_hours })}
+              />
               {workshopNames.length > 0 && (
                 <div className="mt-3">
                   <p className="text-slate-600 text-sm">
@@ -369,6 +454,11 @@ export default function ProfilePage() {
                   <WorkshopBadges names={workshopNames} />
                 </div>
               )}
+              <ShowOnDirectoryToggle
+                checked={visibility.show_workshops}
+                onChange={(show_workshops) => setVisibility({ ...visibility, show_workshops })}
+              />
+              <p className="text-xs text-slate-500 mt-1">Show in-person workshop badges on directory.</p>
               <p className="text-slate-500 text-xs mt-2">
                 Points come from Spector Studios modules and workshops only. External experience does
                 not count. Hours appear after an admin verifies a signed call sheet.

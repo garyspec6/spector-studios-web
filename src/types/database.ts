@@ -58,6 +58,8 @@ export interface Profile {
   account_status?: "pending" | "approved" | "rejected" | "suspended" | null;
   account_status_reason?: string | null;
   show_in_directory?: boolean;
+  show_name?: boolean;
+  show_role?: boolean;
   show_email?: boolean;
   show_phone?: boolean;
   show_location?: boolean;
@@ -65,6 +67,12 @@ export interface Profile {
   show_social?: boolean;
   show_bio?: boolean;
   show_availability?: boolean;
+  show_photos?: boolean;
+  show_points?: boolean;
+  show_hours?: boolean;
+  show_workshops?: boolean;
+  show_partner?: boolean;
+  show_donor?: boolean;
   created_at: string;
   updated_at: string;
 }

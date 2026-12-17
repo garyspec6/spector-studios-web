@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "@/types/database";
 import { isMissingColumn, isSetupGap } from "@/lib/supabase/missing";
-import { listedInDirectory, stripHiddenPhone } from "@/lib/profile-visibility";
+import { applyDirectoryVisibility, listedInDirectory, stripHiddenPhone } from "@/lib/profile-visibility";
 import { memberTextIsBlocked } from "@/lib/moderation";
 
 function scrubBlockedProfile(profile: Profile): Profile {
@@ -13,6 +13,14 @@ function scrubBlockedProfile(profile: Profile): Profile {
   };
 }
 
+function publicRow(row: Profile): Profile {
+  return scrubBlockedProfile(
+    stripHiddenPhone(
+      applyDirectoryVisibility(row as unknown as Record<string, unknown>) as unknown as Profile
+    )
+  );
+}
+
 export async function loadPublicProfiles(supabase: SupabaseClient): Promise<{
   data: Profile[];
   error: string | null;
@@ -22,7 +30,7 @@ export async function loadPublicProfiles(supabase: SupabaseClient): Promise<{
     return {
       data: ((rpc.data || []) as Profile[])
         .filter((row) => listedInDirectory(row))
-        .map((row) => scrubBlockedProfile(stripHiddenPhone(row))),
+        .map((row) => publicRow(row)),
       error: null,
     };
   }
@@ -46,7 +54,7 @@ export async function loadPublicProfiles(supabase: SupabaseClient): Promise<{
   return {
     data: ((fallback.data || []) as Profile[])
       .filter((row) => listedInDirectory(row))
-      .map((row) => scrubBlockedProfile(stripHiddenPhone(row))),
+      .map((row) => publicRow(row)),
     error: null,
   };
 }
@@ -59,7 +67,7 @@ export async function loadPublicProfile(
   if (!rpc.error) {
     const row = Array.isArray(rpc.data) ? rpc.data[0] : rpc.data;
     if (!row || !listedInDirectory(row as Profile)) return { data: null, error: null };
-    return { data: scrubBlockedProfile(stripHiddenPhone(row as Profile)), error: null };
+    return { data: publicRow(row as Profile), error: null };
   }
   if (!isSetupGap(rpc.error)) {
     return { data: null, error: rpc.error.message };
@@ -81,5 +89,5 @@ export async function loadPublicProfile(
   }
   if (fallback.error) return { data: null, error: fallback.error.message };
   if (!fallback.data || !listedInDirectory(fallback.data as Profile)) return { data: null, error: null };
-  return { data: scrubBlockedProfile(stripHiddenPhone(fallback.data as Profile)), error: null };
+  return { data: publicRow(fallback.data as Profile), error: null };
 }

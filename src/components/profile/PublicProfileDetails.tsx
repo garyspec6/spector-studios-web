@@ -14,7 +14,7 @@ import {
 } from "@/lib/disability-access";
 import PublicProfilePhotos from "@/components/profile/PublicProfilePhotos";
 import type { PublicPhoto } from "@/lib/profile-photos";
-import { directoryPhone } from "@/lib/profile-visibility";
+import { directoryPhone, directoryShown } from "@/lib/profile-visibility";
 
 export default function PublicProfileDetails({
   profile,
@@ -36,10 +36,34 @@ export default function PublicProfileDetails({
   const listeeTier = profile.membership_tier;
   const rich = !listeeTier || listeeTier === "creator" || listeeTier === "industry";
   const featured = listeeTier === "industry";
-  const showPoints = Boolean(viewerId) || viewerIsAdmin;
+  const showPoints =
+    directoryShown(profile.show_points, true) && (Boolean(viewerId) || viewerIsAdmin);
   const showContacts =
-    canAccess("talent_contacts", parseMembershipTier(viewerTier), viewerIsAdmin) || viewerId === profile.id;
+    canAccess("talent_contacts", parseMembershipTier(viewerTier), viewerIsAdmin) ||
+    viewerId === profile.id;
   const phone = directoryPhone(profile);
+  const name = directoryShown(profile.show_name, true) ? profile.full_name?.trim() : "";
+  const roleLabel = directoryShown(profile.show_role, true) ? formatRoleLabel(profile.role) : "";
+  const publicPhotos = directoryShown(profile.show_photos, true) ? photos : [];
+  const publicWorkshops = directoryShown(profile.show_workshops, true) ? workshopNames : [];
+  const showPartner = directoryShown(profile.show_partner, true) && profile.is_partner;
+  const showDonor = directoryShown(profile.show_donor, true) && profile.is_donor;
+  const hours = directoryShown(profile.show_hours, true) ? Number(profile.total_verified_hours) : 0;
+  const location =
+    directoryShown(profile.show_location, false) && profile.location ? profile.location : "";
+  const availability =
+    rich && directoryShown(profile.show_availability, false) && profile.availability
+      ? profile.availability
+      : "";
+  const bio = rich && directoryShown(profile.show_bio, true) && profile.bio ? profile.bio : "";
+  const portfolio =
+    rich && directoryShown(profile.show_portfolio, false) && profile.demo_reel_url
+      ? profile.demo_reel_url
+      : "";
+  const social =
+    rich && directoryShown(profile.show_social, false) && profile.social_url ? profile.social_url : "";
+  const email =
+    showContacts && directoryShown(profile.show_email, false) && profile.email ? profile.email : "";
 
   const ethnicity = labelsForEthnicity(profile.ethnicity_backgrounds, profile.ethnicity_other);
   const ageLabel = labelForAge(profile.age_band);
@@ -52,26 +76,22 @@ export default function PublicProfileDetails({
 
   return (
     <>
-      <PublicProfilePhotos photos={photos} compact={compact} name={profile.full_name} />
-      {profile.full_name?.trim() ? (
-        <div className="text-lg font-semibold text-slate-800">{profile.full_name}</div>
-      ) : null}
-      {profile.role ? (
-        <p className="text-slate-600 text-sm">{formatRoleLabel(profile.role)}</p>
-      ) : null}
-      <WorkshopBadges names={workshopNames} />
+      <PublicProfilePhotos photos={publicPhotos} compact={compact} name={name || "Member"} />
+      {name ? <div className="text-lg font-semibold text-slate-800">{name}</div> : null}
+      {roleLabel ? <p className="text-slate-600 text-sm">{roleLabel}</p> : null}
+      <WorkshopBadges names={publicWorkshops} />
       <div className="flex flex-wrap gap-1.5 mt-2">
         {featured && (
           <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-gold-500 text-white">
             Featured Company
           </span>
         )}
-        {profile.is_partner && (
+        {showPartner && (
           <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
             Partner
           </span>
         )}
-        {profile.is_donor && (
+        {showDonor && (
           <span className="text-[10px] uppercase tracking-wide px-2 py-0.5 rounded-full bg-gold-50 text-gold-800 border border-gold-200/80">
             Donor
           </span>
@@ -80,38 +100,38 @@ export default function PublicProfileDetails({
       {showPoints && (
         <p className="text-gold-600 font-medium mt-2">{Number(profile.points) || 0} pts</p>
       )}
-      {rich && Number(profile.total_verified_hours) > 0 && (
-        <p className="text-slate-500 text-sm mt-1">{profile.total_verified_hours}h verified</p>
+      {rich && hours > 0 && (
+        <p className="text-slate-500 text-sm mt-1">{hours}h verified</p>
       )}
-      {profile.location && <p className="text-slate-500 text-sm mt-1">{profile.location}</p>}
-      {rich && profile.availability && (
-        <p className="text-slate-500 text-sm mt-1">Availability: {profile.availability}</p>
-      )}
-      {showContacts && profile.email && <p className="text-slate-500 text-sm mt-1">{profile.email}</p>}
-      {showContacts && phone && <p className="text-slate-500 text-sm mt-1">{phone}</p>}
-      {rich && profile.bio && (
-        <p className={`text-slate-600 text-sm mt-2 ${compact ? "line-clamp-2" : ""}`}>{profile.bio}</p>
-      )}
-      {rich && profile.demo_reel_url && (
+      {location ? <p className="text-slate-500 text-sm mt-1">{location}</p> : null}
+      {availability ? (
+        <p className="text-slate-500 text-sm mt-1">Availability: {availability}</p>
+      ) : null}
+      {email ? <p className="text-slate-500 text-sm mt-1">{email}</p> : null}
+      {showContacts && phone ? <p className="text-slate-500 text-sm mt-1">{phone}</p> : null}
+      {bio ? (
+        <p className={`text-slate-600 text-sm mt-2 ${compact ? "line-clamp-2" : ""}`}>{bio}</p>
+      ) : null}
+      {portfolio ? (
         <a
-          href={profile.demo_reel_url}
+          href={portfolio}
           target="_blank"
           rel="noopener noreferrer"
           className="text-gold-600 hover:text-gold-700 text-sm mt-2 inline-block"
         >
           View portfolio
         </a>
-      )}
-      {rich && profile.social_url && (
+      ) : null}
+      {social ? (
         <a
-          href={profile.social_url}
+          href={social}
           target="_blank"
           rel="noopener noreferrer"
           className="text-gold-600 hover:text-gold-700 text-sm mt-2 ml-3 inline-block"
         >
           Social Link
         </a>
-      )}
+      ) : null}
       {(ageLabel ||
         ethnicity.length > 0 ||
         genderLabel ||

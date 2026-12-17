@@ -4,7 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { PlatformSettings } from "@/types/database";
 import { FileText, Settings, CreditCard, CalendarDays, Unlock } from "lucide-react";
-import { adminSaveSignupCodes, SIGNUP_CODES_SQL_HINT } from "@/lib/signup-codes";
+import { isMissingRelation } from "@/lib/supabase/missing";
+import {
+  adminSaveSignupCodes,
+  PLATFORM_SETTINGS_THEN_CODES_HINT,
+  SIGNUP_CODES_SQL_HINT,
+} from "@/lib/signup-codes";
 
 const STORAGE_KEY = "ss_platform_settings";
 
@@ -103,7 +108,9 @@ export default function AdminPlatformSettings() {
           setUsingLocalFallback(true);
           setSettings(readLocal());
           setHint(
-            "Could not load platform settings from Supabase. Using this browser only until you run supabase/platform-settings-setup.sql."
+            isMissingRelation(error)
+              ? PLATFORM_SETTINGS_THEN_CODES_HINT
+              : "Could not load platform settings from the database. Using this browser only until setup SQL is run."
           );
           setLoading(false);
           return;
@@ -130,9 +137,7 @@ export default function AdminPlatformSettings() {
         } else {
           setUsingLocalFallback(true);
           setSettings(readLocal());
-          setHint(
-            "No platform_settings row yet. Run supabase/platform-settings-setup.sql in the SQL Editor."
-          );
+          setHint(PLATFORM_SETTINGS_THEN_CODES_HINT);
         }
       } catch {
         if (!cancelled) {
@@ -169,7 +174,7 @@ export default function AdminPlatformSettings() {
       writeLocal(next);
       setUsingLocalFallback(true);
       setHint(
-        "Saved in this browser only. Run supabase/platform-settings-setup.sql and ensure you are an admin to sync to the database."
+        "Saved in this browser only. Run docs/platform-settings-setup.sql (setup order step 9) in the SQL Editor, then try again."
       );
     } else {
       setUsingLocalFallback(false);

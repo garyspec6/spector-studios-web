@@ -40,4 +40,14 @@ create policy "Admins update platform settings"
       select 1 from public.profiles p
       where p.id = auth.uid() and coalesce(p.is_admin, false) = true
     )
+  )
+  with check (
+    exists (
+      select 1 from public.profiles p
+      where p.id = auth.uid() and coalesce(p.is_admin, false) = true
+    )
   );
+
+grant select, update on table public.platform_settings to authenticated;
+
+notify pgrst, 'reload schema';

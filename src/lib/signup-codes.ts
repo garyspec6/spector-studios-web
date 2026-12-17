@@ -1,10 +1,30 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isSetupGap } from "@/lib/supabase/missing";
+import { isMissingRelation, isSetupGap } from "@/lib/supabase/missing";
 
 export type SignupCodeKind = "donor" | "partner";
 
 export const SIGNUP_CODES_SQL_HINT =
   "Run docs/signup-codes-setup.sql (setup order step 24) in the SQL Editor, then try again.";
+
+export const PLATFORM_SETTINGS_THEN_CODES_HINT =
+  "The platform_settings table is not in the database API yet. Run docs/platform-settings-setup.sql (setup order step 9), then docs/signup-codes-setup.sql (setup order step 24) in the SQL Editor, then try again.";
+
+function postgrestCode(err: unknown): string {
+  if (err && typeof err === "object" && "code" in err && typeof (err as { code: unknown }).code === "string") {
+    return (err as { code: string }).code;
+  }
+  return "";
+}
+
+function setupHintFor(err: unknown): string {
+  const code = postgrestCode(err);
+  if (isMissingRelation(err)) {
+    return code
+      ? `${PLATFORM_SETTINGS_THEN_CODES_HINT} (${code})`
+      : PLATFORM_SETTINGS_THEN_CODES_HINT;
+  }
+  return code ? `${SIGNUP_CODES_SQL_HINT} (${code})` : SIGNUP_CODES_SQL_HINT;
+}
 
 export async function lookupSignupCode(
   supabase: SupabaseClient,
@@ -60,17 +80,22 @@ export async function adminSaveSignupCodes(
     };
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("platform_settings")
     .update({
       partner_signup_code: partner,
       donor_signup_code: donor,
       updated_at: new Date().toISOString(),
     })
-    .eq("id", 1);
-  if (!error) return { ok: true };
-  if (isSetupGap(error) || isSetupGap(rpc.error)) {
-    return { ok: false, setupRequired: true, error: SIGNUP_CODES_SQL_HINT };
+    .eq("id", 1)
+    .select("partner_signup_code, donor_signup_code")
+    .maybeSingle();
+  if (!error && data) return { ok: true };
+  if (error && isSetupGap(error)) {
+    return { ok: false, setupRequired: true, error: setupHintFor(error) };
+  }
+  if (rpc.error && isSetupGap(rpc.error)) {
+    return { ok: false, setupRequired: true, error: setupHintFor(rpc.error) };
   }
   return {
     ok: false,

@@ -86,3 +86,37 @@ h6 {
   background-color: rgba(201, 162, 39, 0.38);
   color: inherit;
 }
+
+/* Opt-in dyslexia friendly reading: Atkinson Hyperlegible, size, and spacing */
+html.dyslexia-mode {
+  font-size: 115%;
+}
+
+html.dyslexia-mode,
+html.dyslexia-mode body {
+  font-family: var(--font-dyslexia), "Atkinson Hyperlegible", system-ui, sans-serif;
+  line-height: 1.75;
+  letter-spacing: 0.04em;
+  word-spacing: 0.08em;
+}
+
+html.dyslexia-mode .gold-3d-solid,
+html.dyslexia-mode .wordmark {
+  font-family: var(--font-dyslexia), "Atkinson Hyperlegible", system-ui, sans-serif;
+  letter-spacing: 0.05em;
+}
+
+html.dyslexia-mode h1,
+html.dyslexia-mode h2,
+html.dyslexia-mode h3,
+html.dyslexia-mode h4,
+html.dyslexia-mode h5,
+html.dyslexia-mode h6 {
+  text-transform: none;
+  letter-spacing: 0.04em;
+  line-height: 1.45;
+}
+
+html.dyslexia-mode p {
+  line-height: 1.8;
+}

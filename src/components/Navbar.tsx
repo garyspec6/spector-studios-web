@@ -9,6 +9,7 @@ import { isAccountBlocked } from "@/lib/account-status";
 import Logo from "@/components/Logo";
 import { createClient } from "@/lib/supabase/client";
 import { ListenNavButton, useListen } from "@/components/listen/ListenControl";
+import { DyslexiaMenuButton, DyslexiaNavButton } from "@/components/dyslexia/DyslexiaMode";
 import SiteSearch from "@/components/search/SiteSearch";
 import { PUBLIC_MEMBERSHIP_PLANS } from "@/lib/membership-plans";
 
@@ -138,6 +139,7 @@ export default function Navbar() {
                 Log in
               </Link>
             )}
+              <DyslexiaNavButton />
               <ListenNavButton />
               <Link
                 href="/donate"
@@ -263,6 +265,7 @@ export default function Navbar() {
                   Log in
                 </Link>
               )}
+              <DyslexiaMenuButton onDone={() => setMobileOpen(false)} />
               <button
                 type="button"
                 onClick={() => {

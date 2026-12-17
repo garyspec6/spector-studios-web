@@ -21,7 +21,7 @@ const PAGE_DOCS: SearchDoc[] = [
     "/",
     "Home",
     "Pages",
-    "Spector Studios training career development. The film industry platform for creators. Build your profile, complete training, and connect with opportunities. Creation through collaboration, where no artist stands alone. Talent Pool, workshops, points, featured creators, Locked In, YES AND."
+    "Spector Studios training career development. The film industry platform for creators. Build your profile, complete training, and connect with opportunities. Creation through collaboration, where no artist stands alone. Talent Pool, workshops, points, featured creators, Locked In, YES AND. Easy read dyslexia friendly reading mode."
   ),
   doc(
     "page-about",

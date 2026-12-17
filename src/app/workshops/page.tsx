@@ -4,11 +4,14 @@ import type { Metadata } from "next";
 import WorkshopCalendar from "@/components/workshops/WorkshopCalendar";
 import WorkshopAttendance from "@/components/workshops/WorkshopAttendance";
 import WorkshopNotifyForm from "@/components/workshops/WorkshopNotifyForm";
+import { isStripeConfigured } from "@/lib/stripe";
+import { WORKSHOP_PRICE_CAD, seriesDateRangeLabel } from "@/lib/workshop-events";
+
+const rangeLabel = seriesDateRangeLabel();
 
 export const metadata: Metadata = {
   title: "Workshops | Spector Studios",
-  description:
-    "Winter 2026 workshop series on the calendar, January 9 to March 13. Sign ups coming soon. Past fast-film workshops: Locked In and YES AND...",
+  description: `Winter 2026 workshop series on Saturdays 1:00–2:00 PM local, ${rangeLabel}. $${WORKSHOP_PRICE_CAD} CAD each, 60 spots. Past fast-film workshops: Locked In and YES AND...`,
 };
 
 const workshops = [
@@ -29,18 +32,21 @@ const workshops = [
 ];
 
 export default function WorkshopsPage() {
+  const stripeReady = isStripeConfigured();
+
   return (
     <main className="pt-32 pb-16 px-4 min-h-screen">
       <div className="max-w-5xl mx-auto">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Workshops</h1>
         <p className="text-slate-600 mb-8 max-w-2xl">
-          Winter 2026 series is on the calendar, January 9 to March 13. Sign ups coming soon.
-          Registration is not open yet. Past fast-film workshops are below the calendar. Workshop
-          emails and attendance claims are at the bottom of this page.
+          Winter 2026 series runs Saturdays, 1:00–2:00 PM local
+          {rangeLabel ? ` (${rangeLabel})` : ""}. Each workshop is ${WORKSHOP_PRICE_CAD} CAD with 60
+          spots. Sign up on the calendar below. Past fast-film workshops are under the calendar.
+          Workshop emails and attendance claims are at the bottom of this page.
         </p>
 
         <div className="mb-12">
-          <WorkshopCalendar />
+          <WorkshopCalendar stripeReady={stripeReady} />
         </div>
 
         <h2 className="gold-3d-solid text-2xl font-bold mb-4">Past workshops</h2>

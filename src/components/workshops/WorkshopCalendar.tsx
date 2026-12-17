@@ -7,14 +7,19 @@ import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import {
   WORKSHOP_EVENTS,
+  WORKSHOP_PRICE_CAD,
   displayWorkshopTitle,
   eventsOnDay,
   formatWorkshopDate,
+  formatWorkshopTimeRange,
   monthCursorFromYmd,
+  seriesDateRangeLabel,
   toYmd,
   workshopEventAnchorId,
   type WorkshopEvent,
 } from "@/lib/workshop-events";
+import type { WorkshopSpotStats } from "@/lib/workshop-signups";
+import WorkshopSignupButton from "@/components/workshops/WorkshopSignupButton";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const WEEKDAYS_SHORT = ["S", "M", "T", "W", "T", "F", "S"];
@@ -50,9 +55,18 @@ function initialCursor() {
   return { year: now.getFullYear(), month: now.getMonth() };
 }
 
-function EventListItem({ event }: { event: WorkshopEvent }) {
+function EventListItem({
+  event,
+  spots,
+  stripeReady,
+}: {
+  event: WorkshopEvent;
+  spots?: WorkshopSpotStats | null;
+  stripeReady: boolean;
+}) {
   const name = displayWorkshopTitle(event.title);
   const title = event.week ? `Week ${event.week}: ${name}` : name;
+  const timeRange = formatWorkshopTimeRange(event);
   return (
     <li
       id={workshopEventAnchorId(event)}
@@ -62,13 +76,18 @@ function EventListItem({ event }: { event: WorkshopEvent }) {
         <p className="text-[11px] font-semibold uppercase tracking-wide text-gold-800 mb-1">
           {event.signupStatus}
         </p>
-      ) : null}
+      ) : (
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-gold-800 mb-1">
+          Open · ${WORKSHOP_PRICE_CAD} CAD
+        </p>
+      )}
       <p className="font-semibold text-cloud-dusk">{title}</p>
       <p className="text-slate-500 text-xs mt-0.5">
         {formatWorkshopDate(event.date)}
         {event.endDate && event.endDate !== event.date
           ? ` to ${formatWorkshopDate(event.endDate)}`
           : ""}
+        {timeRange ? ` · ${timeRange}` : ""}
         {event.location ? ` · ${event.location}` : ""}
       </p>
       {event.description ? (
@@ -98,17 +117,19 @@ function EventListItem({ event }: { event: WorkshopEvent }) {
           Workshop details
         </Link>
       ) : null}
+      <WorkshopSignupButton event={event} spots={spots} stripeReady={stripeReady} />
     </li>
   );
 }
 
-export default function WorkshopCalendar() {
+export default function WorkshopCalendar({ stripeReady = false }: { stripeReady?: boolean }) {
   const today = useMemo(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), now.getDate());
   }, []);
   const [cursor, setCursor] = useState(initialCursor);
   const [events, setEvents] = useState<WorkshopEvent[]>(WORKSHOP_EVENTS);
+  const [spots, setSpots] = useState<Record<string, WorkshopSpotStats>>({});
 
   useEffect(() => {
     if (!isSupabaseConfigured()) return;
@@ -141,6 +162,23 @@ export default function WorkshopCalendar() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/workshops/spots");
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as { spots?: Record<string, WorkshopSpotStats> };
+        if (data.spots && !cancelled) setSpots(data.spots);
+      } catch {
+        /* Spots API may be offline; signup still works with capacity check at checkout. */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const days = useMemo(
     () => buildGrid(cursor.year, cursor.month),
     [cursor.year, cursor.month]
@@ -165,6 +203,8 @@ export default function WorkshopCalendar() {
     });
   }
 
+  const rangeLabel = seriesDateRangeLabel(WORKSHOP_EVENTS);
+
   return (
     <section aria-labelledby="workshop-calendar-heading" className="surface-card p-4 sm:p-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
@@ -175,8 +215,9 @@ export default function WorkshopCalendar() {
               Workshop calendar
             </h2>
             <p className="text-slate-600 text-sm mt-0.5">
-              Winter 2026 series, January 9 to March 13. Sign ups coming soon. Registration is not
-              open yet.
+              Winter 2026 series, Saturdays 1:00–2:00 PM local
+              {rangeLabel ? ` · ${rangeLabel}` : ""}. ${WORKSHOP_PRICE_CAD} CAD each · 60 spots per
+              workshop.
             </p>
           </div>
         </div>
@@ -292,7 +333,12 @@ export default function WorkshopCalendar() {
       ) : (
         <ul className="mt-5 space-y-3">
           {monthEvents.map((event) => (
-            <EventListItem key={event.id} event={event} />
+            <EventListItem
+              key={event.id}
+              event={event}
+              spots={spots[event.id]}
+              stripeReady={stripeReady}
+            />
           ))}
         </ul>
       )}

@@ -13,9 +13,19 @@ import {
   userIdFromSession,
   userIdFromSubscription,
 } from "@/lib/stripe-membership";
+import {
+  WORKSHOP_SIGNUP_KIND,
+  expirePendingSignup,
+  markSignupPaid,
+} from "@/lib/workshop-signups";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+function paymentIntentId(session: Stripe.Checkout.Session): string | null {
+  if (typeof session.payment_intent === "string") return session.payment_intent;
+  return session.payment_intent?.id || null;
+}
 
 export async function POST(request: Request) {
   const stripeSecret = process.env.STRIPE_SECRET_KEY?.trim();
@@ -47,6 +57,26 @@ export async function POST(request: Request) {
     switch (event.type) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
+        if (
+          session.mode === "payment" &&
+          session.metadata?.kind === WORKSHOP_SIGNUP_KIND &&
+          session.metadata.workshop_event_id
+        ) {
+          const result = await markSignupPaid(supabase, {
+            workshopEventId: session.metadata.workshop_event_id,
+            stripeCheckoutSessionId: session.id,
+            stripePaymentIntentId: paymentIntentId(session),
+            email: session.customer_details?.email || session.customer_email,
+          });
+          if (result === "sold_out") {
+            console.error(
+              "[webhooks/stripe] workshop sold out after payment",
+              session.id,
+              session.metadata.workshop_event_id
+            );
+          }
+          break;
+        }
         if (session.mode !== "subscription") break;
         const tier = paidTierFromSession(session);
         const userId = userIdFromSession(session);
@@ -61,6 +91,13 @@ export async function POST(request: Request) {
           subscriptionId: subId,
           tier,
         });
+        break;
+      }
+      case "checkout.session.expired": {
+        const session = event.data.object as Stripe.Checkout.Session;
+        if (session.metadata?.kind === WORKSHOP_SIGNUP_KIND) {
+          await expirePendingSignup(supabase, session.id);
+        }
         break;
       }
       case "customer.subscription.updated": {

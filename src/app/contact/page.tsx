@@ -10,6 +10,7 @@ import {
   rejectIfBlocked,
 } from "@/lib/moderation";
 import ModerationWarning from "@/components/community/ModerationWarning";
+import { isMissingRpc } from "@/lib/supabase/missing";
 
 const MAX_LEN = 150;
 
@@ -37,22 +38,43 @@ export default function ContactPage() {
     }
     try {
       const supabase = createClient();
-      const { error } = await supabase.from("contact_messages").insert({
-        email: email.trim(),
-        message: trimmed,
-      });
+      const emailVal = email.trim();
+      let error = (
+        await supabase.rpc("submit_contact_message", {
+          p_email: emailVal,
+          p_message: trimmed,
+        })
+      ).error;
+      if (error && isMissingRpc(error)) {
+        error = (
+          await supabase.from("contact_messages").insert({
+            email: emailVal,
+            message: trimmed,
+          })
+        ).error;
+      }
       if (error) {
-        if (isBlockedLanguageError(error)) throw new Error(blockedLanguageMessage());
-        throw error;
+        if (isBlockedLanguageError(error)) {
+          setStatus("err");
+          setErrorDetail(blockedLanguageMessage());
+          return;
+        }
+        console.warn("[contact] send failed", error.message);
+        setStatus("err");
+        setErrorDetail("Could not send your message. Please try again shortly.");
+        return;
       }
       setStatus("ok");
       setMessage("");
       setEmail("");
     } catch (err: unknown) {
+      if (err instanceof Error && isModerationWarningText(err.message)) {
+        setStatus("err");
+        setErrorDetail(err.message);
+        return;
+      }
       setStatus("err");
-      setErrorDetail(
-        err instanceof Error ? err.message : "Could not send. If this persists, run contact SQL in Supabase."
-      );
+      setErrorDetail("Could not send your message. Please try again shortly.");
     }
   }
 

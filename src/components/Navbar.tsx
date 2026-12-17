@@ -162,7 +162,7 @@ export default function Navbar() {
           <SiteSearch variant="mobile" />
         </div>
 
-        {/* Row 2: Phase 1 primary nav (~7 tabs) plus More */}
+        {/* Row 2: Home first, then content categories A-Z, then More */}
         <div className="hidden md:flex flex-wrap justify-center items-center gap-x-2 sm:gap-x-2.5 gap-y-1 pb-2.5 border-t border-slate-200/60 pt-2 max-w-[min(100%,68rem)] mx-auto">
           {primaryLinks.map((link) => (
             <Link

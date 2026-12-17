@@ -22,12 +22,12 @@ type TabId =
   | "actsafe";
 
 const tabs: { id: TabId; label: string; icon: typeof BookOpen }[] = [
-  { id: "blog", label: "Blog", icon: BookOpen },
-  { id: "facebook", label: "Facebook Group", icon: Facebook },
-  { id: "video-hub", label: "Video Hub", icon: Video },
-  { id: "discussions", label: "Discussions", icon: MessageCircle },
   { id: "aoda", label: "AODA Training", icon: Accessibility },
+  { id: "blog", label: "Blog", icon: BookOpen },
+  { id: "discussions", label: "Discussions", icon: MessageCircle },
+  { id: "facebook", label: "Facebook Group", icon: Facebook },
   { id: "actsafe", label: "Motion Picture Safety (Actsafe)", icon: HardHat },
+  { id: "video-hub", label: "Video Hub", icon: Video },
 ];
 
 const facebookGroupUrl = process.env.NEXT_PUBLIC_COMMUNITY_FACEBOOK_URL?.trim() || "";

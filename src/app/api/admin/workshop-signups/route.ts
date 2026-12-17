@@ -6,11 +6,19 @@ import {
   displayWorkshopTitle,
   formatWorkshopDate,
   workshopById,
+  WORKSHOP_CAPACITY,
+  WORKSHOP_EVENTS,
 } from "@/lib/workshop-events";
-import type { AdminWorkshopSignup } from "@/lib/workshop-signups";
+import {
+  getAllSpotStats,
+  PENDING_HOLD_MINUTES,
+  type AdminWorkshopSignup,
+  type WorkshopSpotStats,
+} from "@/lib/workshop-signups";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 type SignupRow = {
   id: string;
@@ -59,7 +67,16 @@ function workshopLabel(eventId: string): {
   };
 }
 
-/** Lists paid and pending workshop Checkout signups for Admin. */
+function holdStillCounts(createdAt: string): boolean {
+  const created = Date.parse(createdAt);
+  if (!Number.isFinite(created)) return false;
+  return Date.now() - created < PENDING_HOLD_MINUTES * 60_000;
+}
+
+/**
+ * Lists workshop Checkout signups for Admin.
+ * Default: paid + pending (pending holds are what make public spots drop before webhook marks paid).
+ */
 export async function GET(request: Request) {
   const gate = await requireAdmin();
   if ("error" in gate && gate.error) return gate.error;
@@ -78,14 +95,13 @@ export async function GET(request: Request) {
 
   const url = new URL(request.url);
   const includeExpired = url.searchParams.get("includeExpired") === "1";
-  const statuses = includeExpired ? ["paid", "pending", "expired"] : ["paid", "pending"];
 
+  // Fetch broadly, then filter in app code (avoids .in() filter quirks; pending must always be visible).
   const { data, error } = await service
     .from("workshop_signups")
     .select(
       "id, workshop_event_id, email, status, created_at, paid_at, stripe_checkout_session_id"
     )
-    .in("status", statuses)
     .order("created_at", { ascending: false })
     .limit(500);
 
@@ -104,7 +120,11 @@ export async function GET(request: Request) {
     return NextResponse.json({ success: false, error: error.message }, { status: 400 });
   }
 
-  const rows = (data || []) as SignupRow[];
+  const allRows = (data || []) as SignupRow[];
+  const rows = includeExpired
+    ? allRows
+    : allRows.filter((row) => row.status === "paid" || row.status === "pending");
+
   const emails = [
     ...new Set(
       rows
@@ -129,6 +149,8 @@ export async function GET(request: Request) {
   const signups: AdminWorkshopSignup[] = rows.map((row) => {
     const email = row.email?.trim().toLowerCase() || null;
     const label = workshopLabel(row.workshop_event_id);
+    const countsTowardCapacity =
+      row.status === "paid" || (row.status === "pending" && holdStillCounts(row.created_at));
     return {
       id: row.id,
       workshopEventId: row.workshop_event_id,
@@ -141,14 +163,56 @@ export async function GET(request: Request) {
       createdAt: row.created_at,
       paidAt: row.paid_at,
       stripeCheckoutSessionId: row.stripe_checkout_session_id,
+      countsTowardCapacity,
     };
   });
 
   const counts = {
     paid: signups.filter((row) => row.status === "paid").length,
     pending: signups.filter((row) => row.status === "pending").length,
-    expired: signups.filter((row) => row.status === "expired").length,
+    pendingHolding: signups.filter(
+      (row) => row.status === "pending" && row.countsTowardCapacity
+    ).length,
+    expired: allRows.filter((row) => row.status === "expired").length,
   };
 
-  return NextResponse.json({ success: true, signups, counts });
+  let spots: Record<string, WorkshopSpotStats> = {};
+  try {
+    spots = await getAllSpotStats(service);
+  } catch {
+    spots = Object.fromEntries(
+      WORKSHOP_EVENTS.map((event) => [
+        event.id,
+        {
+          workshopEventId: event.id,
+          capacity: WORKSHOP_CAPACITY,
+          paid: 0,
+          held: 0,
+          remaining: WORKSHOP_CAPACITY,
+          soldOut: false,
+        } satisfies WorkshopSpotStats,
+      ])
+    );
+  }
+
+  const occupied = WORKSHOP_EVENTS.map((event) => {
+    const stats = spots[event.id];
+    const label = workshopLabel(event.id);
+    return {
+      workshopEventId: event.id,
+      workshopTitle: label.title,
+      paid: stats?.paid ?? 0,
+      held: stats?.held ?? 0,
+      remaining: stats?.remaining ?? WORKSHOP_CAPACITY,
+      capacity: stats?.capacity ?? WORKSHOP_CAPACITY,
+    };
+  }).filter((row) => row.paid > 0 || row.held > 0);
+
+  return NextResponse.json({
+    success: true,
+    signups,
+    counts,
+    occupied,
+    pendingHoldMinutes: PENDING_HOLD_MINUTES,
+  });
 }

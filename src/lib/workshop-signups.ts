@@ -28,6 +28,8 @@ export type AdminWorkshopSignup = {
   createdAt: string;
   paidAt: string | null;
   stripeCheckoutSessionId: string;
+  /** True when this row currently reduces public remaining spots (paid, or pending within hold window). */
+  countsTowardCapacity?: boolean;
 };
 
 function holdCutoffIso(minutes = PENDING_HOLD_MINUTES): string {

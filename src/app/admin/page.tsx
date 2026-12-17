@@ -68,6 +68,7 @@ export default function AdminPage() {
   const [profiles, setProfiles] = useState<AdminMemberRecord[]>([]);
   const [hours, setHours] = useState<PendingHour[]>([]);
   const [contacts, setContacts] = useState<ContactRow[]>([]);
+  const [contactsSetup, setContactsSetup] = useState(false);
   const [heldPosts, setHeldPosts] = useState<HeldPost[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [approving, setApproving] = useState<string | null>(null);
@@ -110,7 +111,12 @@ export default function AdminPage() {
         setProfiles((pending.data || []) as AdminMemberRecord[]);
       }
       setHours(hoursRes.data || []);
-      if (!contRes.error) setContacts((contRes.data as ContactRow[]) || []);
+      if (!contRes.error) {
+        setContactsSetup(false);
+        setContacts((contRes.data as ContactRow[]) || []);
+      } else if (isSetupGap(contRes.error)) {
+        setContactsSetup(true);
+      }
       if (!heldRes.error) setHeldPosts((heldRes.data as HeldPost[]) || []);
       setLoadingData(false);
     }
@@ -334,8 +340,14 @@ export default function AdminPage() {
                 Messages from the public <Link href="/contact" className="text-gold-700 font-medium hover:underline">Contact</Link>{" "}
                 page: email and note (max 150 characters each submission).
               </p>
-              {contacts.length === 0 ? (
-                <p className="text-slate-500">No messages yet. Run <code className="text-xs bg-gold-50 px-1 rounded">supabase/contact-messages-setup.sql</code> if inserts fail.</p>
+              {contactsSetup ? (
+                <p className="text-slate-500">
+                  Could not load messages. Run{" "}
+                  <code className="text-xs bg-gold-50 px-1 rounded">docs/contact-messages-setup.sql</code>{" "}
+                  (setup order step 6) in the SQL Editor, then refresh.
+                </p>
+              ) : contacts.length === 0 ? (
+                <p className="text-slate-500">No messages yet.</p>
               ) : (
                 <ul className="space-y-4">
                   {contacts.map((c) => (

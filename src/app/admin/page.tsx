@@ -306,7 +306,7 @@ export default function AdminPage() {
               title="Manage workshops"
               desc="Confirm attendance and award 20 points per in-person workshop day."
               status="live"
-              statusNote="New workshop email opt ins are in the queues at the top. Paid $10 signups, pending claims, and check-in are below."
+              statusNote="New workshop email opt ins are in the queues at the top. From there you can email opt-ins or all approved members (choose Audience). Paid $10 signups, pending claims, and check-in are below."
             />
             <CapabilityCard
               icon={Banknote}

@@ -6,6 +6,12 @@ import { Mail } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isMissingColumn, isSetupGap } from "@/lib/supabase/missing";
 import ConfirmDialog from "@/components/admin/ConfirmDialog";
+import {
+  WINTER_WORKSHOP_ANNOUNCE_BODY,
+  WINTER_WORKSHOP_ANNOUNCE_SUBJECT,
+} from "@/lib/workshop-announce-copy";
+
+type AnnounceAudience = "opt_ins" | "members";
 
 type OptInRow = {
   id: string;
@@ -36,6 +42,9 @@ export default function AdminWorkshopNotifyList() {
   const [sending, setSending] = useState(false);
   const [confirmSend, setConfirmSend] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
+  const [audience, setAudience] = useState<AnnounceAudience>("opt_ins");
+  const [memberCount, setMemberCount] = useState<number | null>(null);
+  const [memberCountError, setMemberCountError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const supabase = createClient();
@@ -80,6 +89,32 @@ export default function AdminWorkshopNotifyList() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/workshop-announce", { credentials: "same-origin" });
+        const data = (await res.json()) as {
+          success?: boolean;
+          members?: number;
+          membersError?: string | null;
+        };
+        if (cancelled) return;
+        if (!res.ok || !data.success) {
+          setMemberCountError(data.membersError || "Could not count approved members.");
+          return;
+        }
+        setMemberCount(typeof data.members === "number" ? data.members : 0);
+        setMemberCountError(data.membersError || null);
+      } catch {
+        if (!cancelled) setMemberCountError("Could not count approved members.");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const unseen = useMemo(
     () => (canAck ? rows.filter((row) => !row.admin_seen_at) : rows),
@@ -178,18 +213,30 @@ export default function AdminWorkshopNotifyList() {
     setError(null);
     setNotice(null);
     try {
-      const payload: { subject: string; text: string; emails?: string[] } = {
+      const payload: {
+        subject: string;
+        text: string;
+        audience: AnnounceAudience;
+        emails?: string[];
+      } = {
         subject: subject.trim(),
         text: message.trim(),
+        audience,
       };
-      if (selected.length > 0) payload.emails = selected;
+      if (audience === "opt_ins" && selected.length > 0) payload.emails = selected;
       const res = await fetch("/api/admin/workshop-announce", {
         method: "POST",
         credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      let data: { success?: boolean; error?: string; sent?: number; failed?: number } = {};
+      let data: {
+        success?: boolean;
+        error?: string;
+        sent?: number;
+        failed?: number;
+        audience?: string;
+      } = {};
       const raw = await res.text();
       try {
         data = raw ? (JSON.parse(raw) as typeof data) : {};
@@ -205,10 +252,14 @@ export default function AdminWorkshopNotifyList() {
         setError(data.error || "Could not send.");
         return;
       }
+      const who =
+        data.audience === "members"
+          ? "approved member"
+          : "opted in";
       setNotice(
         data.failed
           ? `Sent ${data.sent}. ${data.failed} did not send.`
-          : `Sent to ${data.sent} opted in ${data.sent === 1 ? "address" : "addresses"}.`
+          : `Sent to ${data.sent} ${who} ${data.sent === 1 ? "address" : "addresses"}.`
       );
       setSubject("");
       setMessage("");
@@ -221,7 +272,16 @@ export default function AdminWorkshopNotifyList() {
     }
   }
 
-  const sendCount = selected.length > 0 ? selected.length : optedInEmails.length;
+  const sendCount =
+    audience === "members"
+      ? memberCount ?? 0
+      : selected.length > 0
+        ? selected.length
+        : optedInEmails.length;
+  const canSend =
+    audience === "members"
+      ? (memberCount ?? 0) > 0
+      : optedInEmails.length > 0;
 
   return (
     <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -235,13 +295,14 @@ export default function AdminWorkshopNotifyList() {
         ) : null}
       </h2>
       <p className="text-sm text-slate-600 mb-4">
-        New opt ins land here so you do not have to hunt for them. Send workshop news only to people
-        who checked the box on{" "}
+        New opt ins land here so you do not have to hunt for them. You can email workshop news to
+        people who checked the box on{" "}
         <Link href="/workshops" className="text-gold-700 font-medium hover:underline">
           Workshops
         </Link>
-        . Replies go to spectorstudiosproductions@gmail.com. Sending uses Resend from a verified
-        domain you set as WORKSHOP_FROM_EMAIL.
+        , or choose <strong className="font-semibold text-cloud-dusk">All approved members</strong>{" "}
+        below for a full-member send. Replies go to spectorstudiosproductions@gmail.com. Sending uses
+        Resend from a verified domain you set as WORKSHOP_FROM_EMAIL (not Gmail).
       </p>
       {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
       {notice && <p className="text-sm text-gold-800 mb-3">{notice}</p>}
@@ -317,10 +378,60 @@ export default function AdminWorkshopNotifyList() {
           >
             <h3 className="font-semibold text-cloud-dusk text-sm">Send a workshop email</h3>
             <p className="text-xs text-slate-500">
-              Sends only to opted in addresses, one at a time. Replies go to
+              Sends one address at a time via Resend. Replies go to
               spectorstudiosproductions@gmail.com. Needs RESEND_API_KEY and WORKSHOP_FROM_EMAIL on a
               domain verified in Resend. Gmail cannot be the From address.
             </p>
+            <fieldset className="space-y-2">
+              <legend className="block text-sm font-medium text-slate-700 mb-1">Audience</legend>
+              <label className="flex items-start gap-2 text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="radio"
+                  name="workshop-announce-audience"
+                  checked={audience === "opt_ins"}
+                  onChange={() => setAudience("opt_ins")}
+                  className="mt-1 border-slate-300 text-gold-600 focus:ring-gold-500"
+                />
+                <span>
+                  Workshop opt-ins only ({optedInEmails.length})
+                  <span className="block text-xs text-slate-500">
+                    People who checked the box on Workshops. You can narrow with the checkboxes below.
+                  </span>
+                </span>
+              </label>
+              <label className="flex items-start gap-2 text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="radio"
+                  name="workshop-announce-audience"
+                  checked={audience === "members"}
+                  onChange={() => setAudience("members")}
+                  className="mt-1 border-slate-300 text-gold-600 focus:ring-gold-500"
+                />
+                <span>
+                  All approved members
+                  {memberCount != null ? ` (${memberCount})` : ""}
+                  <span className="block text-xs text-slate-500">
+                    Every approved profile with an email. Use this for the new-year Winter workshop
+                    announcement.
+                  </span>
+                </span>
+              </label>
+              {memberCountError ? (
+                <p className="text-xs text-red-600">{memberCountError}</p>
+              ) : null}
+            </fieldset>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setSubject(WINTER_WORKSHOP_ANNOUNCE_SUBJECT);
+                  setMessage(WINTER_WORKSHOP_ANNOUNCE_BODY);
+                }}
+                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-medium hover:bg-slate-50"
+              >
+                Use Winter 2026 suggested copy
+              </button>
+            </div>
             <div>
               <label htmlFor="workshop-announce-subject" className="block text-sm font-medium text-slate-700 mb-1">
                 Subject
@@ -344,14 +455,18 @@ export default function AdminWorkshopNotifyList() {
                 onChange={(e) => setMessage(e.target.value)}
                 required
                 maxLength={4000}
-                rows={5}
+                rows={8}
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-gold-500 resize-y"
               />
             </div>
             <p className="text-xs text-slate-500">
-              {selected.length > 0
-                ? `Will send to ${selected.length} selected ${selected.length === 1 ? "address" : "addresses"}.`
-                : `Will send to all ${optedInEmails.length} opted in ${optedInEmails.length === 1 ? "address" : "addresses"}.`}
+              {audience === "members"
+                ? `Will send to all ${memberCount ?? "…"} approved member ${
+                    memberCount === 1 ? "address" : "addresses"
+                  }.`
+                : selected.length > 0
+                  ? `Will send to ${selected.length} selected ${selected.length === 1 ? "address" : "addresses"}.`
+                  : `Will send to all ${optedInEmails.length} opted in ${optedInEmails.length === 1 ? "address" : "addresses"}.`}
             </p>
             {error && (
               <p className="text-sm text-red-600" role="alert">
@@ -360,7 +475,7 @@ export default function AdminWorkshopNotifyList() {
             )}
             <button
               type="submit"
-              disabled={sending || optedInEmails.length === 0 || !subject.trim() || !message.trim()}
+              disabled={sending || !canSend || !subject.trim() || !message.trim()}
               className="px-4 py-2 rounded-lg bg-gold-600 text-white text-sm font-medium hover:bg-gold-700 disabled:opacity-60"
             >
               {sending ? "Sending..." : "Send"}
@@ -433,8 +548,16 @@ export default function AdminWorkshopNotifyList() {
       {confirmSend && (
         <ConfirmDialog
           title="Send this workshop email?"
-          body={`This emails ${sendCount} opted in ${sendCount === 1 ? "address" : "addresses"}. Only people who opted in will receive it. Replies go to spectorstudiosproductions@gmail.com.`}
-          confirmLabel="Send email"
+          body={
+            audience === "members"
+              ? `This emails ${sendCount} approved member ${
+                  sendCount === 1 ? "address" : "addresses"
+                }. That is every approved member with an email on file, not only workshop opt-ins. Replies go to spectorstudiosproductions@gmail.com.`
+              : `This emails ${sendCount} opted in ${
+                  sendCount === 1 ? "address" : "addresses"
+                }. Only people who opted in will receive it. Replies go to spectorstudiosproductions@gmail.com.`
+          }
+          confirmLabel={audience === "members" ? "Send to all members" : "Send email"}
           tone="gold"
           busy={sending}
           onClose={() => setConfirmSend(false)}

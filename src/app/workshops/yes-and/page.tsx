@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import WorkshopEvent from "@/components/WorkshopEvent";
 
 export const metadata: Metadata = {
-  title: "YES AND... | Workshops | SpectorStudios",
+  title: "YES AND... | Workshops | Spector Studios",
   description:
     "YES AND..., Spector Studios’ 48-hour fast-film workshop: a production day with a pre-written script, then an editing session on day two.",
 };

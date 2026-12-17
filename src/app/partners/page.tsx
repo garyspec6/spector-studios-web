@@ -2,9 +2,9 @@ import { Building2, Clapperboard, HeartHandshake } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Partners | SpectorStudios",
+  title: "Partners | Spector Studios",
   description:
-    "Film organizations, charities needing media, and industry partners working with SpectorStudios.",
+    "Film organizations, charities needing media, and industry partners working with Spector Studios.",
 };
 
 const sections = [

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import FundingSavedList from "@/components/funding/FundingSavedList";
 
 export const metadata: Metadata = {
-  title: "Saved funding | SpectorStudios",
+  title: "Saved funding | Spector Studios",
   description: "Funding listings you saved, with deadline countdowns.",
 };
 

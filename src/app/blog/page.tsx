@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { BLOG_POSTS, PORTFOLIO_BLOG_URL, PORTFOLIO_URL } from "@/lib/portfolio";
 
 export const metadata: Metadata = {
-  title: "Blog | SpectorStudios",
+  title: "Blog | Spector Studios",
   description: "Articles by Riley Spector on film production, originally published on her portfolio.",
 };
 
@@ -39,7 +39,7 @@ export default function BlogIndexPage() {
               <p className="text-slate-600 text-sm mt-2 leading-relaxed">{post.paragraphs[0]}</p>
               <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
                 <Link href={`/blog/${post.slug}`} className="text-gold-800 hover:underline">
-                  Read on SpectorStudios
+                  Read on Spector Studios
                 </Link>
                 <a
                   href={post.sourceUrl}

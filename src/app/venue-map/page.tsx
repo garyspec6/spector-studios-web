@@ -3,7 +3,7 @@ import VenueMapClientSection from "./VenueMapClientSection";
 import { DSO_VENUES_SOURCE_URL } from "@/lib/dso-venues";
 
 export const metadata: Metadata = {
-  title: "Venue Map | SpectorStudios",
+  title: "Venue Map | Spector Studios",
   description:
     "Map of screening and production venues with accessibility features, from the Disability Screen Office (DSO ORPHE).",
 };

@@ -260,7 +260,7 @@ export default function SignupPage() {
           <Logo size={112} alt="" className="h-24 w-24 sm:h-28 sm:w-28" />
         </Link>
         <h1 className="gold-3d-solid text-3xl font-bold mb-2 text-center">Sign up</h1>
-        <p className="text-slate-600 text-center mb-2">Create your SpectorStudios account</p>
+        <p className="text-slate-600 text-center mb-2">Create your Spector Studios account</p>
         <p className="text-sm text-slate-500 text-center mb-8">
           Every field is required except the Donor or Partner code. Prefer not to answer still
           counts, and Other counts once you add the short description. Use Show on directory to
@@ -301,7 +301,7 @@ export default function SignupPage() {
               placeholder="Optional"
             />
             <p className="text-xs text-slate-500 mt-1">
-              Donor and Partner options appear only after you enter a valid code from SpectorStudios.
+              Donor and Partner options appear only after you enter a valid code from Spector Studios.
             </p>
             {codeHint && (
               <p className={`text-xs mt-1 ${codeKind ? "text-gold-800" : "text-slate-600"}`}>{codeHint}</p>

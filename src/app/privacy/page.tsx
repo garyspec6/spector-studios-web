@@ -2,9 +2,9 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | SpectorStudios",
+  title: "Privacy Policy | Spector Studios",
   description:
-    "How SpectorStudios collects, uses, and protects information for training, directory, contact, and course enrollment.",
+    "How Spector Studios collects, uses, and protects information for training, directory, contact, and course enrollment.",
 };
 
 export default function PrivacyPage() {
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
 
         <h2 className="text-cloud-dusk text-xl font-semibold mt-8 mb-2">Who we are</h2>
         <p>
-          SpectorStudios (&ldquo;we,&rdquo; &ldquo;us&rdquo;) operates this platform for film and
+          Spector Studios (&ldquo;we,&rdquo; &ldquo;us&rdquo;) operates this platform for film and
           television creators: training, certifications, a creator directory, workshops, and related
           services. This policy describes how we handle personal information in line with those
           features.

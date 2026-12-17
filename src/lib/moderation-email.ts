@@ -15,12 +15,12 @@ export async function sendModerationAlert(payload: AlertPayload): Promise<{ sent
     return { sent: false, error: "RESEND_API_KEY is not set" };
   }
 
-  const from = process.env.MODERATION_FROM_EMAIL?.trim() || "SpectorStudios <onboarding@resend.dev>";
+  const from = process.env.MODERATION_FROM_EMAIL?.trim() || "Spector Studios <onboarding@resend.dev>";
   const excerpt = payload.body.length > 600 ? `${payload.body.slice(0, 600)}…` : payload.body;
   const subject =
     payload.reason === "inappropriate"
-      ? "[SpectorStudios] Community post held: inappropriate"
-      : "[SpectorStudios] Community post held: unrelated";
+      ? "[Spector Studios] Community post held: inappropriate"
+      : "[Spector Studios] Community post held: unrelated";
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",

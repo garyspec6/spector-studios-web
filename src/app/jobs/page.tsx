@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import JobBoard from "@/components/jobs/JobBoard";
 
 export const metadata: Metadata = {
-  title: "Jobs | SpectorStudios",
+  title: "Jobs | Spector Studios",
   description: "Open production jobs posted by Industry / Company members.",
 };
 

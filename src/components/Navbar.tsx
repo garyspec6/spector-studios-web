@@ -91,7 +91,7 @@ export default function Navbar() {
               alt=""
               className="h-11 w-11 sm:h-14 sm:w-14 shrink-0"
             />
-            <span className="font-semibold text-lg sm:text-xl whitespace-nowrap">SpectorStudios</span>
+            <span className="font-semibold text-lg sm:text-xl whitespace-nowrap">Spector Studios</span>
           </Link>
 
           <div className="flex justify-end items-center gap-2 lg:gap-3 min-w-0">

@@ -78,7 +78,7 @@ export default function LoginPage() {
           <Logo size={112} alt="" className="h-24 w-24 sm:h-28 sm:w-28" />
         </Link>
         <h1 className="gold-3d-solid text-3xl font-bold mb-2 text-center">Log in</h1>
-        <p className="text-slate-600 text-center mb-8">Sign in to your SpectorStudios account</p>
+        <p className="text-slate-600 text-center mb-8">Sign in to your Spector Studios account</p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1">

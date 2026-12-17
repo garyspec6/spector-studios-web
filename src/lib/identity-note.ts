@@ -1,5 +1,5 @@
 export function identityCodeRequiredSubject(): string {
-  return "Donor and Partner listing on SpectorStudios";
+  return "Donor and Partner listing on Spector Studios";
 }
 
 export function identityCodeRequiredMessage(name?: string | null): string {
@@ -7,10 +7,10 @@ export function identityCodeRequiredMessage(name?: string | null): string {
   return [
     greeting,
     "",
-    "Donor and Partner listings on SpectorStudios now require a signup code from SpectorStudios. If you should be listed as a Donor or Partner, reply to this email and we will send you the code.",
+    "Donor and Partner listings on Spector Studios now require a signup code from Spector Studios. If you should be listed as a Donor or Partner, reply to this email and we will send you the code.",
     "",
     "Thank you",
-    "SpectorStudios",
+    "Spector Studios",
   ].join("\n");
 }
 

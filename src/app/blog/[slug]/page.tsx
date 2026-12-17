@@ -16,9 +16,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = getPostBySlug(slug);
-  if (!post) return { title: "Blog | SpectorStudios" };
+  if (!post) return { title: "Blog | Spector Studios" };
   return {
-    title: `${post.title} | SpectorStudios`,
+    title: `${post.title} | Spector Studios`,
     description: post.paragraphs[0],
   };
 }

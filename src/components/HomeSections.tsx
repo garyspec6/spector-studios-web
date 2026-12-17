@@ -16,7 +16,7 @@ const WIX_QUOTES = [
   },
   {
     quote:
-      "The film industry platform for creators. Build your profile, earn certifications, and connect with opportunities.",
+      "The film industry platform for creators. Build your profile, complete training, and connect with opportunities.",
     name: "Our platform",
     role: "What we offer",
   },
@@ -39,7 +39,7 @@ export default function HomeSections() {
           hours, and the creator directory on this platform.
         </p>
         <ul className="space-y-3 text-slate-600 max-w-3xl list-disc list-inside">
-          <li>Accessible training and certifications so crew can grow with confidence.</li>
+          <li>Accessible training so crew can grow with confidence.</li>
           <li>Transparent, admin-verified hours where your experience counts.</li>
           <li>A professional home for film and television creators, not a generic social feed.</li>
         </ul>
@@ -87,7 +87,10 @@ export default function HomeSections() {
         <div className="flex items-start gap-3 mb-4">
           <Trophy className="w-8 h-8 text-gold-600 shrink-0 mt-1" aria-hidden />
           <div>
-            <h2 id="points-heading" className="gold-3d-solid text-2xl sm:text-3xl font-bold mb-1">
+            <h2
+              id="points-heading"
+              className="gold-3d-solid text-2xl sm:text-3xl font-bold mb-1 uppercase tracking-wide"
+            >
               How points work
             </h2>
             <p className="text-slate-600 max-w-3xl">
@@ -100,7 +103,7 @@ export default function HomeSections() {
           <li className="flex gap-3 rounded-xl border border-slate-200 bg-white/80 p-4">
             <Sparkles className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" aria-hidden />
             <div>
-              <p className="font-semibold text-cloud-dusk">Online training modules</p>
+              <p className="font-semibold text-cloud-dusk uppercase tracking-wide">Online training modules</p>
               <p className="text-slate-600 text-sm mt-1">
                 <strong className="text-cloud-dusk">10 points</strong> per completed module.
               </p>
@@ -109,7 +112,7 @@ export default function HomeSections() {
           <li className="flex gap-3 rounded-xl border border-slate-200 bg-white/80 p-4">
             <CalendarDays className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" aria-hidden />
             <div>
-              <p className="font-semibold text-cloud-dusk">Workshop days (in person)</p>
+              <p className="font-semibold text-cloud-dusk uppercase tracking-wide">Workshop days (in person)</p>
               <p className="text-slate-600 text-sm mt-1">
                 <strong className="text-cloud-dusk">20 points</strong> per approved workshop day.
               </p>
@@ -118,7 +121,7 @@ export default function HomeSections() {
           <li className="flex gap-3 rounded-xl border border-slate-200 bg-white/80 p-4">
             <FileUp className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" aria-hidden />
             <div>
-              <p className="font-semibold text-cloud-dusk">Verified call sheet hours</p>
+              <p className="font-semibold text-cloud-dusk uppercase tracking-wide">Verified call sheet hours</p>
               <p className="text-slate-600 text-sm mt-1">
                 <strong className="text-cloud-dusk">1 point</strong> per hour after an admin confirms
                 the signed call sheet. Uploading does not add points.
@@ -128,7 +131,7 @@ export default function HomeSections() {
           <li className="flex gap-3 rounded-xl border border-slate-200 bg-white/80 p-4">
             <Users className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" aria-hidden />
             <div>
-              <p className="font-semibold text-cloud-dusk">Directory ranking</p>
+              <p className="font-semibold text-cloud-dusk uppercase tracking-wide">Directory ranking</p>
               <p className="text-slate-600 text-sm mt-1">
                 Listings sort by highest points, then by name. Signed in members see the points on
                 each card. Visitors see the same order without the number.
@@ -187,7 +190,7 @@ export default function HomeSections() {
             className="rounded-xl border border-slate-200 bg-white/80 p-5 hover:border-gold-300 hover:bg-gold-50/40 transition-colors"
           >
             <h3 className="font-semibold text-cloud-dusk mb-1">Training modules</h3>
-            <p className="text-sm text-slate-600">Video modules, points, and certifications.</p>
+            <p className="text-sm text-slate-600">Video modules and points.</p>
           </Link>
           <Link
             href="/directory"

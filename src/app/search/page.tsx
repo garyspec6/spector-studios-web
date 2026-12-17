@@ -6,7 +6,7 @@ import { runSearch } from "@/lib/search-run";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Search | SpectorStudios",
+  title: "Search | Spector Studios",
   description: "Search pages, funding, training, workshops, jobs, and more on Spector Studios.",
 };
 

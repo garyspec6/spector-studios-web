@@ -9,8 +9,7 @@ export default function Footer() {
         <Logo size={72} alt="" className="h-16 w-16" />
       </Link>
       <p>
-        © {new Date().getFullYear()} SpectorStudios. Training • Certification • Career Development
-        for film.
+        © {new Date().getFullYear()} Spector Studios. Training • Career Development for film.
       </p>
       <p className="flex flex-wrap justify-center gap-x-4 gap-y-1">
         <Link href="/about" className="text-gold-800 hover:text-gold-900 font-medium">

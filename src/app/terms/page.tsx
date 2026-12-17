@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms and Conditions | SpectorStudios",
+  title: "Terms and Conditions | Spector Studios",
   description:
     "Membership, conduct, equipment rentals, payments, and governing law for the Spector Studios platform.",
 };

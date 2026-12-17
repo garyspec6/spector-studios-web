@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import FundingBoard from "@/components/funding/FundingBoard";
 
 export const metadata: Metadata = {
-  title: "Funding Finder | SpectorStudios",
+  title: "Funding Finder | Spector Studios",
   description: "Canadian film grants, funds, tax credits, labs, and residencies.",
 };
 

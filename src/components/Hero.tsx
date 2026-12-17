@@ -15,10 +15,10 @@ export default function Hero() {
           Welcome
         </p>
         <h1 className="gold-3d-solid text-3xl sm:text-4xl md:text-5xl mb-6 leading-tight">
-          Training • Certification • Career Development
+          Training • Career Development
         </h1>
         <p className="text-hero text-lg sm:text-xl max-w-2xl mx-auto font-medium leading-relaxed">
-          The film industry platform for creators. Build your profile, earn certifications, and
+          The film industry platform for creators. Build your profile, complete training, and
           connect with opportunities.
         </p>
         <p className="text-hero-muted text-base sm:text-lg max-w-xl mx-auto mt-5 italic font-light">
@@ -56,7 +56,7 @@ export default function Hero() {
               ))}
             </div>
             <p className="text-slate-500 text-sm mt-5 text-center">
-              Certified members and workshop alumni will be featured here as we roll out directory
+              Approved members and workshop alumni will be featured here as we roll out directory
               spotlights.
             </p>
           </div>

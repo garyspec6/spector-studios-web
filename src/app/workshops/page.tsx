@@ -5,7 +5,7 @@ import WorkshopCalendar from "@/components/workshops/WorkshopCalendar";
 import WorkshopAttendance from "@/components/workshops/WorkshopAttendance";
 
 export const metadata: Metadata = {
-  title: "Workshops | SpectorStudios",
+  title: "Workshops | Spector Studios",
   description:
     "Two Spector Studios fast-film workshops: Locked In, a 24-hour write-and-shoot, and YES AND..., a 48-hour production and edit.",
 };

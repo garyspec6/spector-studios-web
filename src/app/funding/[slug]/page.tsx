@@ -14,7 +14,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const row = FUNDING_SEED.find((item) => item.slug === slug);
   return {
-    title: row ? `${row.title} | SpectorStudios` : "Funding listing | SpectorStudios",
+    title: row ? `${row.title} | Spector Studios` : "Funding listing | Spector Studios",
     description: row?.description.slice(0, 160) || "Canadian film funding opportunity details.",
   };
 }

@@ -78,7 +78,7 @@ export default function ResourcesPage() {
       <div className="max-w-4xl mx-auto">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Industry Safety Resource Hub</h1>
         <p className="text-slate-600 mb-8">
-          This page directs you to official reporting channels. SpectorStudios does not investigate complaints. We connect you with the appropriate bodies.
+          This page directs you to official reporting channels. Spector Studios does not investigate complaints. We connect you with the appropriate bodies.
         </p>
 
         <Link

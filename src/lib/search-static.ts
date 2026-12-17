@@ -21,7 +21,7 @@ const PAGE_DOCS: SearchDoc[] = [
     "/",
     "Home",
     "Pages",
-    "Spector Studios training certification career development. The film industry platform for creators. Build your profile, earn certifications, and connect with opportunities. Creation through collaboration, where no artist stands alone. Talent Pool, workshops, points, featured creators, Locked In, YES AND."
+    "Spector Studios training career development. The film industry platform for creators. Build your profile, complete training, and connect with opportunities. Creation through collaboration, where no artist stands alone. Talent Pool, workshops, points, featured creators, Locked In, YES AND."
   ),
   doc(
     "page-about",
@@ -71,7 +71,7 @@ const PAGE_DOCS: SearchDoc[] = [
     "/resources",
     "Industry Safety Resource Hub",
     "Resources",
-    "Official reporting channels for on set safety, unions, harassment, permits, and accessibility. SpectorStudios does not investigate complaints."
+    "Official reporting channels for on set safety, unions, harassment, permits, and accessibility. Spector Studios does not investigate complaints."
   ),
   doc(
     "page-funding",
@@ -172,7 +172,7 @@ const PAGE_DOCS: SearchDoc[] = [
     "/privacy",
     "Privacy policy",
     "Pages",
-    "How SpectorStudios collects, uses, and protects information for training, directory, contact, and course enrollment."
+    "How Spector Studios collects, uses, and protects information for training, directory, contact, and course enrollment."
   ),
   doc(
     "page-terms",

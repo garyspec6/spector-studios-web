@@ -3,7 +3,7 @@ import DonateForm from "@/components/donate/DonateForm";
 import { isStripeConfigured } from "@/lib/stripe";
 
 export const metadata: Metadata = {
-  title: "Donate | SpectorStudios",
+  title: "Donate | Spector Studios",
   description: "Support Spector Studios training, workshops, and accessible production.",
 };
 

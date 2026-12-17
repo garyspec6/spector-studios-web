@@ -18,9 +18,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SpectorStudios | Film Training & Career Platform",
+  title: "Spector Studios | Film Training & Career Platform",
   description:
-    "The film industry platform for creators. Build your profile, earn certifications, and connect with opportunities.",
+    "The film industry platform for creators. Build your profile, complete training, and connect with opportunities.",
 };
 
 export default function RootLayout({

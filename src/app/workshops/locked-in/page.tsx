@@ -4,7 +4,7 @@ import WorkshopEvent from "@/components/WorkshopEvent";
 const CGP_SPOTLIGHT_URL = "https://www.cgpspotlight.com";
 
 export const metadata: Metadata = {
-  title: "Locked In | Workshops | SpectorStudios",
+  title: "Locked In | Workshops | Spector Studios",
   description:
     "Locked In, Spector Studios’ 24-hour fast-film workshop, focused on writing and shooting in one production day. The film is streaming on CGP Spotlight.",
 };

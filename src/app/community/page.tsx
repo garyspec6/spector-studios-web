@@ -40,7 +40,7 @@ export default function CommunityPage() {
       <div className="max-w-4xl mx-auto">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Community</h1>
         <p className="text-slate-600 mb-8">
-          News, conversation, training, and resources for the SpectorStudios community.
+          News, conversation, training, and resources for the Spector Studios community.
         </p>
 
         <div className="flex flex-wrap gap-2 mb-8">

@@ -10,7 +10,7 @@ import {
 } from "@/lib/portfolio";
 
 export const metadata: Metadata = {
-  title: "About | SpectorStudios",
+  title: "About | Spector Studios",
   description: "About Spector Studios and CEO Riley Spector.",
 };
 

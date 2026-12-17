@@ -8,6 +8,7 @@ import { useAuth } from "@/components/AuthProvider";
 import type { Profile, MemberRole } from "@/types/database";
 import { MEMBER_ROLE_OPTIONS, PRODUCTIONHUB_DIRECTORY_URL } from "@/lib/member-roles";
 import WorkshopBadges from "@/components/WorkshopBadges";
+import WorkshopNotifyForm from "@/components/workshops/WorkshopNotifyForm";
 import { uniqueWorkshopNames } from "@/lib/workshop-attendance";
 import { isSetupGap } from "@/lib/supabase/missing";
 import { updateOmittingMissingColumns } from "@/lib/supabase/update-omitting-missing";
@@ -468,6 +469,9 @@ export default function ProfilePage() {
                 onChange={(show_workshops) => setVisibility({ ...visibility, show_workshops })}
               />
               <p className="text-xs text-slate-500 mt-1">Show in-person workshop badges on directory.</p>
+              <div className="mt-6">
+                <WorkshopNotifyForm source="profile" defaultEmail={user?.email || ""} embedded />
+              </div>
               <p className="text-slate-500 text-xs mt-2">
                 Points come from Spector Studios modules, in-person workshop days, and verified call
                 sheet hours (1 point per hour). External experience does not count. Hours and those

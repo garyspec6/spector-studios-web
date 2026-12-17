@@ -33,6 +33,7 @@ import type { AdminMemberRecord } from "@/lib/admin-members";
 import { parseAccountStatus } from "@/lib/account-status";
 import AdminDeletePostButton from "@/components/community/AdminDeletePostButton";
 import AdminContactInbox from "@/components/admin/AdminContactInbox";
+import AdminWorkshopNotifyList from "@/components/admin/AdminWorkshopNotifyList";
 
 interface PendingHour {
   id: string;
@@ -302,7 +303,7 @@ export default function AdminPage() {
               title="Manage workshops"
               desc="Confirm attendance and award 20 points per in-person workshop day."
               status="live"
-              statusNote="Pending claims and check-in are below."
+              statusNote="Pending claims and check-in are below. Workshop email opt ins are on this page too."
             />
             <CapabilityCard
               icon={Banknote}
@@ -324,6 +325,7 @@ export default function AdminPage() {
         <div className="space-y-8">
           <AdminMembershipTiers />
           <AdminImpactMetrics />
+          <AdminWorkshopNotifyList />
           <AdminWorkshopAttendance />
           <AdminEquipmentListings />
           <AdminIndustryListings />

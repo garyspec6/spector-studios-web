@@ -41,6 +41,10 @@ export default function PrivacyPage() {
             sent through &ldquo;Contact us&rdquo; and read by Spector Studios.
           </li>
           <li>
+            <strong>Workshop announcements:</strong> an email you give us only if you opt in to hear
+            when new workshops are announced. This is off unless you check the box and submit.
+          </li>
+          <li>
             <strong>Impact reporting:</strong> age band, ethnicity or background, gender, whether you
             have lived in Canada under 5 years, and whether you run a small business or freelance
             work. Prefer not to specify is a valid answer. We use these answers in anonymous totals
@@ -79,6 +83,9 @@ export default function PrivacyPage() {
             where that feature is enabled.
           </li>
           <li>Respond to contact submissions and support requests.</li>
+          <li>
+            Email workshop announcements only if you opted in for that list.
+          </li>
           <li>Meet legal obligations and protect the security of the platform.</li>
         </ul>
 

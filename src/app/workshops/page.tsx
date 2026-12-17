@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import WorkshopCalendar from "@/components/workshops/WorkshopCalendar";
 import WorkshopAttendance from "@/components/workshops/WorkshopAttendance";
+import WorkshopNotifyForm from "@/components/workshops/WorkshopNotifyForm";
 
 export const metadata: Metadata = {
   title: "Workshops | Spector Studios",
@@ -34,8 +35,10 @@ export default function WorkshopsPage() {
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Workshops</h1>
         <p className="text-slate-600 mb-8 max-w-2xl">
           Upcoming dates on the calendar. Past fast-film workshops are below. Open a photo to read
-          how the day ran.
+          how the day ran. Opt in below if you want an email when a new workshop is announced.
         </p>
+
+        <WorkshopNotifyForm source="workshops" />
 
         <WorkshopAttendance />
 

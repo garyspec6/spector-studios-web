@@ -1,5 +1,26 @@
 export const KNOWN_WORKSHOPS = ["Locked In", "YES AND..."] as const;
 
+/** Public film/workshop info pages. Unknown titles must not become links. */
+export const WORKSHOP_PUBLIC_PAGES: Record<string, string> = {
+  "locked in": "/workshops/locked-in",
+  "yes and": "/workshops/yes-and",
+};
+
+function normalizeWorkshopTitle(name: string): string {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/[.…]+/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function workshopPublicHref(name: string): string | null {
+  const key = normalizeWorkshopTitle(name);
+  if (!key) return null;
+  return WORKSHOP_PUBLIC_PAGES[key] ?? null;
+}
+
 export type WorkshopAttendanceStatus = "pending" | "approved" | "rejected";
 
 export interface WorkshopAttendanceRow {

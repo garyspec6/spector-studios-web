@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { sendWorkshopAnnouncement, workshopFromAddress } from "@/lib/workshop-mail";
+import {
+  resendCannotSendFrom,
+  sendWorkshopAnnouncement,
+  workshopFromAddress,
+} from "@/lib/workshop-mail";
 import { rejectIfBlocked } from "@/lib/moderation";
 
 const MAX_SUBJECT = 120;
@@ -99,10 +103,16 @@ export async function POST(request: Request) {
       {
         success: false,
         error:
-          "Add RESEND_API_KEY in Vercel. Verify spectorstudiosproductions@gmail.com as a Resend sender, then redeploy.",
+          "RESEND_API_KEY is not set on Vercel. Add it in Project Settings, Environment Variables, Production, then redeploy.",
       },
       { status: 503 }
     );
+  }
+
+  const from = workshopFromAddress();
+  const fromBlocked = resendCannotSendFrom(from);
+  if (fromBlocked) {
+    return NextResponse.json({ success: false, error: fromBlocked }, { status: 503 });
   }
 
   let sent = 0;
@@ -117,9 +127,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        error:
-          failures[0] ||
-          `Could not send. From address is ${workshopFromAddress()}. Verify that sender in Resend.`,
+        error: failures[0] || `Could not send. From address is ${from}.`,
       },
       { status: 400 }
     );

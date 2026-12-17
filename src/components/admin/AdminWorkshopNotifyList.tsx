@@ -185,10 +185,22 @@ export default function AdminWorkshopNotifyList() {
       if (selected.length > 0) payload.emails = selected;
       const res = await fetch("/api/admin/workshop-announce", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = (await res.json()) as { success?: boolean; error?: string; sent?: number; failed?: number };
+      let data: { success?: boolean; error?: string; sent?: number; failed?: number } = {};
+      const raw = await res.text();
+      try {
+        data = raw ? (JSON.parse(raw) as typeof data) : {};
+      } catch {
+        setError(
+          res.status === 401 || res.status === 403
+            ? "Sign in again as admin, then retry send."
+            : "Could not send. The server did not return a usable error."
+        );
+        return;
+      }
       if (!res.ok || !data.success) {
         setError(data.error || "Could not send.");
         return;
@@ -228,7 +240,8 @@ export default function AdminWorkshopNotifyList() {
         <Link href="/workshops" className="text-gold-700 font-medium hover:underline">
           Workshops
         </Link>
-        . Mail goes from spectorstudiosproductions@gmail.com through Resend.
+        . Replies go to spectorstudiosproductions@gmail.com. Sending uses Resend from a verified
+        domain you set as WORKSHOP_FROM_EMAIL.
       </p>
       {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
       {notice && <p className="text-sm text-gold-800 mb-3">{notice}</p>}
@@ -304,8 +317,9 @@ export default function AdminWorkshopNotifyList() {
           >
             <h3 className="font-semibold text-cloud-dusk text-sm">Send a workshop email</h3>
             <p className="text-xs text-slate-500">
-              Sends only to opted in addresses, one at a time, from spectorstudiosproductions@gmail.com.
-              Needs RESEND_API_KEY in Vercel and that Gmail verified as a Resend sender.
+              Sends only to opted in addresses, one at a time. Replies go to
+              spectorstudiosproductions@gmail.com. Needs RESEND_API_KEY and WORKSHOP_FROM_EMAIL on a
+              domain verified in Resend. Gmail cannot be the From address.
             </p>
             <div>
               <label htmlFor="workshop-announce-subject" className="block text-sm font-medium text-slate-700 mb-1">
@@ -339,6 +353,11 @@ export default function AdminWorkshopNotifyList() {
                 ? `Will send to ${selected.length} selected ${selected.length === 1 ? "address" : "addresses"}.`
                 : `Will send to all ${optedInEmails.length} opted in ${optedInEmails.length === 1 ? "address" : "addresses"}.`}
             </p>
+            {error && (
+              <p className="text-sm text-red-600" role="alert">
+                {error}
+              </p>
+            )}
             <button
               type="submit"
               disabled={sending || optedInEmails.length === 0 || !subject.trim() || !message.trim()}
@@ -414,7 +433,7 @@ export default function AdminWorkshopNotifyList() {
       {confirmSend && (
         <ConfirmDialog
           title="Send this workshop email?"
-          body={`This emails ${sendCount} opted in ${sendCount === 1 ? "address" : "addresses"} from spectorstudiosproductions@gmail.com. Only people who opted in will receive it.`}
+          body={`This emails ${sendCount} opted in ${sendCount === 1 ? "address" : "addresses"}. Only people who opted in will receive it. Replies go to spectorstudiosproductions@gmail.com.`}
           confirmLabel="Send email"
           tone="gold"
           busy={sending}

@@ -10,7 +10,7 @@ import {
   useState,
 } from "react";
 import { usePathname } from "next/navigation";
-import { Pause, Play, Square, Volume2, X } from "lucide-react";
+import { Pause, Play, Square, X } from "lucide-react";
 import {
   LISTEN_RATES,
   clearListenHighlight,
@@ -302,25 +302,12 @@ function ListenChrome({
 
   return (
     <div data-listen-ignore="true" className="pointer-events-none">
-      <button
-        type="button"
-        className="pointer-events-auto fixed bottom-4 right-4 z-[60] md:hidden inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-gold-500 to-gold-600 text-white text-sm font-semibold px-4 py-2.5 shadow-lg shadow-gold-900/20"
-        aria-label={open ? "Hide listen controls" : "Listen to this page"}
-        aria-expanded={open}
-        aria-pressed={open}
-        aria-controls="listen-panel"
-        onClick={() => setOpen(!open)}
-      >
-        <Volume2 className="w-4 h-4" aria-hidden />
-        Listen
-      </button>
-
       {open && (
         <div
           id="listen-panel"
           role="region"
           aria-label="Listen controls"
-          className="pointer-events-auto fixed bottom-20 right-4 md:bottom-4 z-[60] w-[min(calc(100vw-2rem),22rem)] rounded-2xl border border-slate-200 bg-white/95 shadow-xl shadow-cloud-dusk/10 p-4"
+          className="pointer-events-auto fixed bottom-44 right-4 z-[60] w-[min(calc(100vw-2rem),22rem)] rounded-2xl border border-slate-200 bg-white/95 shadow-xl shadow-cloud-dusk/10 p-4"
         >
           <div className="flex items-start justify-between gap-2 mb-3">
             <p className="font-semibold text-cloud-dusk">Listen</p>
@@ -426,20 +413,3 @@ function ListenChrome({
   );
 }
 
-export function ListenNavButton() {
-  const { open, setOpen, status } = useListen();
-  return (
-    <button
-      type="button"
-      onClick={() => setOpen(!open)}
-      aria-expanded={open}
-      aria-pressed={open}
-      aria-controls="listen-panel"
-      aria-label={open ? "Hide listen controls" : "Listen to this page"}
-      className="hidden md:inline-flex items-center gap-1 text-slate-600 hover:text-cloud-dusk text-xs font-medium"
-    >
-      <Volume2 className="w-3.5 h-3.5" aria-hidden />
-      <span className="hidden lg:inline">{status === "playing" ? "Listening" : "Listen"}</span>
-    </button>
-  );
-}

@@ -196,8 +196,9 @@ export default function HoursPage() {
         </h1>
         <p className="text-slate-600 mb-8">
           Upload a signed call sheet and log the hours you worked on that day. Call sheets can be
-          from any set. An admin verifies each upload before the hours count on your profile. Use
-          this for union applications such as ACTRA and IATSE.
+          from any set. An admin verifies each upload before the hours count on your profile. Each
+          verified hour is 1 point. Uploading does not add points. Use this for union applications
+          such as ACTRA and IATSE.
         </p>
 
         {loading ? (
@@ -245,7 +246,8 @@ export default function HoursPage() {
               <p className="text-2xl font-bold text-gold-600">{verifiedHours.toFixed(1)} hours verified</p>
               <p className="text-slate-600 text-sm mt-1">{pendingHours.toFixed(1)} hours pending review</p>
               <p className="text-slate-500 text-xs mt-3">
-                Pending entries stay off your public profile until an admin confirms a signed call sheet.
+                Pending entries stay off your public profile until an admin confirms a signed call
+                sheet. That confirmation also adds 1 point per hour.
               </p>
             </div>
 

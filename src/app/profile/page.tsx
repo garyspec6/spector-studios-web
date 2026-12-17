@@ -461,8 +461,9 @@ export default function ProfilePage() {
               />
               <p className="text-xs text-slate-500 mt-1">Show in-person workshop badges on directory.</p>
               <p className="text-slate-500 text-xs mt-2">
-                Points come from Spector Studios modules and workshops only. External experience does
-                not count. Hours appear after an admin verifies a signed call sheet.
+                Points come from Spector Studios modules, in-person workshop days, and verified call
+                sheet hours (1 point per hour). External experience does not count. Hours and those
+                points appear after an admin verifies a signed call sheet.
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-2 mt-3">
                 <Link href="/hours" className="text-gold-600 hover:text-gold-700 text-sm font-medium">

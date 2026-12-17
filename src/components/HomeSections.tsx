@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Sparkles, Star, Trophy } from "lucide-react";
+import { CalendarDays, FileUp, Sparkles, Star, Trophy } from "lucide-react";
 
 /* Language aligned with https://rileyspectorr.wixsite.com/spectorstudios */
 const WIX_QUOTES = [
@@ -91,7 +91,7 @@ export default function HomeSections() {
               How points work
             </h2>
             <p className="text-slate-600 max-w-3xl">
-              Points reward structured learning and in-person workshop participation.
+              Points reward structured learning, in-person workshops, and verified call sheet hours.
             </p>
           </div>
         </div>
@@ -113,6 +113,16 @@ export default function HomeSections() {
               <p className="text-slate-600 text-sm mt-1">
                 <strong className="text-cloud-dusk">20 points per workshop day</strong>. Each day you
                 attend counts separately.
+              </p>
+            </div>
+          </li>
+          <li className="flex gap-3 rounded-xl border border-slate-200 bg-white/80 p-4">
+            <FileUp className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" aria-hidden />
+            <div>
+              <p className="font-semibold text-cloud-dusk">Verified call sheet hours</p>
+              <p className="text-slate-600 text-sm mt-1">
+                <strong className="text-cloud-dusk">1 point per hour</strong> after an admin confirms
+                the signed call sheet. Uploading does not add points.
               </p>
             </div>
           </li>
@@ -182,7 +192,7 @@ export default function HomeSections() {
           >
             <h3 className="font-semibold text-cloud-dusk mb-1">Call Sheets & Hours</h3>
             <p className="text-sm text-slate-600">
-              Upload signed call sheets and log the hours you worked on each one.
+              Upload signed call sheets and log hours. Each verified hour is 1 point.
             </p>
           </Link>
           <Link

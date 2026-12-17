@@ -40,6 +40,7 @@ alter table public.verified_hours add column if not exists verified boolean defa
 alter table public.verified_hours add column if not exists created_at timestamptz default now();
 alter table public.verified_hours add column if not exists worked_on date;
 alter table public.verified_hours add column if not exists role text;
+alter table public.verified_hours add column if not exists points_awarded boolean not null default false;
 
 alter table public.verified_hours enable row level security;
 alter table public.profiles enable row level security;

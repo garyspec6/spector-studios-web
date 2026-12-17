@@ -58,7 +58,10 @@ begin
 end;
 $$;
 
--- Approve verified hours (also adds to profile total)
+alter table public.verified_hours
+  add column if not exists points_awarded boolean not null default false;
+
+-- Approve verified hours (adds hours to the profile and 1 point per hour)
 create or replace function public.admin_approve_verified_hours(p_id uuid)
 returns json
 language plpgsql
@@ -67,17 +70,23 @@ set search_path = public
 as $$
 declare
   v_row verified_hours%rowtype;
+  v_pts integer;
 begin
-  if not exists (select 1 from profiles where id = auth.uid() and is_admin = true) then
+  if not exists (select 1 from profiles where id = auth.uid() and coalesce(is_admin, false) = true) then
     return json_build_object('success', false, 'error', 'Not authorized');
   end if;
   select * into v_row from verified_hours where id = p_id and verified = false;
   if v_row is null then
     return json_build_object('success', false, 'error', 'Not found or already approved');
   end if;
-  update verified_hours set verified = true where id = p_id;
-  update profiles set total_verified_hours = total_verified_hours + v_row.hours_worked, updated_at = now() where id = v_row.profile_id;
-  return json_build_object('success', true);
+  v_pts := greatest(0, round(coalesce(v_row.hours_worked, 0)))::integer;
+  update verified_hours set verified = true, points_awarded = true where id = p_id;
+  update profiles
+    set total_verified_hours = coalesce(total_verified_hours, 0) + coalesce(v_row.hours_worked, 0),
+        points = coalesce(points, 0) + v_pts,
+        updated_at = now()
+    where id = v_row.profile_id;
+  return json_build_object('success', true, 'points_added', v_pts);
 end;
 $$;
 

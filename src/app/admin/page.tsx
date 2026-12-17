@@ -72,6 +72,7 @@ export default function AdminPage() {
   const [heldPosts, setHeldPosts] = useState<HeldPost[]>([]);
   const [loadingData, setLoadingData] = useState(true);
   const [approving, setApproving] = useState<string | null>(null);
+  const [hoursNotice, setHoursNotice] = useState<string | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -146,10 +147,19 @@ export default function AdminPage() {
 
   async function approveHours(id: string) {
     setApproving(`hours-${id}`);
+    setHoursNotice(null);
     const supabase = createClient();
     const { data } = await supabase.rpc("admin_approve_verified_hours", { p_id: id });
-    const result = data as { success: boolean };
-    if (result?.success) setHours((h) => h.filter((x) => x.id !== id));
+    const result = data as { success?: boolean; points_added?: number };
+    if (result?.success) {
+      setHours((h) => h.filter((x) => x.id !== id));
+      const pts = Number(result.points_added);
+      setHoursNotice(
+        Number.isFinite(pts)
+          ? `Approved. ${pts} point${pts === 1 ? "" : "s"} added.`
+          : "Approved. Hours added to the member profile."
+      );
+    }
     setApproving(null);
   }
 
@@ -201,6 +211,11 @@ export default function AdminPage() {
                 <Clock className="w-5 h-5" />
                 Pending verified hours
               </h2>
+              <p className="text-sm text-slate-600 mb-4">
+                Approving adds the hours to the member profile and 1 point per hour. Upload does not
+                add points.
+              </p>
+              {hoursNotice ? <p className="text-sm text-gold-800 mb-3">{hoursNotice}</p> : null}
               {hours.length === 0 ? (
                 <p className="text-slate-500">No pending verifications.</p>
               ) : (

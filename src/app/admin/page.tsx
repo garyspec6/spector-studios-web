@@ -241,6 +241,8 @@ export default function AdminPage() {
             </section>
 
             <AdminProfilePhotos />
+
+            <AdminContactInbox />
           </div>
         )}
 
@@ -328,11 +330,7 @@ export default function AdminPage() {
           <AdminFunding />
           <AdminPlatformSettings />
 
-          {!loadingData && (
-            <>
-            <AdminContactInbox />
-
-            {heldPosts.length > 0 && (
+          {!loadingData && heldPosts.length > 0 && (
               <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                 <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
                   <MessageCircle className="w-5 h-5" />
@@ -365,8 +363,6 @@ export default function AdminPage() {
                   ))}
                 </ul>
               </section>
-            )}
-            </>
           )}
         </div>
       </div>

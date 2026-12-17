@@ -351,23 +351,16 @@ export default function AdminPage() {
               )}
             </section>
 
-            <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
-                <MessageCircle className="w-5 h-5" />
-                Held community posts
-              </h2>
-              <p className="text-sm text-slate-600 mb-4">
-                Filtered out of public discussions. You also get an email when{" "}
-                <code className="text-xs bg-gold-50 px-1 rounded">MODERATION_ALERT_EMAIL</code> and{" "}
-                <code className="text-xs bg-gold-50 px-1 rounded">RESEND_API_KEY</code> are set.
-              </p>
-              {heldPosts.length === 0 ? (
-                <p className="text-slate-500">
-                  No held posts. If members cannot post, run{" "}
-                  <code className="text-xs bg-gold-50 px-1 rounded">docs/community-posts-setup.sql</code>{" "}
-                  (setup order step 5).
+            {heldPosts.length > 0 && (
+              <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-xl font-semibold text-slate-800 mb-4 flex items-center gap-2">
+                  <MessageCircle className="w-5 h-5" />
+                  Older held discussion posts
+                </h2>
+                <p className="text-sm text-slate-600 mb-4">
+                  Leftover from the old hold queue. New posts that fail the language filter are not
+                  saved. Members see a warning instead. You can delete these.
                 </p>
-              ) : (
                 <ul className="space-y-4">
                   {heldPosts.map((p) => (
                     <li key={p.id} className="border border-slate-100 rounded-lg p-4 bg-slate-50/50">
@@ -390,8 +383,8 @@ export default function AdminPage() {
                     </li>
                   ))}
                 </ul>
-              )}
-            </section>
+              </section>
+            )}
             </>
           )}
         </div>

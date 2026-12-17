@@ -52,12 +52,20 @@ export function directoryShown(value: boolean | null | undefined, fallback = tru
   return flag(value, fallback);
 }
 
+/**
+ * Hide only when the member explicitly turned the flag off.
+ * Missing flags mean get_public_profiles already stripped hidden values.
+ */
+export function directoryAllows(value: boolean | null | undefined): boolean {
+  return value !== false;
+}
+
 export function directoryPhone(profile: {
   phone?: string | null;
   show_phone?: boolean;
 }): string | null {
   if (!profile.phone) return null;
-  if (!directoryShown(profile.show_phone, false)) return null;
+  if (!directoryAllows(profile.show_phone)) return null;
   return profile.phone;
 }
 
@@ -66,25 +74,25 @@ export function listedInDirectory(profile: { show_in_directory?: boolean | null 
 }
 
 export function stripHiddenPhone<T extends { phone?: string | null; show_phone?: boolean }>(row: T): T {
-  if (directoryShown(row.show_phone, false)) return row;
+  if (directoryAllows(row.show_phone)) return row;
   return { ...row, phone: null };
 }
 
 export function applyDirectoryVisibility<T extends Record<string, unknown>>(row: T): T {
   const next: Record<string, unknown> = { ...row };
-  if (!directoryShown(row.show_name as boolean | undefined, true)) next.full_name = null;
-  if (!directoryShown(row.show_role as boolean | undefined, true)) next.role = null;
-  if (!directoryShown(row.show_email as boolean | undefined, false)) next.email = null;
-  if (!directoryShown(row.show_phone as boolean | undefined, false)) next.phone = null;
-  if (!directoryShown(row.show_location as boolean | undefined, false)) next.location = null;
-  if (!directoryShown(row.show_portfolio as boolean | undefined, false)) next.demo_reel_url = null;
-  if (!directoryShown(row.show_social as boolean | undefined, false)) next.social_url = null;
-  if (!directoryShown(row.show_bio as boolean | undefined, true)) next.bio = null;
-  if (!directoryShown(row.show_availability as boolean | undefined, false)) next.availability = null;
-  if (!directoryShown(row.show_points as boolean | undefined, true)) next.points = 0;
-  if (!directoryShown(row.show_hours as boolean | undefined, true)) next.total_verified_hours = 0;
-  if (!directoryShown(row.show_partner as boolean | undefined, true)) next.is_partner = false;
-  if (!directoryShown(row.show_donor as boolean | undefined, true)) next.is_donor = false;
+  if (!directoryAllows(row.show_name as boolean | undefined)) next.full_name = null;
+  if (!directoryAllows(row.show_role as boolean | undefined)) next.role = null;
+  if (!directoryAllows(row.show_email as boolean | undefined)) next.email = null;
+  if (!directoryAllows(row.show_phone as boolean | undefined)) next.phone = null;
+  if (!directoryAllows(row.show_location as boolean | undefined)) next.location = null;
+  if (!directoryAllows(row.show_portfolio as boolean | undefined)) next.demo_reel_url = null;
+  if (!directoryAllows(row.show_social as boolean | undefined)) next.social_url = null;
+  if (!directoryAllows(row.show_bio as boolean | undefined)) next.bio = null;
+  if (!directoryAllows(row.show_availability as boolean | undefined)) next.availability = null;
+  if (!directoryAllows(row.show_points as boolean | undefined)) next.points = 0;
+  if (!directoryAllows(row.show_hours as boolean | undefined)) next.total_verified_hours = 0;
+  if (!directoryAllows(row.show_partner as boolean | undefined)) next.is_partner = false;
+  if (!directoryAllows(row.show_donor as boolean | undefined)) next.is_donor = false;
   return next as T;
 }
 

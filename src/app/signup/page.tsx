@@ -26,6 +26,7 @@ import {
   type DisabilityAccessAnswers,
 } from "@/lib/disability-access";
 import { isMissingColumn } from "@/lib/supabase/missing";
+import { updateOmittingMissingColumns } from "@/lib/supabase/update-omitting-missing";
 import { applySignupCode, lookupSignupCode, type SignupCodeKind } from "@/lib/signup-codes";
 import { rejectIfBlocked } from "@/lib/moderation";
 
@@ -211,9 +212,14 @@ export default function SignupPage() {
           accepted_legal_at: new Date().toISOString(),
           demo_reel_url: trimmedPortfolio,
         };
-        const { error: updateError } = await supabase.from("profiles").update(extras).eq("id", signUpData.user.id);
-        if (updateError && !isMissingColumn(updateError)) {
-          console.warn("[signup] profile extras", updateError.message);
+        const extrasSave = await updateOmittingMissingColumns(
+          supabase,
+          "profiles",
+          signUpData.user.id,
+          extras
+        );
+        if (extrasSave.error && !isMissingColumn(extrasSave.error)) {
+          console.warn("[signup] profile extras", extrasSave.error.message);
         }
         router.push("/");
         router.refresh();

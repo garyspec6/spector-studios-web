@@ -14,7 +14,7 @@ import {
 } from "@/lib/disability-access";
 import PublicProfilePhotos from "@/components/profile/PublicProfilePhotos";
 import type { PublicPhoto } from "@/lib/profile-photos";
-import { directoryPhone, directoryShown } from "@/lib/profile-visibility";
+import { directoryAllows, directoryPhone } from "@/lib/profile-visibility";
 
 export default function PublicProfileDetails({
   profile,
@@ -37,33 +37,33 @@ export default function PublicProfileDetails({
   const rich = !listeeTier || listeeTier === "creator" || listeeTier === "industry";
   const featured = listeeTier === "industry";
   const showPoints =
-    directoryShown(profile.show_points, true) && (Boolean(viewerId) || viewerIsAdmin);
+    directoryAllows(profile.show_points) && (Boolean(viewerId) || viewerIsAdmin);
   const showContacts =
     canAccess("talent_contacts", parseMembershipTier(viewerTier), viewerIsAdmin) ||
     viewerId === profile.id;
   const phone = directoryPhone(profile);
-  const name = directoryShown(profile.show_name, true) ? profile.full_name?.trim() : "";
-  const roleLabel = directoryShown(profile.show_role, true) ? formatRoleLabel(profile.role) : "";
-  const publicPhotos = directoryShown(profile.show_photos, true) ? photos : [];
-  const publicWorkshops = directoryShown(profile.show_workshops, true) ? workshopNames : [];
-  const showPartner = directoryShown(profile.show_partner, true) && profile.is_partner;
-  const showDonor = directoryShown(profile.show_donor, true) && profile.is_donor;
-  const hours = directoryShown(profile.show_hours, true) ? Number(profile.total_verified_hours) : 0;
+  const name = directoryAllows(profile.show_name) ? profile.full_name?.trim() : "";
+  const roleLabel = directoryAllows(profile.show_role) ? formatRoleLabel(profile.role) : "";
+  const publicPhotos = directoryAllows(profile.show_photos) ? photos : [];
+  const publicWorkshops = directoryAllows(profile.show_workshops) ? workshopNames : [];
+  const showPartner = directoryAllows(profile.show_partner) && profile.is_partner;
+  const showDonor = directoryAllows(profile.show_donor) && profile.is_donor;
+  const hours = directoryAllows(profile.show_hours) ? Number(profile.total_verified_hours) : 0;
   const location =
-    directoryShown(profile.show_location, false) && profile.location ? profile.location : "";
+    directoryAllows(profile.show_location) && profile.location ? profile.location : "";
   const availability =
-    rich && directoryShown(profile.show_availability, false) && profile.availability
+    rich && directoryAllows(profile.show_availability) && profile.availability
       ? profile.availability
       : "";
-  const bio = rich && directoryShown(profile.show_bio, true) && profile.bio ? profile.bio : "";
+  const bio = rich && directoryAllows(profile.show_bio) && profile.bio ? profile.bio : "";
   const portfolio =
-    rich && directoryShown(profile.show_portfolio, false) && profile.demo_reel_url
+    rich && directoryAllows(profile.show_portfolio) && profile.demo_reel_url
       ? profile.demo_reel_url
       : "";
   const social =
-    rich && directoryShown(profile.show_social, false) && profile.social_url ? profile.social_url : "";
+    rich && directoryAllows(profile.show_social) && profile.social_url ? profile.social_url : "";
   const email =
-    showContacts && directoryShown(profile.show_email, false) && profile.email ? profile.email : "";
+    showContacts && directoryAllows(profile.show_email) && profile.email ? profile.email : "";
 
   const ethnicity = labelsForEthnicity(profile.ethnicity_backgrounds, profile.ethnicity_other);
   const ageLabel = labelForAge(profile.age_band);

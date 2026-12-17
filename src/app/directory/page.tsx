@@ -32,15 +32,22 @@ export default function DirectoryPage() {
       setLoading(false);
       return;
     }
-    const supabase = createClient();
-    (async () => {
+    let cancelled = false;
+
+    async function loadAll(isRefresh = false) {
+      const supabase = createClient();
       const result = await loadPublicProfiles(supabase);
+      if (cancelled) return;
       if (result.error) setError(result.error);
-      else setProfiles(result.data);
+      else {
+        setError(null);
+        setProfiles(result.data);
+      }
       const { data: att, error: attErr } = await supabase
         .from("workshop_attendance")
         .select("profile_id, workshop_name")
         .eq("status", "approved");
+      if (cancelled) return;
       if (!attErr && att) {
         const grouped: Record<string, { workshop_name: string }[]> = {};
         for (const row of att as { profile_id: string; workshop_name: string }[]) {
@@ -54,16 +61,16 @@ export default function DirectoryPage() {
       } else if (attErr && !isSetupGap(attErr)) {
         console.warn("[directory] workshop attendance", attErr.message);
       }
-      setPhotosByProfile(await loadDirectoryPhotosByProfile(supabase));
-      setLoading(false);
-    })();
-
-    async function refreshPhotos() {
-      setPhotosByProfile(await loadDirectoryPhotosByProfile(createClient()));
+      const photos = await loadDirectoryPhotosByProfile(supabase);
+      if (cancelled) return;
+      setPhotosByProfile(photos);
+      if (!isRefresh) setLoading(false);
     }
 
+    void loadAll(false);
+
     const onVisible = () => {
-      void refreshPhotos();
+      void loadAll(true);
     };
     window.addEventListener("focus", onVisible);
     window.addEventListener("pageshow", onVisible);
@@ -72,6 +79,7 @@ export default function DirectoryPage() {
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      cancelled = true;
       window.removeEventListener("focus", onVisible);
       window.removeEventListener("pageshow", onVisible);
       document.removeEventListener("visibilitychange", onVisibility);

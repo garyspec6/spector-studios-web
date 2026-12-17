@@ -30,33 +30,43 @@ export default function PublicMemberPage() {
       setLoading(false);
       return;
     }
-    const supabase = createClient();
-    (async () => {
-      const result = await loadPublicProfile(supabase, id);
+    const profileId = id;
+    let cancelled = false;
+
+    async function loadAll(isRefresh = false) {
+      const supabase = createClient();
+      const result = await loadPublicProfile(supabase, profileId);
+      if (cancelled) return;
       if (result.error) setError(result.error);
-      else setProfile(result.data);
+      else {
+        setError(null);
+        setProfile(result.data);
+      }
       if (result.data) {
         const { data: att, error: attErr } = await supabase
           .from("workshop_attendance")
           .select("workshop_name")
-          .eq("profile_id", id)
+          .eq("profile_id", profileId)
           .eq("status", "approved");
+        if (cancelled) return;
         if (!attErr && att) setWorkshopNames(uniqueWorkshopNames(att));
         else if (attErr && !isSetupGap(attErr)) {
           console.warn("[directory] workshop attendance", attErr.message);
         }
-        setPhotos(await loadDirectoryPhotosForProfile(supabase, id));
+        const nextPhotos = await loadDirectoryPhotosForProfile(supabase, profileId);
+        if (cancelled) return;
+        setPhotos(nextPhotos);
+      } else {
+        setWorkshopNames([]);
+        setPhotos([]);
       }
-      setLoading(false);
-    })();
-
-    async function refreshPhotos() {
-      if (!id) return;
-      setPhotos(await loadDirectoryPhotosForProfile(createClient(), id));
+      if (!isRefresh) setLoading(false);
     }
 
+    void loadAll(false);
+
     const onVisible = () => {
-      void refreshPhotos();
+      void loadAll(true);
     };
     window.addEventListener("focus", onVisible);
     window.addEventListener("pageshow", onVisible);
@@ -65,6 +75,7 @@ export default function PublicMemberPage() {
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
+      cancelled = true;
       window.removeEventListener("focus", onVisible);
       window.removeEventListener("pageshow", onVisible);
       document.removeEventListener("visibilitychange", onVisibility);

@@ -1,6 +1,9 @@
 -- Per-field Show on directory flags for name, role, photos, points, hours,
 -- workshops, Partner, and Donor. Public RPCs only return a field when that
--- flag is on. Idempotent. Safe to run again.
+-- flag is on. RPCs also return the show_* flags so the directory can hide
+-- photos and workshops without guessing. Ends with NOTIFY so PostgREST
+-- reloads the profiles schema cache and profile Save can persist those
+-- columns. Idempotent. Safe to run again.
 -- Run after directory-member-points-setup.sql (step 21) and profile-visibility-setup.sql.
 -- The live site works before this file is run; hiding name, role, photos,
 -- points, hours, workshops, and badges needs these columns and RPCs.
@@ -75,7 +78,21 @@ returns table (
   accessibility_needs text[],
   accessibility_other text,
   show_photos boolean,
-  show_workshops boolean
+  show_workshops boolean,
+  show_in_directory boolean,
+  show_name boolean,
+  show_role boolean,
+  show_email boolean,
+  show_phone boolean,
+  show_location boolean,
+  show_portfolio boolean,
+  show_social boolean,
+  show_bio boolean,
+  show_availability boolean,
+  show_points boolean,
+  show_hours boolean,
+  show_partner boolean,
+  show_donor boolean
 )
 language sql
 stable
@@ -143,7 +160,21 @@ as $$
     case when p.show_accessibility_needs then p.accessibility_needs else null end,
     case when p.show_accessibility_needs then p.accessibility_other else null end,
     coalesce(p.show_photos, true),
-    coalesce(p.show_workshops, true)
+    coalesce(p.show_workshops, true),
+    coalesce(p.show_in_directory, true),
+    coalesce(p.show_name, true),
+    coalesce(p.show_role, true),
+    coalesce(p.show_email, false),
+    coalesce(p.show_phone, false),
+    coalesce(p.show_location, false),
+    coalesce(p.show_portfolio, false),
+    coalesce(p.show_social, false),
+    coalesce(p.show_bio, true),
+    coalesce(p.show_availability, false),
+    coalesce(p.show_points, true),
+    coalesce(p.show_hours, true),
+    coalesce(p.show_partner, true),
+    coalesce(p.show_donor, true)
   from public.profiles p
   where p.is_approved = true
     and p.show_in_directory = true
@@ -184,7 +215,21 @@ returns table (
   accessibility_needs text[],
   accessibility_other text,
   show_photos boolean,
-  show_workshops boolean
+  show_workshops boolean,
+  show_in_directory boolean,
+  show_name boolean,
+  show_role boolean,
+  show_email boolean,
+  show_phone boolean,
+  show_location boolean,
+  show_portfolio boolean,
+  show_social boolean,
+  show_bio boolean,
+  show_availability boolean,
+  show_points boolean,
+  show_hours boolean,
+  show_partner boolean,
+  show_donor boolean
 )
 language sql
 stable
@@ -252,7 +297,21 @@ as $$
     case when p.show_accessibility_needs then p.accessibility_needs else null end,
     case when p.show_accessibility_needs then p.accessibility_other else null end,
     coalesce(p.show_photos, true),
-    coalesce(p.show_workshops, true)
+    coalesce(p.show_workshops, true),
+    coalesce(p.show_in_directory, true),
+    coalesce(p.show_name, true),
+    coalesce(p.show_role, true),
+    coalesce(p.show_email, false),
+    coalesce(p.show_phone, false),
+    coalesce(p.show_location, false),
+    coalesce(p.show_portfolio, false),
+    coalesce(p.show_social, false),
+    coalesce(p.show_bio, true),
+    coalesce(p.show_availability, false),
+    coalesce(p.show_points, true),
+    coalesce(p.show_hours, true),
+    coalesce(p.show_partner, true),
+    coalesce(p.show_donor, true)
   from public.profiles p
   where p.id = p_id
     and p.is_approved = true
@@ -263,3 +322,5 @@ revoke all on function public.get_public_profiles() from public;
 revoke all on function public.get_public_profile(uuid) from public;
 grant execute on function public.get_public_profiles() to anon, authenticated;
 grant execute on function public.get_public_profile(uuid) to anon, authenticated;
+
+notify pgrst, 'reload schema';

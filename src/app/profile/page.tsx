@@ -9,7 +9,8 @@ import type { Profile, MemberRole } from "@/types/database";
 import { MEMBER_ROLE_OPTIONS, PRODUCTIONHUB_DIRECTORY_URL } from "@/lib/member-roles";
 import WorkshopBadges from "@/components/WorkshopBadges";
 import { uniqueWorkshopNames } from "@/lib/workshop-attendance";
-import { isMissingColumn, isSetupGap } from "@/lib/supabase/missing";
+import { isSetupGap } from "@/lib/supabase/missing";
+import { updateOmittingMissingColumns } from "@/lib/supabase/update-omitting-missing";
 import {
   blockedLanguageMessage,
   isBlockedLanguageError,
@@ -172,23 +173,12 @@ export default function ProfilePage() {
         ...accessPayload,
         updated_at: new Date().toISOString(),
       };
-      let { error } = await supabase.from("profiles").update(payload).eq("id", user.id);
-      if (error && isMissingColumn(error)) {
-        const fallback = { ...payload };
-        for (const key of VISIBILITY_SAVE_KEYS) delete fallback[key];
-        for (const key of Object.keys(demographicsPayload(demographics))) delete fallback[key];
-        for (const key of Object.keys(accessPayload)) delete fallback[key];
-        const retry = await supabase.from("profiles").update(fallback).eq("id", user.id);
-        error = retry.error;
-        if (!retry.error) {
-          const extra = await supabase.from("profiles").update(accessPayload).eq("id", user.id);
-          if (extra.error) {
-            if (!isMissingColumn(extra.error)) error = extra.error;
-          } else {
-            Object.assign(payload, accessPayload);
-          }
-        }
-      }
+      const { error, saved } = await updateOmittingMissingColumns(
+        supabase,
+        "profiles",
+        user.id,
+        payload
+      );
       if (error) {
         if (isBlockedLanguageError(error)) throw new Error(blockedLanguageMessage());
         throw error;
@@ -197,13 +187,24 @@ export default function ProfilePage() {
         p
           ? {
               ...p,
-              ...payload,
+              ...saved,
               phone: phone || null,
             }
           : null
       );
       setDemoPrompt(!demographicsComplete(demographics) || !disabilityAccessComplete(disabilityAccess));
-      setMessage({ type: "success", text: "Profile saved." });
+      const visibilityDropped = VISIBILITY_SAVE_KEYS.some(
+        (key) => key in payload && !(key in saved)
+      );
+      setMessage(
+        visibilityDropped
+          ? {
+              type: "error",
+              text: "Saved your details. Directory show options could not be stored. Try Save again shortly.",
+            }
+          : { type: "success", text: "Profile saved." }
+      );
+      router.refresh();
     } catch (err: unknown) {
       setMessage({ type: "error", text: err instanceof Error ? err.message : "Failed to save" });
     } finally {

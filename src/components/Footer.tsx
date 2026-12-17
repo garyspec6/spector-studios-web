@@ -22,7 +22,7 @@ export default function Footer() {
           Funding
         </Link>
         <Link href="/contact" className="text-gold-800 hover:text-gold-900 font-medium">
-          Contact
+          Contact us
         </Link>
         <Link href="/donate" className="text-gold-800 hover:text-gold-900 font-medium">
           Donate

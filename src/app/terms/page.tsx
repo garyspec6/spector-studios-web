@@ -29,7 +29,8 @@ export default function TermsPage() {
 
         <h2 className="text-cloud-dusk text-xl font-semibold mt-8 mb-2">Membership</h2>
         <p>
-          You must provide accurate information when you sign up. Some features, such as the public
+          You must be 18 or older to create an account. You must provide accurate information when
+          you sign up. Some features, such as the public
           directory, require admin approval. Paid plans (Creator Membership or Industry / Company)
           may unlock extra tools such as the hours tracker. We may change plan features. You are
           responsible for keeping your login details private.
@@ -86,7 +87,7 @@ export default function TermsPage() {
           <Link href="/contact" className="text-gold-700 font-medium hover:underline">
             Contact us
           </Link>{" "}
-          form.
+          form. That is the public way to reach Spector Studios.
         </p>
       </article>
     </main>

@@ -61,8 +61,8 @@ export default function ContactPage() {
       <div className="max-w-lg mx-auto surface-card p-8 sm:p-10">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Contact us</h1>
         <p className="text-slate-600 text-sm mb-6">
-          Your note is delivered to the <strong className="text-cloud-dusk">admin dashboard</strong> with
-          your email so we can reply. Concern or question: keep it brief ({MAX_LEN} characters max).
+          Use this form to reach Spector Studios. Include your email so we can reply. Keep it brief
+          ({MAX_LEN} characters max).
         </p>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -95,7 +95,7 @@ export default function ContactPage() {
             />
           </div>
           {status === "ok" && (
-            <p className="text-gold-700 text-sm font-medium">Thanks. Admins have your message.</p>
+            <p className="text-gold-700 text-sm font-medium">Thanks. We have your message.</p>
           )}
           {status === "err" && errorDetail && (
             isModerationWarningText(errorDetail) ? (
@@ -109,7 +109,7 @@ export default function ContactPage() {
             disabled={status === "sending"}
             className="w-full py-3 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 text-white font-semibold hover:from-gold-400 hover:to-gold-500 disabled:opacity-60 shadow-md shadow-gold-900/15"
           >
-            {status === "sending" ? "Sending…" : "Send to admin"}
+            {status === "sending" ? "Sending..." : "Send"}
           </button>
         </form>
         <p className="text-slate-500 text-xs mt-6">

@@ -57,6 +57,7 @@ export default function SignupPage() {
   const [role, setRole] = useState<MemberRole | "">("");
   const [portfolioUrl, setPortfolioUrl] = useState("");
   const [agreedLegal, setAgreedLegal] = useState(false);
+  const [confirmedOver18, setConfirmedOver18] = useState(false);
   const [visibility, setVisibility] = useState<ProfileVisibility>({ ...DEFAULT_VISIBILITY });
   const [demographics, setDemographics] = useState<DemographicsAnswers>({ ...DEFAULT_DEMOGRAPHICS });
   const [disabilityAccess, setDisabilityAccess] = useState<DisabilityAccessAnswers>({
@@ -166,7 +167,11 @@ export default function SignupPage() {
       return;
     }
     if (!agreedLegal) {
-      setError("Please agree to the Privacy Policy and Terms and Conditions before you create an account.");
+      setError("Agree to the Privacy Policy and Terms and Conditions before you create an account.");
+      return;
+    }
+    if (!confirmedOver18) {
+      setError("Confirm you are 18 or older before you create an account.");
       return;
     }
 
@@ -192,6 +197,7 @@ export default function SignupPage() {
             demo_reel_url: trimmedPortfolio,
             accepted_legal: true,
             accepted_legal_at: new Date().toISOString(),
+            confirmed_over_18: true,
             signup_code: signupCode.trim() || null,
             is_partner: false,
             is_donor: false,
@@ -441,10 +447,20 @@ export default function SignupPage() {
               </Link>
             </span>
           </label>
+          <label className="flex items-start gap-2 cursor-pointer text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={confirmedOver18}
+              onChange={(e) => setConfirmedOver18(e.target.checked)}
+              required
+              className="mt-0.5 border-slate-300 text-gold-600 focus:ring-gold-500"
+            />
+            <span>I confirm I am 18 or older</span>
+          </label>
           {error && <p className="text-red-600 text-sm">{error}</p>}
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !agreedLegal || !confirmedOver18}
             className="w-full py-3 rounded-lg bg-gradient-to-r from-gold-500 to-gold-600 text-white font-semibold hover:from-gold-600 hover:to-gold-700 disabled:opacity-60"
           >
             {loading ? "Creating account..." : "Create account"}

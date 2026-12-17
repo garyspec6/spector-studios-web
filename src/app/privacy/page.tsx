@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Privacy Policy | Spector Studios",
   description:
-    "How Spector Studios collects, uses, and protects information for training, directory, contact, and course enrollment.",
+    "How Spector Studios collects, uses, and protects information. This site is for adults 18 and over.",
 };
 
 export default function PrivacyPage() {
@@ -38,7 +38,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Contact form:</strong> email address and a short message (up to 150 characters)
-            sent through &ldquo;Contact us&rdquo; and visible to authorised administrators.
+            sent through &ldquo;Contact us&rdquo; and read by Spector Studios.
           </li>
           <li>
             <strong>Impact reporting:</strong> age band, ethnicity or background, gender, whether you
@@ -99,17 +99,24 @@ export default function PrivacyPage() {
 
         <h2 className="text-cloud-dusk text-xl font-semibold mt-8 mb-2">Your choices</h2>
         <p>
-          You may update many profile fields in your account settings. You may contact us through the{" "}
+          You may update many profile fields in your account settings. For access, correction, or
+          deletion requests where applicable law applies, use the{" "}
           <Link href="/contact" className="text-gold-700 font-medium hover:underline">
-            Contact
+            Contact us
           </Link>{" "}
-          page for access, correction, or deletion requests where applicable law applies.
+          form.
         </p>
 
         <h2 className="text-cloud-dusk text-xl font-semibold mt-8 mb-2">Children</h2>
         <p>
-          The platform is not directed at children under 16. We do not knowingly collect their
-          personal information.
+          Spector Studios is for adults 18 and over. It is not for children under 18. You must
+          confirm you are 18 or older when you create an account. We do not knowingly collect
+          personal information from anyone under 18. If you believe a child has used this site, use
+          the{" "}
+          <Link href="/contact" className="text-gold-700 font-medium hover:underline">
+            Contact us
+          </Link>{" "}
+          form.
         </p>
 
         <h2 className="text-cloud-dusk text-xl font-semibold mt-8 mb-2">Changes</h2>
@@ -125,7 +132,7 @@ export default function PrivacyPage() {
           <Link href="/contact" className="text-gold-700 font-medium hover:underline">
             Contact us
           </Link>{" "}
-          form or reach the administrator email on file for your organisation.
+          form. That is the public way to reach Spector Studios.
         </p>
       </article>
     </main>

@@ -11,10 +11,11 @@
   --cloud-dusk: #2c4558;
   --foreground: #1e293b;
   --foreground-muted: #64748b;
-  --gold: #a67c1d;
-  --gold-light: #c9a84a;
-  --gold-dark: #7a5c12;
-  --gold-shadow: #5c450e;
+  --gold: #6e4a0e;
+  --gold-mid: #8a5a12;
+  --gold-light: #b08932;
+  --gold-dark: #3d2a08;
+  --gold-shadow: #241806;
   --white: #ffffff;
   --slate-border: #cbd5e1;
 }
@@ -33,24 +34,26 @@ body {
   background-attachment: fixed;
 }
 
-/* Gold 3D headers — Cinzel is the practical match for the Trajan-style logo letters */
+/* Gold 3D headers — Cinzel match for Trajan-style logo letters, darker fill for contrast */
 .gold-3d-solid,
 .wordmark {
   font-family: var(--font-cinzel), Palatino, "Times New Roman", serif;
   color: var(--gold);
   font-weight: 700;
   letter-spacing: 0.08em;
+  -webkit-text-stroke: 0.55px var(--gold-dark);
+  paint-order: stroke fill;
   text-shadow:
-    0 1px 0 var(--gold-light),
-    0 2px 0 var(--gold),
-    0 3px 0 var(--gold-dark),
-    0 5px 12px rgba(44, 69, 88, 0.22),
-    0 0 28px rgba(122, 92, 18, 0.18);
+    0 1px 0 var(--gold-mid),
+    0 2px 0 var(--gold-dark),
+    0 3px 1px var(--gold-shadow),
+    0 6px 14px rgba(36, 24, 6, 0.3);
 }
 
 .wordmark {
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  -webkit-text-stroke: 0.4px var(--gold-dark);
 }
 
 h1,

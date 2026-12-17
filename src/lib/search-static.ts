@@ -151,7 +151,7 @@ const PAGE_DOCS: SearchDoc[] = [
     "/contact",
     "Contact us",
     "Pages",
-    "Send a short note to the admin dashboard with your email so we can reply."
+    "Contact us form. The public way to reach Spector Studios. Include your email so we can reply."
   ),
   doc(
     "page-donate",
@@ -172,14 +172,14 @@ const PAGE_DOCS: SearchDoc[] = [
     "/privacy",
     "Privacy policy",
     "Pages",
-    "How Spector Studios collects, uses, and protects information for training, directory, contact, and course enrollment."
+    "How Spector Studios collects, uses, and protects information for training, directory, contact, and course enrollment. For adults 18 and over, not for children under 18. Reach us through the Contact us form."
   ),
   doc(
     "page-terms",
     "/terms",
     "Terms and Conditions",
     "Pages",
-    "Membership, conduct, equipment rentals, payments, and governing law for the Spector Studios platform."
+    "Membership, conduct, equipment rentals, payments, and governing law for the Spector Studios platform. You must be 18 or older. Reach us through the Contact us form."
   ),
   doc(
     "page-login",
@@ -193,7 +193,7 @@ const PAGE_DOCS: SearchDoc[] = [
     "/signup",
     "Sign up",
     "Pages",
-    "Create a Spector Studios account and join the platform."
+    "Create a Spector Studios account and join the platform. Agree to the terms and confirm you are 18 or older."
   ),
 ];
 

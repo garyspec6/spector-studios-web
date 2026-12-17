@@ -120,7 +120,7 @@ const PAGE_DOCS: SearchDoc[] = [
     "/hours",
     "Call Sheets and Hours",
     "Pages",
-    "Upload signed call sheets and log hours. An admin verifies them before they count on your profile. Each verified hour is 1 point. Approved members can use this tracker."
+    "Upload a signed call sheet with every hours entry. Hours cannot be submitted without one. An admin verifies them before they count on your profile. Each verified hour is 1 point. Approved members can use this tracker."
   ),
   ...(PUBLIC_MEMBERSHIP_PLANS
     ? [

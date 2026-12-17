@@ -39,6 +39,7 @@ export default function HoursPage() {
   const [role, setRole] = useState<MemberRole | "">("");
   const [hoursWorked, setHoursWorked] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [fileKey, setFileKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,13 +88,18 @@ export default function HoursPage() {
       return;
     }
 
+    if (!file) {
+      setError("Upload a signed call sheet. Hours cannot be submitted without one.");
+      return;
+    }
+
     const hours = parseFloat(hoursWorked);
     if (!Number.isFinite(hours) || hours <= 0) {
       setError("Enter hours greater than zero.");
       return;
     }
 
-    if (file && file.size > MAX_BYTES) {
+    if (file.size > MAX_BYTES) {
       setError("Call sheets must be 10 MB or smaller.");
       return;
     }
@@ -106,25 +112,22 @@ export default function HoursPage() {
     setSubmitting(true);
     try {
       const supabase = createClient();
-      let documentPath: string | null = null;
-      if (file) {
-        const ext = (file.name.split(".").pop() || "bin").toLowerCase();
-        if (!["pdf", "jpg", "jpeg", "png", "webp"].includes(ext)) {
-          throw new Error("Upload a PDF or image file.");
-        }
-        const path = `${user.id}/${Date.now()}.${ext}`;
-        const { error: uploadError } = await supabase.storage.from("call-sheets").upload(path, file, {
-          contentType: file.type || undefined,
-          upsert: false,
-        });
-        if (uploadError) {
-          if (isMissingRelation(uploadError) || /bucket|not found/i.test(uploadError.message)) {
-            throw new Error("Hours tracking is setting up. Run call-sheets-hours-setup.sql in the Supabase SQL Editor, then refresh.");
-          }
-          throw new Error(uploadError.message);
-        }
-        documentPath = path;
+      const ext = (file.name.split(".").pop() || "bin").toLowerCase();
+      if (!["pdf", "jpg", "jpeg", "png", "webp"].includes(ext)) {
+        throw new Error("Upload a PDF or image file.");
       }
+      const path = `${user.id}/${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage.from("call-sheets").upload(path, file, {
+        contentType: file.type || undefined,
+        upsert: false,
+      });
+      if (uploadError) {
+        if (isMissingRelation(uploadError) || /bucket|not found/i.test(uploadError.message)) {
+          throw new Error("Hours tracking is setting up. Run call-sheets-hours-setup.sql in the Supabase SQL Editor, then refresh.");
+        }
+        throw new Error(uploadError.message);
+      }
+      const documentPath = path;
 
       const { error: insertError } = await supabase.from("verified_hours").insert({
         profile_id: user.id,
@@ -144,9 +147,7 @@ export default function HoursPage() {
         }
         if (/row-level security|permission|42501/i.test(insertError.message)) {
           throw new Error(
-            PUBLIC_MEMBERSHIP_PLANS
-              ? "This tracker is included with Creator Membership. Ask an admin to set your plan, or see Payment Tiers."
-              : "This tracker is included for approved members. If you cannot upload, wait for admin approval."
+            "Upload a signed call sheet with this entry. If you already chose a file, wait for admin approval or try again shortly."
           );
         }
         throw insertError;
@@ -157,6 +158,7 @@ export default function HoursPage() {
       setRole("");
       setHoursWorked("");
       setFile(null);
+      setFileKey((key) => key + 1);
       await loadEntries(user.id);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Could not save hours.");
@@ -195,10 +197,10 @@ export default function HoursPage() {
           Call sheets & hours
         </h1>
         <p className="text-slate-600 mb-8">
-          Upload a signed call sheet and log the hours you worked on that day. Call sheets can be
-          from any set. An admin verifies each upload before the hours count on your profile. Each
-          verified hour is 1 point. Uploading does not add points. Use this for union applications
-          such as ACTRA and IATSE.
+          A signed call sheet is required with every hours entry. You cannot submit hours without
+          one. Call sheets can be from any set. An admin verifies each upload before the hours count
+          on your profile. Each verified hour is 1 point. Uploading does not add points. Use this
+          for union applications such as ACTRA and IATSE.
         </p>
 
         {loading ? (
@@ -318,24 +320,27 @@ export default function HoursPage() {
                 </div>
                 <div>
                   <label htmlFor="callSheet" className="block text-sm font-medium text-slate-700 mb-1">
-                    Call sheet (PDF or image)
+                    Call sheet (required)
                   </label>
                   <input
                     id="callSheet"
+                    key={fileKey}
                     type="file"
                     accept={ACCEPT}
+                    required
                     onChange={(e) => setFile(e.target.files?.[0] || null)}
                     className="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-gold-50 file:text-gold-700"
                   />
                   <p className="text-xs text-slate-500 mt-1">
-                    Signed call sheet or deal memo. PDF, JPG, or PNG, up to 10 MB.
+                    Upload a signed call sheet or deal memo. PDF, JPG, or PNG, up to 10 MB. Hours
+                    cannot be saved without this file.
                   </p>
                 </div>
               </div>
               {error && <p className="text-red-600 text-sm mt-3">{error}</p>}
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || !file}
                 className="mt-4 px-6 py-2 rounded-lg bg-gold-500 text-white font-medium hover:bg-gold-600 disabled:opacity-60"
               >
                 {submitting ? "Saving..." : "Save call sheet"}
@@ -345,7 +350,9 @@ export default function HoursPage() {
             <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
               <h2 className="font-semibold text-slate-800 mb-4">Your entries</h2>
               {entries.length === 0 ? (
-                <p className="text-slate-500">No hours logged yet. Add your first entry above.</p>
+                <p className="text-slate-500">
+                  No hours logged yet. Upload a call sheet above to add your first entry.
+                </p>
               ) : (
                 <ul className="space-y-3">
                   {entries.map((e) => (

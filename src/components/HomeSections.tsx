@@ -191,7 +191,7 @@ export default function HomeSections() {
           >
             <h3 className="font-semibold text-cloud-dusk mb-1">Call Sheets & Hours</h3>
             <p className="text-sm text-slate-600">
-              Upload signed call sheets and log hours. Each verified hour is 1 point.
+              A signed call sheet is required with every hours entry. Each verified hour is 1 point.
             </p>
           </Link>
           <Link

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Call sheets & hours | Spector Studios",
   description:
-    "Upload signed call sheets and log the hours you worked on each one for union applications.",
+    "Upload a signed call sheet with every hours entry. Hours cannot be submitted without one.",
 };
 
 export default function HoursLayout({ children }: { children: React.ReactNode }) {

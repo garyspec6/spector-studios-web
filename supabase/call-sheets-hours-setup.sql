@@ -105,6 +105,10 @@ create policy "Users can insert own verified hours"
   with check (
     auth.uid() = profile_id
     and public.member_can_log_hours()
+    and (
+      (document_path is not null and length(btrim(document_path)) > 0)
+      or (document_url is not null and length(btrim(document_url)) > 0)
+    )
   );
 
 insert into storage.buckets (id, name, public)

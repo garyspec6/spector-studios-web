@@ -41,7 +41,7 @@ export const WORKSHOP_END_TIME = "14:00";
  * Extra rows in public.workshop_events (see supabase/workshop-events-setup.sql)
  * merge in by id when that table exists.
  *
- * Winter 2026: one session per consecutive Saturday, 1:00–2:00 PM local.
+ * Winter 2026: consecutive weekends alternating Saturday / Sunday, 1:00–2:00 PM local.
  */
 export const WORKSHOP_EVENTS: WorkshopEvent[] = [
   {
@@ -60,7 +60,7 @@ export const WORKSHOP_EVENTS: WorkshopEvent[] = [
     week: 2,
     title: "Get Paid Right: Rates, Invoices, Contracts & Taxes",
     shortTitle: "W2 Get paid",
-    date: "2026-01-17",
+    date: "2026-01-18",
     startTime: WORKSHOP_START_TIME,
     endTime: WORKSHOP_END_TIME,
     description:
@@ -88,7 +88,7 @@ export const WORKSHOP_EVENTS: WorkshopEvent[] = [
     week: 4,
     title: "Client Work: Branded, Commercial & Event Video",
     shortTitle: "W4 Clients",
-    date: "2026-01-31",
+    date: "2026-02-01",
     startTime: WORKSHOP_START_TIME,
     endTime: WORKSHOP_END_TIME,
     description:
@@ -110,7 +110,7 @@ export const WORKSHOP_EVENTS: WorkshopEvent[] = [
     week: 6,
     title: "Build an Audience: Creator Income",
     shortTitle: "W6 Audience",
-    date: "2026-02-14",
+    date: "2026-02-15",
     startTime: WORKSHOP_START_TIME,
     endTime: WORKSHOP_END_TIME,
     description:
@@ -133,7 +133,7 @@ export const WORKSHOP_EVENTS: WorkshopEvent[] = [
     week: 8,
     title: "Script to Budget: Making a Film on a Budget",
     shortTitle: "W8 Budget",
-    date: "2026-02-28",
+    date: "2026-03-01",
     startTime: WORKSHOP_START_TIME,
     endTime: WORKSHOP_END_TIME,
     description:
@@ -155,7 +155,7 @@ export const WORKSHOP_EVENTS: WorkshopEvent[] = [
     week: 10,
     title: "Grants, Fellowships & Pitch Lab (Part 2: Capstone Pitch Day & Wrap-Up)",
     shortTitle: "W10 Pitch day",
-    date: "2026-03-14",
+    date: "2026-03-15",
     startTime: WORKSHOP_START_TIME,
     endTime: WORKSHOP_END_TIME,
     description:

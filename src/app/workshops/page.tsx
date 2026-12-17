@@ -11,7 +11,7 @@ const rangeLabel = seriesDateRangeLabel();
 
 export const metadata: Metadata = {
   title: "Workshops | Spector Studios",
-  description: `Winter 2026 workshop series on Saturdays 1:00–2:00 PM local, ${rangeLabel}. $${WORKSHOP_PRICE_CAD} CAD each, 60 spots. Past fast-film workshops: Locked In and YES AND...`,
+  description: `Winter 2026 workshop series alternating Saturdays and Sundays, 1:00–2:00 PM local, ${rangeLabel}. $${WORKSHOP_PRICE_CAD} CAD each, 60 spots. Past fast-film workshops: Locked In and YES AND...`,
 };
 
 const workshops = [
@@ -39,7 +39,7 @@ export default function WorkshopsPage() {
       <div className="max-w-5xl mx-auto">
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Workshops</h1>
         <p className="text-slate-600 mb-8 max-w-2xl">
-          Winter 2026 series runs Saturdays, 1:00–2:00 PM local
+          Winter 2026 series alternates Saturday and Sunday, 1:00–2:00 PM local
           {rangeLabel ? ` (${rangeLabel})` : ""}. Each workshop is ${WORKSHOP_PRICE_CAD} CAD with 60
           spots. Sign up on the calendar below. Past fast-film workshops are under the calendar.
           Workshop emails and attendance claims are at the bottom of this page.

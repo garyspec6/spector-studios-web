@@ -215,7 +215,7 @@ export default function WorkshopCalendar({ stripeReady = false }: { stripeReady?
               Workshop calendar
             </h2>
             <p className="text-slate-600 text-sm mt-0.5">
-              Winter 2026 series, Saturdays 1:00–2:00 PM local
+              Winter 2026 series, alternating Saturday / Sunday, 1:00–2:00 PM local
               {rangeLabel ? ` · ${rangeLabel}` : ""}. ${WORKSHOP_PRICE_CAD} CAD each · 60 spots per
               workshop.
             </p>

@@ -101,7 +101,7 @@ export async function POST(request: Request) {
             unit_amount: cents,
             product_data: {
               name: productName,
-              description: `Spector Studios workshop · ${event.date} · 1:00–2:00 PM local · 1 of ${WORKSHOP_CAPACITY} spots`,
+              description: `Spector Studios workshop · ${event.date} · 1:00–2:00 PM local (weekend) · 1 of ${WORKSHOP_CAPACITY} spots`,
             },
           },
         },

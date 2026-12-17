@@ -15,6 +15,7 @@ create table if not exists public.workshop_announcement_opt_ins (
 alter table public.workshop_announcement_opt_ins add column if not exists opted_in boolean;
 alter table public.workshop_announcement_opt_ins add column if not exists source text;
 alter table public.workshop_announcement_opt_ins add column if not exists updated_at timestamptz;
+alter table public.workshop_announcement_opt_ins add column if not exists admin_seen_at timestamptz;
 
 update public.workshop_announcement_opt_ins
   set opted_in = false
@@ -33,6 +34,9 @@ create unique index if not exists workshop_announcement_opt_ins_email_key
 
 create index if not exists workshop_announcement_opt_ins_opted_in_updated_idx
   on public.workshop_announcement_opt_ins (opted_in, updated_at desc);
+
+create index if not exists workshop_announcement_opt_ins_unseen_idx
+  on public.workshop_announcement_opt_ins (opted_in, admin_seen_at, updated_at desc);
 
 alter table public.workshop_announcement_opt_ins enable row level security;
 
@@ -74,12 +78,13 @@ begin
     return json_build_object('success', false, 'error', 'Enter a valid email.');
   end if;
   v_source := nullif(btrim(coalesce(p_source, '')), '');
-  insert into public.workshop_announcement_opt_ins (email, opted_in, source, updated_at)
-  values (v_email, true, v_source, now())
+  insert into public.workshop_announcement_opt_ins (email, opted_in, source, updated_at, admin_seen_at)
+  values (v_email, true, v_source, now(), null)
   on conflict (email) do update
     set opted_in = true,
         source = coalesce(excluded.source, public.workshop_announcement_opt_ins.source),
-        updated_at = now();
+        updated_at = now(),
+        admin_seen_at = null;
   return json_build_object('success', true);
 end;
 $$;
@@ -105,9 +110,57 @@ begin
 end;
 $$;
 
+create or replace function public.admin_ack_workshop_opt_in(p_id uuid)
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not exists (
+    select 1 from public.profiles p
+    where p.id = (select auth.uid())
+      and coalesce(p.is_admin, false) = true
+  ) then
+    return json_build_object('success', false, 'error', 'Admin only');
+  end if;
+  update public.workshop_announcement_opt_ins
+    set admin_seen_at = now()
+    where id = p_id
+      and opted_in = true;
+  return json_build_object('success', true);
+end;
+$$;
+
+create or replace function public.admin_ack_all_workshop_opt_ins()
+returns json
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not exists (
+    select 1 from public.profiles p
+    where p.id = (select auth.uid())
+      and coalesce(p.is_admin, false) = true
+  ) then
+    return json_build_object('success', false, 'error', 'Admin only');
+  end if;
+  update public.workshop_announcement_opt_ins
+    set admin_seen_at = now()
+    where opted_in = true
+      and admin_seen_at is null;
+  return json_build_object('success', true);
+end;
+$$;
+
 revoke all on function public.submit_workshop_announcement_opt_in(text, boolean, text) from public;
 grant execute on function public.submit_workshop_announcement_opt_in(text, boolean, text) to anon, authenticated;
 revoke all on function public.opt_out_workshop_announcement(text) from public;
 grant execute on function public.opt_out_workshop_announcement(text) to anon, authenticated;
+revoke all on function public.admin_ack_workshop_opt_in(uuid) from public;
+grant execute on function public.admin_ack_workshop_opt_in(uuid) to authenticated;
+revoke all on function public.admin_ack_all_workshop_opt_ins() from public;
+grant execute on function public.admin_ack_all_workshop_opt_ins() to authenticated;
 
 notify pgrst, 'reload schema';

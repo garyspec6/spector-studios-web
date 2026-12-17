@@ -35,20 +35,16 @@ export default function WorkshopsPage() {
         <h1 className="gold-3d-solid text-3xl font-bold mb-2">Workshops</h1>
         <p className="text-slate-600 mb-8 max-w-2xl">
           Winter 2026 series is on the calendar, January 9 to March 13. Sign ups coming soon.
-          Registration is not open yet. Opt in below if you want an email when a new workshop is
-          announced. Past fast-film workshops are further down.
+          Registration is not open yet. Past fast-film workshops are below the calendar. Workshop
+          emails and attendance claims are at the bottom of this page.
         </p>
-
-        <WorkshopNotifyForm source="workshops" />
-
-        <WorkshopAttendance />
 
         <div className="mb-12">
           <WorkshopCalendar />
         </div>
 
         <h2 className="gold-3d-solid text-2xl font-bold mb-4">Past workshops</h2>
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid md:grid-cols-2 gap-6 mb-12">
           {workshops.map((workshop) => (
             <Link
               key={workshop.href}
@@ -76,6 +72,10 @@ export default function WorkshopsPage() {
             </Link>
           ))}
         </div>
+
+        <WorkshopNotifyForm source="workshops" />
+
+        <WorkshopAttendance />
       </div>
     </main>
   );

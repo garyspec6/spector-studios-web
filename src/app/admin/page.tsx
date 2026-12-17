@@ -244,6 +244,8 @@ export default function AdminPage() {
             <AdminProfilePhotos />
 
             <AdminContactInbox />
+
+            <AdminWorkshopNotifyList />
           </div>
         )}
 
@@ -303,7 +305,7 @@ export default function AdminPage() {
               title="Manage workshops"
               desc="Confirm attendance and award 20 points per in-person workshop day."
               status="live"
-              statusNote="Pending claims and check-in are below. Workshop email opt ins are on this page too."
+              statusNote="New workshop email opt ins are in the queues at the top. You can send announcements from there. Pending claims and check-in are below."
             />
             <CapabilityCard
               icon={Banknote}
@@ -325,7 +327,6 @@ export default function AdminPage() {
         <div className="space-y-8">
           <AdminMembershipTiers />
           <AdminImpactMetrics />
-          <AdminWorkshopNotifyList />
           <AdminWorkshopAttendance />
           <AdminEquipmentListings />
           <AdminIndustryListings />

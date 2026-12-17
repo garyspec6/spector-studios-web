@@ -45,6 +45,22 @@ export default function WorkshopNotifyForm({
       return;
     }
     try {
+      const apiRes = await fetch("/api/workshops/opt-in", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: emailVal, optIn: true, source }),
+      });
+      if (apiRes.ok) {
+        setStatus("ok");
+        setOptIn(false);
+        return;
+      }
+      const apiBody = (await apiRes.json().catch(() => null)) as { error?: string } | null;
+      if (apiBody?.error && apiRes.status === 400) {
+        setStatus("err");
+        setErrorDetail(apiBody.error);
+        return;
+      }
       const supabase = createClient();
       const { data, error } = await supabase.rpc("submit_workshop_announcement_opt_in", {
         p_email: emailVal,

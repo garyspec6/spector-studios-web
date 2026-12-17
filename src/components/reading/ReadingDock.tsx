@@ -32,12 +32,12 @@ export default function ReadingDock() {
           type="button"
           className="pointer-events-auto inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-gold-500 to-gold-600 text-white text-sm font-semibold px-4 py-2.5 shadow-lg shadow-gold-900/20"
           aria-expanded={false}
-          aria-label="Show Easy read and Listen"
+          aria-label="Show Easy Read and Listen"
           onClick={() => setCollapsedAndSave(false)}
         >
           <Type className="w-4 h-4" aria-hidden />
           <Volume2 className="w-4 h-4" aria-hidden />
-          Easy read and Listen
+          Easy Read and Listen
         </button>
       ) : (
         <>
@@ -55,7 +55,7 @@ export default function ReadingDock() {
             }`}
           >
             <Type className="w-4 h-4" aria-hidden />
-            Easy read
+            Easy Read
           </button>
           <button
             type="button"
@@ -76,7 +76,7 @@ export default function ReadingDock() {
           <button
             type="button"
             onClick={() => setCollapsedAndSave(true)}
-            aria-label="Hide Easy read and Listen"
+            aria-label="Hide Easy Read and Listen"
             className="pointer-events-auto inline-flex items-center gap-1 rounded-full bg-white/95 text-slate-600 text-xs font-medium px-3 py-1.5 border border-slate-200 shadow-md shadow-cloud-dusk/10"
           >
             <ChevronDown className="w-3.5 h-3.5" aria-hidden />

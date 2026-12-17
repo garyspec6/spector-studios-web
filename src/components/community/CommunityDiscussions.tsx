@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
+import AdminDeletePostButton from "@/components/community/AdminDeletePostButton";
 
 type Post = {
   id: string;
@@ -12,7 +13,7 @@ type Post = {
 };
 
 export default function CommunityDiscussions() {
-  const { user, loading } = useAuth();
+  const { user, loading, isAdmin } = useAuth();
   const [posts, setPosts] = useState<Post[]>([]);
   const [body, setBody] = useState("");
   const [sending, setSending] = useState(false);
@@ -106,6 +107,12 @@ export default function CommunityDiscussions() {
                 {post.author_email ? post.author_email.split("@")[0] : "Member"} ·{" "}
                 {new Date(post.created_at).toLocaleString()}
               </p>
+              {isAdmin && (
+                <AdminDeletePostButton
+                  postId={post.id}
+                  onDeleted={() => setPosts((current) => current.filter((row) => row.id !== post.id))}
+                />
+              )}
             </li>
           ))}
         </ul>

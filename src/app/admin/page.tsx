@@ -32,6 +32,7 @@ import { formatRoleLabel } from "@/lib/member-roles";
 import { isSetupGap } from "@/lib/supabase/missing";
 import type { AdminMemberRecord } from "@/lib/admin-members";
 import { parseAccountStatus } from "@/lib/account-status";
+import AdminDeletePostButton from "@/components/community/AdminDeletePostButton";
 
 interface PendingHour {
   id: string;
@@ -380,6 +381,12 @@ export default function AdminPage() {
                       <p className="text-xs text-slate-400 mt-2">
                         {new Date(p.created_at).toLocaleString()}
                       </p>
+                      <AdminDeletePostButton
+                        postId={p.id}
+                        onDeleted={() =>
+                          setHeldPosts((current) => current.filter((row) => row.id !== p.id))
+                        }
+                      />
                     </li>
                   ))}
                 </ul>

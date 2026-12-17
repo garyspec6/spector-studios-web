@@ -45,10 +45,10 @@ export default function VisibilityToggles({
           className="mt-0.5 rounded border-slate-300 text-gold-600 focus:ring-gold-500"
         />
         <span>
-          Show my profile in the directory
+          Show me in the member directory
           <span className="block text-xs text-slate-500 mt-0.5">
-            Name and role are shown when your profile is listed. An admin still approves new
-            members before they appear.
+            Uncheck to stay off the public directory. You can change this later on your profile. An
+            admin still approves new members before they appear.
           </span>
         </span>
       </label>

@@ -54,6 +54,10 @@ export function directoryPhone(profile: {
   return profile.phone;
 }
 
+export function listedInDirectory(profile: { show_in_directory?: boolean | null }): boolean {
+  return profile.show_in_directory !== false;
+}
+
 export function stripHiddenPhone<T extends { phone?: string | null; show_phone?: boolean }>(row: T): T {
   if (row.show_phone === true) return row;
   if (typeof row.show_phone === "boolean") return { ...row, phone: null };

@@ -87,7 +87,7 @@ export default function ProfileSignupCode({
 
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-4 space-y-3">
-      <p className="text-sm font-medium text-slate-800">Donor and Partner</p>
+      <h2 className="text-lg font-semibold text-slate-800">Donor and Partner</h2>
       {listed ? (
         <p className="text-sm text-slate-600">You are listed as {listed}.</p>
       ) : (

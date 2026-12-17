@@ -226,7 +226,23 @@ export default function ProfilePage() {
   return (
     <main className="pt-32 pb-16 px-4 min-h-screen">
       <div className="max-w-2xl mx-auto">
-        <h1 className="gold-3d-solid text-3xl font-bold mb-6">My Profile</h1>
+        <h1 className="gold-3d-solid text-3xl font-bold mb-2">My Profile</h1>
+        <p className="text-slate-600 text-sm mb-6">
+          Add a Donor or Partner code here if Spector Studios sent you one. You do not need a code
+          to stay a film member.
+        </p>
+        <div id="donor-partner" className="mb-6">
+          <ProfileSignupCode
+            isDonor={isDonor}
+            isPartner={isPartner}
+            visibility={visibility}
+            onVisibility={setVisibility}
+            onApplied={({ isDonor: nextDonor, isPartner: nextPartner }) => {
+              setIsDonor(nextDonor);
+              setIsPartner(nextPartner);
+            }}
+          />
+        </div>
         {profile ? (
           <form onSubmit={handleSave} className="space-y-6">
             <MembershipStatus />
@@ -331,16 +347,6 @@ export default function ProfilePage() {
                   for a full industry reference. Your directory tab matches this selection.
                 </p>
               </div>
-              <ProfileSignupCode
-                isDonor={isDonor}
-                isPartner={isPartner}
-                visibility={visibility}
-                onVisibility={setVisibility}
-                onApplied={({ isDonor: nextDonor, isPartner: nextPartner }) => {
-                  setIsDonor(nextDonor);
-                  setIsPartner(nextPartner);
-                }}
-              />
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Location</label>
                 <input

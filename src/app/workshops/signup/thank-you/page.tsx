@@ -6,13 +6,13 @@ export const metadata: Metadata = {
   title: "Workshop signup confirmed | Spector Studios",
 };
 
-type Props = {
-  searchParams?: Promise<{ workshop?: string }> | { workshop?: string };
-};
-
-export default async function WorkshopSignupThankYouPage({ searchParams }: Props) {
-  const params = searchParams instanceof Promise ? await searchParams : searchParams;
-  const event = params?.workshop ? workshopById(params.workshop) : undefined;
+export default async function WorkshopSignupThankYouPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ workshop?: string }>;
+}) {
+  const params = await searchParams;
+  const event = params.workshop ? workshopById(params.workshop) : undefined;
   const title = event ? displayWorkshopTitle(event.title) : null;
 
   return (

@@ -10,7 +10,13 @@ import { MEMBER_ROLE_OPTIONS, PRODUCTIONHUB_DIRECTORY_URL } from "@/lib/member-r
 import WorkshopBadges from "@/components/WorkshopBadges";
 import { uniqueWorkshopNames } from "@/lib/workshop-attendance";
 import { isMissingColumn, isSetupGap } from "@/lib/supabase/missing";
-import { blockedLanguageMessage, isBlockedLanguageError, rejectIfBlocked } from "@/lib/moderation";
+import {
+  blockedLanguageMessage,
+  isBlockedLanguageError,
+  isModerationWarningText,
+  rejectIfBlocked,
+} from "@/lib/moderation";
+import ModerationWarning from "@/components/community/ModerationWarning";
 import VisibilityToggles, { ShowOnProfileToggle } from "@/components/profile/VisibilityToggles";
 import DemographicsFields from "@/components/profile/DemographicsFields";
 import DisabilityAccessFields from "@/components/profile/DisabilityAccessFields";
@@ -394,11 +400,14 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            {message && (
-              <p className={message.type === "success" ? "text-gold-700" : "text-red-600"}>
-                {message.text}
-              </p>
-            )}
+            {message &&
+              (message.type === "error" && isModerationWarningText(message.text) ? (
+                <ModerationWarning message={message.text} />
+              ) : (
+                <p className={message.type === "success" ? "text-gold-700" : "text-red-600"}>
+                  {message.text}
+                </p>
+              ))}
             <button
               type="submit"
               disabled={saving}

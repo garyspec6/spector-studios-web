@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import Link from "next/link";
-import { blockedLanguageMessage, isBlockedLanguageError, rejectIfBlocked } from "@/lib/moderation";
+import {
+  blockedLanguageMessage,
+  isBlockedLanguageError,
+  isModerationWarningText,
+  rejectIfBlocked,
+} from "@/lib/moderation";
+import ModerationWarning from "@/components/community/ModerationWarning";
 
 const MAX_LEN = 150;
 
@@ -92,7 +98,11 @@ export default function ContactPage() {
             <p className="text-gold-700 text-sm font-medium">Thanks. Admins have your message.</p>
           )}
           {status === "err" && errorDetail && (
-            <p className="text-red-600 text-sm">{errorDetail}</p>
+            isModerationWarningText(errorDetail) ? (
+              <ModerationWarning message={errorDetail} />
+            ) : (
+              <p className="text-red-600 text-sm">{errorDetail}</p>
+            )
           )}
           <button
             type="submit"

@@ -1,7 +1,8 @@
 export type ModerationVerdict = {
-  action: "publish" | "hold" | "reject";
+  action: "publish" | "reject";
   reason: "inappropriate" | "unrelated" | null;
   detail: string | null;
+  message: string | null;
 };
 
 const ON_TOPIC = [
@@ -118,6 +119,12 @@ const BLOCKED_PHRASES = [
 export const BLOCKED_LANGUAGE_MESSAGE =
   "This text cannot be saved. Please remove blocked language and try again.";
 
+export const DISCUSSION_BLOCKED_MESSAGE =
+  "This post was not published. Please remove blocked language and try again.";
+
+export const DISCUSSION_OFF_TOPIC_MESSAGE =
+  "This post was not published. Keep discussions on film, crew, training, and production.";
+
 function includesPhrase(haystack: string, phrase: string): boolean {
   return haystack.includes(phrase);
 }
@@ -164,6 +171,19 @@ export function rejectIfBlocked(...parts: Array<string | null | undefined>): str
   return null;
 }
 
+export function publicTextAllowed(...parts: Array<string | null | undefined>): boolean {
+  return !parts.some((part) => memberTextIsBlocked(part));
+}
+
+export function isModerationWarningText(message: string): boolean {
+  const lower = message.toLowerCase();
+  return (
+    lower.includes("blocked language") ||
+    lower.includes("was not published") ||
+    lower.includes("cannot be saved")
+  );
+}
+
 export function isBlockedLanguageError(err: unknown): boolean {
   const message =
     err && typeof err === "object" && "message" in err && typeof (err as { message: unknown }).message === "string"
@@ -177,11 +197,21 @@ export function isBlockedLanguageError(err: unknown): boolean {
 export function moderateCommunityPost(raw: string): ModerationVerdict {
   const text = raw.trim().toLowerCase().replace(/\s+/g, " ");
   if (!text) {
-    return { action: "hold", reason: "unrelated", detail: "empty" };
+    return {
+      action: "reject",
+      reason: "unrelated",
+      detail: "empty",
+      message: DISCUSSION_OFF_TOPIC_MESSAGE,
+    };
   }
 
   if (memberTextIsBlocked(raw)) {
-    return { action: "reject", reason: "inappropriate", detail: "blocked_language" };
+    return {
+      action: "reject",
+      reason: "inappropriate",
+      detail: "blocked_language",
+      message: DISCUSSION_BLOCKED_MESSAGE,
+    };
   }
 
   const onTopicHits = ON_TOPIC.filter((w) => includesPhrase(text, w)).length;
@@ -189,16 +219,31 @@ export function moderateCommunityPost(raw: string): ModerationVerdict {
   const urlCount = (text.match(/https?:\/\//g) || []).length;
 
   if (unrelatedHits > 0 && onTopicHits === 0) {
-    return { action: "hold", reason: "unrelated", detail: "off_topic_keywords" };
+    return {
+      action: "reject",
+      reason: "unrelated",
+      detail: "off_topic_keywords",
+      message: DISCUSSION_OFF_TOPIC_MESSAGE,
+    };
   }
 
   if (urlCount >= 3 && onTopicHits === 0) {
-    return { action: "hold", reason: "unrelated", detail: "link_dump" };
+    return {
+      action: "reject",
+      reason: "unrelated",
+      detail: "link_dump",
+      message: DISCUSSION_OFF_TOPIC_MESSAGE,
+    };
   }
 
   if (text.length > 80 && onTopicHits === 0 && unrelatedHits > 0) {
-    return { action: "hold", reason: "unrelated", detail: "not_film_community" };
+    return {
+      action: "reject",
+      reason: "unrelated",
+      detail: "not_film_community",
+      message: DISCUSSION_OFF_TOPIC_MESSAGE,
+    };
   }
 
-  return { action: "publish", reason: null, detail: null };
+  return { action: "publish", reason: null, detail: null, message: null };
 }

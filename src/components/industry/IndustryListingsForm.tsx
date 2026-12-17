@@ -6,7 +6,14 @@ import { Building2 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
 import { isSetupGap } from "@/lib/supabase/missing";
-import { blockedLanguageMessage, isBlockedLanguageError, rejectIfBlocked } from "@/lib/moderation";
+import {
+  blockedLanguageMessage,
+  isBlockedLanguageError,
+  isModerationWarningText,
+  publicTextAllowed,
+  rejectIfBlocked,
+} from "@/lib/moderation";
+import ModerationWarning from "@/components/community/ModerationWarning";
 import { canAccess } from "@/lib/membership-plans";
 import UpgradePrompt from "@/components/membership/UpgradePrompt";
 import type { IndustryListing, IndustryListingKind } from "@/lib/industry-listings";
@@ -46,7 +53,11 @@ export default function IndustryListingsForm() {
       return;
     }
     setSetupRequired(false);
-    setApproved((publicRes.data || []) as IndustryListing[]);
+    setApproved(
+      ((publicRes.data || []) as IndustryListing[]).filter((row) =>
+        publicTextAllowed(row.name, row.detail, row.city)
+      )
+    );
     if (userId) {
       const mineRes = await supabase
         .from("member_vendor_listings")
@@ -264,7 +275,15 @@ export default function IndustryListingsForm() {
                   We are hiring
                 </label>
               )}
-              {error && <p className="sm:col-span-2 text-red-600 text-sm">{error}</p>}
+              {error && (
+                <div className="sm:col-span-2">
+                  {isModerationWarningText(error) ? (
+                    <ModerationWarning message={error} />
+                  ) : (
+                    <p className="text-red-600 text-sm">{error}</p>
+                  )}
+                </div>
+              )}
               {message && <p className="sm:col-span-2 text-gold-800 text-sm">{message}</p>}
               {mine.length > 0 && (
                 <ul className="sm:col-span-2 text-sm text-slate-600 space-y-1">

@@ -8,7 +8,14 @@ import { useAuth } from "@/components/AuthProvider";
 import { canAccess } from "@/lib/membership-plans";
 import UpgradePrompt from "@/components/membership/UpgradePrompt";
 import { isSetupGap } from "@/lib/supabase/missing";
-import { blockedLanguageMessage, isBlockedLanguageError, rejectIfBlocked } from "@/lib/moderation";
+import {
+  blockedLanguageMessage,
+  isBlockedLanguageError,
+  isModerationWarningText,
+  publicTextAllowed,
+  rejectIfBlocked,
+} from "@/lib/moderation";
+import ModerationWarning from "@/components/community/ModerationWarning";
 import {
   EQUIPMENT_CATEGORIES,
   EQUIPMENT_WAIVER_TEXT,
@@ -54,7 +61,11 @@ export default function MemberEquipment() {
       return;
     }
     setSetupRequired(false);
-    setPublicListings((publicRes.data || []) as MemberEquipmentListing[]);
+    setPublicListings(
+      ((publicRes.data || []) as MemberEquipmentListing[]).filter((row) =>
+        publicTextAllowed(row.title, row.description, row.city, row.contact_method)
+      )
+    );
 
     if (userId) {
       const mineRes = await supabase
@@ -359,7 +370,15 @@ export default function MemberEquipment() {
                     className="w-full px-4 py-2 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-gold-500"
                   />
                 </div>
-                {error && <p className="sm:col-span-2 text-red-600 text-sm">{error}</p>}
+                {error && (
+                  <div className="sm:col-span-2">
+                    {isModerationWarningText(error) ? (
+                      <ModerationWarning message={error} />
+                    ) : (
+                      <p className="text-red-600 text-sm">{error}</p>
+                    )}
+                  </div>
+                )}
                 {message && <p className="sm:col-span-2 text-gold-800 text-sm">{message}</p>}
                 <div className="sm:col-span-2">
                   <button

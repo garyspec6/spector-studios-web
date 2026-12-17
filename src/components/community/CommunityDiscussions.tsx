@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/AuthProvider";
 import AdminDeletePostButton from "@/components/community/AdminDeletePostButton";
+import ModerationWarning from "@/components/community/ModerationWarning";
 
 type Post = {
   id: string;
@@ -85,7 +86,7 @@ export default function CommunityDiscussions() {
             {sending ? "Posting…" : "Post"}
           </button>
           {notice && <p className="text-sm text-cloud-dusk">{notice}</p>}
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <ModerationWarning message={error} />}
         </form>
       ) : (
         <p className="text-sm text-slate-600 mb-8">

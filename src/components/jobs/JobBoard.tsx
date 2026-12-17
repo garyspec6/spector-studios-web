@@ -6,7 +6,14 @@ import { Briefcase } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useAuth } from "@/components/AuthProvider";
 import { isSetupGap } from "@/lib/supabase/missing";
-import { blockedLanguageMessage, isBlockedLanguageError, rejectIfBlocked } from "@/lib/moderation";
+import {
+  blockedLanguageMessage,
+  isBlockedLanguageError,
+  isModerationWarningText,
+  publicTextAllowed,
+  rejectIfBlocked,
+} from "@/lib/moderation";
+import ModerationWarning from "@/components/community/ModerationWarning";
 import { canAccess } from "@/lib/membership-plans";
 import UpgradePrompt from "@/components/membership/UpgradePrompt";
 import type { JobPost } from "@/lib/jobs";
@@ -42,7 +49,11 @@ export default function JobBoard() {
       return;
     }
     setSetupRequired(false);
-    setJobs((publicRes.data || []) as JobPost[]);
+    setJobs(
+      ((publicRes.data || []) as JobPost[]).filter((job) =>
+        publicTextAllowed(job.title, job.company_name, job.description, job.city, job.contact_method)
+      )
+    );
     if (userId) {
       const mineRes = await supabase
         .from("job_posts")
@@ -214,7 +225,15 @@ export default function JobBoard() {
                   placeholder="Email or form link"
                 />
               </div>
-              {error && <p className="sm:col-span-2 text-red-600 text-sm">{error}</p>}
+              {error && (
+                <div className="sm:col-span-2">
+                  {isModerationWarningText(error) ? (
+                    <ModerationWarning message={error} />
+                  ) : (
+                    <p className="text-red-600 text-sm">{error}</p>
+                  )}
+                </div>
+              )}
               {message && <p className="sm:col-span-2 text-gold-800 text-sm">{message}</p>}
               {mine.length > 0 && (
                 <div className="sm:col-span-2">

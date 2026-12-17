@@ -33,17 +33,24 @@ body {
   background-attachment: fixed;
 }
 
-/* Gold 3D headers — used for H1 / page titles (shadow uses cloud tone, not black) */
-.gold-3d-solid {
+/* Gold 3D headers — Cinzel is the practical match for the Trajan-style logo letters */
+.gold-3d-solid,
+.wordmark {
+  font-family: var(--font-cinzel), Palatino, "Times New Roman", serif;
   color: var(--gold);
   font-weight: 700;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.08em;
   text-shadow:
     0 1px 0 var(--gold-light),
     0 2px 0 var(--gold),
     0 3px 0 var(--gold-dark),
     0 5px 12px rgba(44, 69, 88, 0.22),
-    0 0 36px rgba(122, 92, 18, 0.22);
+    0 0 28px rgba(122, 92, 18, 0.18);
+}
+
+.wordmark {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 /* Primary actions — gold only (no orange) */

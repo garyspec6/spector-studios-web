@@ -82,7 +82,7 @@ export default function Navbar() {
 
           <Link
             href="/"
-            className="flex items-center justify-center gap-2.5 text-slate-800 hover:text-slate-600 transition-colors tracking-tight justify-self-center"
+            className="flex items-center justify-center gap-2.5 justify-self-center"
             onClick={() => setMobileOpen(false)}
           >
             <Logo
@@ -91,7 +91,7 @@ export default function Navbar() {
               alt=""
               className="h-11 w-11 sm:h-14 sm:w-14 shrink-0"
             />
-            <span className="font-semibold text-lg sm:text-xl whitespace-nowrap">Spector Studios</span>
+            <span className="wordmark text-sm sm:text-base whitespace-nowrap">Spector Studios</span>
           </Link>
 
           <div className="flex justify-end items-center gap-2 lg:gap-3 min-w-0">

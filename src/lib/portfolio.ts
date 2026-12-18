@@ -4,11 +4,10 @@ export const PORTFOLIO_BLOG_URL = `${PORTFOLIO_URL}/blog`;
 export const CEO_NAME = "Riley Spector";
 export const CEO_TAGLINE = "The power of perspective.";
 
-/** About copy from https://rileyspectorr.wixsite.com/portfolio — do not invent beyond this. */
 export const CEO_BIO_PARAGRAPHS = [
-  "Riley Spector is a Film Studies graduate from Wilfrid Laurier University and holds a Film Production diploma from Vancouver Film School. With experience across all departments of filmmaking, she is a writer, director, actor, editor and producer bringing a diverse skill set to every project she takes on.",
-  "She is passionate about storytelling that resonates deeply with audiences. Her work spans multiple roles, from script to screen. Riley Spector had the privilege of contributing to productions, most recently Locked In, currently streaming on CGP Spotlight. Whether behind the camera as a director, in front of it as an actor, or in the editing suite crafting the final product, she creates stories that entertain, provoke thought, and uplift voices that often go unheard.",
-  "With a focus on collaboration, inclusivity, and creativity, Riley aims to create impactful narratives that spark conversation and leave a lasting impression.",
+  "Riley Spector is a Toronto-based filmmaker and the founder and CEO of Spector Studios, a Canadian film company that creates opportunities for underrepresented storytellers. She believes every story changes depending on who's telling it, and she's building a company that gives more people the chance to tell theirs.",
+  "As a writer, director, producer, editor, and actor, Riley works across every stage of production, from script to screen. Her work spans narrative shorts, documentaries, and animation. Her most recent project, Pulse Check, was made for the Toronto 48 Hour Film Competition. Her comedy short Locked In is streaming on CGP Spotlight, and her documentary Glaciers Grieving explores grief, memory, and our relationship with nature. She has also directed and produced the shorts Sweat and Beyond Concrete Walls, animated her first short, Pricked!, and worked with ArtMania Films on the documentary series Between Adoptees.",
+  "Riley holds a Film Studies degree from Wilfrid Laurier University and a Film Production diploma from Vancouver Film School. In 2026, she presented her eco-documentary work at Laurier's English & Film Studies Undergraduate Symposium. She leads with collaboration, inclusivity, and creativity, and she's always open to new projects and partnerships.",
 ];
 
 export const CEO_CONTACT_LINE =
